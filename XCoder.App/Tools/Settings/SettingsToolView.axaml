@@ -1,10 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Settings.SettingsToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="14" MaxWidth="900" HorizontalAlignment="Left">
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="14">
             <TextBlock Text="设置中心" Classes="sectionTitle" />
-            <TextBlock Text="外观、语言与数据目录；修改即时生效并写入用户配置目录。" Classes="dim" />
+            <TextBlock Text="外观、语言与数据目录；修改即时生效并写入用户配置目录。" Classes="dim" TextWrapping="Wrap" />
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
@@ -91,6 +94,7 @@
                     <TextBlock Name="VersionText" Classes="dim" />
                 </StackPanel>
             </Border>
-        </StackPanel>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

@@ -1,13 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Symmetric.SymmetricToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="920" HorizontalAlignment="Left">
-            <TextBlock Text="对称加密" Classes="sectionTitle" />
-            <TextBlock Text="AES-256 / DES，CBC 模式 + PKCS7 填充；密钥与向量不足自动补零。"
-                       Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="对称加密" Classes="sectionTitle" />
+                <TextBlock Text="AES-256 / DES，CBC 模式 + PKCS7 填充；密钥与向量不足自动补零。"
+                           Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
+            <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="算法" Classes="dim" VerticalAlignment="Center" />
@@ -22,36 +27,36 @@
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <StackPanel Spacing="6">
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
                             <TextBlock Text="密钥" Classes="dim" />
-                            <TextBox Name="KeyBox" PlaceholderText="AES 建议 32 字节，DES 建议 8 字节" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBox Grid.Row="1" Name="KeyBox" PlaceholderText="AES 建议 32 字节，DES 建议 8 字节" />
+                        </Grid>
+                        <Grid Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="6">
                             <TextBlock Text="向量 IV" Classes="dim" />
-                            <TextBox Name="IvBox" PlaceholderText="AES 16 字节，DES 8 字节" />
-                        </StackPanel>
+                            <TextBox Grid.Row="1" Name="IvBox" PlaceholderText="AES 16 字节，DES 8 字节" />
+                        </Grid>
                     </Grid>
                 </StackPanel>
             </Border>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" MinHeight="220">
                 <Border Classes="panel" Padding="16">
-                    <StackPanel Spacing="6">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="6">
                         <TextBlock Text="输入" FontWeight="SemiBold" />
-                        <TextBox Name="InputBox" AcceptsReturn="True" Height="220"
+                        <TextBox Grid.Row="1" Name="InputBox" AcceptsReturn="True" MinHeight="180"
                                  TextWrapping="Wrap" PlaceholderText="明文或密文" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="1" Classes="panel" Padding="16">
-                    <StackPanel Spacing="6">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="6">
                         <TextBlock Text="输出" FontWeight="SemiBold" />
-                        <TextBox Name="OutputBox" AcceptsReturn="True" Height="220"
+                        <TextBox Grid.Row="1" Name="OutputBox" AcceptsReturn="True" MinHeight="180"
                                  TextWrapping="Wrap" IsReadOnly="True" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
 
-            <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
-        </StackPanel>
+            <TextBlock Grid.Row="3" Name="StatusText" Classes="dim" Text="等待操作" />
+        </Grid>
     </ScrollViewer>
 </UserControl>

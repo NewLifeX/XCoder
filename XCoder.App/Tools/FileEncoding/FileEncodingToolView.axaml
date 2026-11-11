@@ -1,20 +1,25 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.FileEncoding.FileEncodingToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="1000" HorizontalAlignment="Left">
-            <TextBlock Text="文件编码" Classes="sectionTitle" />
-            <TextBlock Text="探测文件字符集并转换；覆盖原文件时自动生成 .bak 备份。" Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="文件编码" Classes="sectionTitle" />
+                <TextBlock Text="探测文件字符集并转换；覆盖原文件时自动生成 .bak 备份。" Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
-                <StackPanel Spacing="10">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="PathBox" Width="560" PlaceholderText="选择或输入文件路径" />
-                        <Button Name="BrowseButton" Classes="secondary" Content="选择文件" />
-                        <Button Name="DetectButton" Classes="primary" Content="探测编码" />
-                    </StackPanel>
+            <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="240">
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <TextBox Name="PathBox" PlaceholderText="选择或输入文件路径" />
+                        <Button Grid.Column="1" Name="BrowseButton" Classes="secondary" Content="选择文件" />
+                        <Button Grid.Column="2" Name="DetectButton" Classes="primary" Content="探测编码" />
+                    </Grid>
 
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                         <Border Classes="panel" Padding="12">
                             <StackPanel Spacing="2">
                                 <TextBlock Text="编码" Classes="dim" />
@@ -35,11 +40,11 @@
                         </Border>
                     </Grid>
 
-                    <TextBlock Text="内容预览（前 400 字符）" Classes="dim" />
-                    <TextBox Name="PreviewBox" AcceptsReturn="True" Height="150"
+                    <TextBlock Grid.Row="2" Text="内容预览（前 400 字符）" Classes="dim" />
+                    <TextBox Grid.Row="3" Name="PreviewBox" AcceptsReturn="True" MinHeight="140"
                              IsReadOnly="True" TextWrapping="Wrap" />
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="转换为" Classes="dim" VerticalAlignment="Center" />
                         <ComboBox Name="TargetBox" Width="160" SelectedIndex="0">
                             <ComboBoxItem Content="utf-8" />
@@ -57,9 +62,9 @@
                         <Button Name="ConvertButton" Classes="primary" Content="转换（覆盖并备份）" />
                     </StackPanel>
 
-                    <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
-                </StackPanel>
+                    <TextBlock Grid.Row="5" Name="StatusText" Classes="dim" Text="等待操作" />
+                </Grid>
             </Border>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

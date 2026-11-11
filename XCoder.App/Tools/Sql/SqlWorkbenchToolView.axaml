@@ -1,30 +1,39 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Sql.SqlWorkbenchToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="1100" HorizontalAlignment="Left">
-            <TextBlock Text="SQL 工作台" Classes="sectionTitle" />
-            <TextBlock Text="基于 XCode DAL；连接串直接填数据库地址（如 Data Source=test.db），支持 SQLite / MySql / SqlServer。"
-                       Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,2*,3*" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="SQL 工作台" Classes="sectionTitle" />
+                <TextBlock Text="基于 XCode DAL；连接串直接填数据库地址（如 Data Source=test.db），支持 SQLite / MySql / SqlServer。"
+                           Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
-                <StackPanel Spacing="10">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="200">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
                         <TextBlock Text="连接串" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Name="ConnBox" Width="520" PlaceholderText="Data Source=xcoder.db" />
-                        <Button Name="SampleButton" Classes="secondary" Content="填入示例" />
-                        <Button Name="SchemaButton" Classes="secondary" Content="刷新架构" />
-                    </StackPanel>
+                        <TextBox Grid.Column="1" Name="ConnBox" PlaceholderText="Data Source=xcoder.db" />
+                        <Button Grid.Column="2" Name="SampleButton" Classes="secondary" Content="填入示例" />
+                        <Button Grid.Column="3" Name="SchemaButton" Classes="secondary" Content="刷新架构" />
+                    </Grid>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8">
                         <TextBlock Text="架构" Classes="dim" VerticalAlignment="Center" />
-                        <ComboBox Name="ObjectBox" Width="420" PlaceholderText="连接后点击「刷新架构」列出表与视图" />
-                    </StackPanel>
+                        <ComboBox Grid.Column="1" Name="ObjectBox" PlaceholderText="连接后点击「刷新架构」列出表与视图" />
+                    </Grid>
 
-                    <TextBlock Text="SQL" Classes="dim" />
-                    <TextBox Name="SqlBox" AcceptsReturn="True" Height="160" FontFamily="Consolas"
+                    <TextBlock Grid.Row="2" Text="SQL" Classes="dim" />
+                    <TextBox Grid.Row="3" Name="SqlBox" AcceptsReturn="True" MinHeight="120" FontFamily="Consolas"
                              TextWrapping="NoWrap" PlaceholderText="select * from Members limit 20" />
+                </Grid>
+            </Border>
 
+            <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="240">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Name="RunButton" Classes="primary" Content="执行" />
                         <Button Name="ClearButton" Classes="secondary" Content="清空结果" />
@@ -32,11 +41,13 @@
                         <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
                     </StackPanel>
 
-                    <TextBlock Text="结果" Classes="dim" />
-                    <TextBox Name="ResultBox" AcceptsReturn="True" Height="260"
-                             IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
-                </StackPanel>
+                    <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6">
+                        <TextBlock Text="结果" Classes="dim" />
+                        <TextBox Grid.Row="1" Name="ResultBox" AcceptsReturn="True" MinHeight="160"
+                                 IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
+                    </Grid>
+                </Grid>
             </Border>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

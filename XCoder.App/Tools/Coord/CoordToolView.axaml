@@ -1,13 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Coord.CoordToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="920" HorizontalAlignment="Left">
-            <TextBlock Text="坐标转换" Classes="sectionTitle" />
-            <TextBlock Text="WGS84 / GCJ02 / BD09 互转；境外坐标不做偏移。"
-                       Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="坐标转换" Classes="sectionTitle" />
+                <TextBlock Text="WGS84 / GCJ02 / BD09 互转；境外坐标不做偏移。"
+                           Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
+            <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="源坐标" Classes="dim" VerticalAlignment="Center" />
@@ -34,22 +39,22 @@
                 </StackPanel>
             </Border>
 
-            <Border Classes="panel" Padding="16">
-                <StackPanel Spacing="10">
+            <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="240">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
                     <TextBlock Text="批量转换" FontWeight="SemiBold" />
-                    <TextBlock Text="每行一个坐标：经度,纬度；输出按相同顺序。" Classes="dim" />
-                    <Grid ColumnDefinitions="*,*" Height="170">
-                        <TextBox Name="BatchInput" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 PlaceholderText="116.404,39.915" Margin="0,0,8,0" />
-                        <TextBox Name="BatchOutput" Grid.Column="1" AcceptsReturn="True"
-                                 TextWrapping="NoWrap" IsReadOnly="True" Margin="8,0,0,0" />
+                    <TextBlock Grid.Row="1" Text="每行一个坐标：经度,纬度；输出按相同顺序。" Classes="dim" />
+                    <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="16">
+                        <TextBox Name="BatchInput" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="160"
+                                 PlaceholderText="116.404,39.915" />
+                        <TextBox Grid.Column="1" Name="BatchOutput" AcceptsReturn="True" MinHeight="160"
+                                 TextWrapping="NoWrap" IsReadOnly="True" />
                     </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
                         <Button Name="BatchButton" Classes="primary" Content="批量转换" />
                         <TextBlock Name="BatchStatus" Classes="dim" VerticalAlignment="Center" />
                     </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

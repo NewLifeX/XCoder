@@ -1,13 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Regex.RegexToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="1080" HorizontalAlignment="Left">
-            <TextBlock Text="正则表达式" Classes="sectionTitle" />
-            <TextBlock Text="匹配、替换与捕获组查看；表达式带 2 秒超时保护。" Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="正则表达式" Classes="sectionTitle" />
+                <TextBlock Text="匹配、替换与捕获组查看；表达式带 2 秒超时保护。" Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
-                <StackPanel Spacing="10">
+            <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="240">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <TextBox Name="PatternBox" PlaceholderText="正则表达式，如 (\\d{4})-(\\d{2})-(\\d{2})" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
@@ -16,7 +21,7 @@
                         </StackPanel>
                     </Grid>
 
-                    <StackPanel Orientation="Horizontal" Spacing="14">
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="14">
                         <CheckBox Name="IgnoreCaseBox" Content="忽略大小写" FontSize="12" />
                         <CheckBox Name="MultilineBox" Content="多行模式" FontSize="12" />
                         <CheckBox Name="SinglelineBox" Content="单行模式" FontSize="12" />
@@ -24,22 +29,22 @@
                         <TextBox Name="ReplacementBox" Width="240" PlaceholderText="$1/$2/$3" />
                     </StackPanel>
 
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <StackPanel Spacing="6">
+                    <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Grid RowDefinitions="Auto,*" RowSpacing="6">
                             <TextBlock Text="输入文本" FontWeight="SemiBold" />
-                            <TextBox Name="InputBox" AcceptsReturn="True" Height="220"
+                            <TextBox Grid.Row="1" Name="InputBox" AcceptsReturn="True" MinHeight="160"
                                      TextWrapping="Wrap" PlaceholderText="粘贴待匹配的文本" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6">
+                        </Grid>
+                        <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6">
                             <TextBlock Text="结果" FontWeight="SemiBold" />
-                            <TextBox Name="OutputBox" AcceptsReturn="True" Height="220"
+                            <TextBox Grid.Row="1" Name="OutputBox" AcceptsReturn="True" MinHeight="160"
                                      TextWrapping="NoWrap" IsReadOnly="True" FontFamily="Consolas" />
-                        </StackPanel>
+                        </Grid>
                     </Grid>
 
-                    <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
-                </StackPanel>
+                    <TextBlock Grid.Row="3" Name="StatusText" Classes="dim" Text="等待操作" />
+                </Grid>
             </Border>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

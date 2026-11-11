@@ -1,48 +1,53 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Platform.PlatformToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="1080" HorizontalAlignment="Left">
-            <TextBlock Text="平台诊断" Classes="sectionTitle" />
-            <TextBlock Text="查看当前平台能力、枚举 USB/声卡/网卡，并生成可复制的网卡配置命令。"
-                       Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="平台诊断" Classes="sectionTitle" />
+                <TextBlock Text="查看当前平台能力、枚举 USB/声卡/网卡，并生成可复制的网卡配置命令。"
+                           Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
+            <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Name="PlatformText" Classes="cardTitle" Text="" />
                     <TextBlock Name="SerialText" Classes="dim" TextWrapping="Wrap" Text="" />
-                    <TextBox Name="CapabilityBox" AcceptsReturn="True" Height="150" IsReadOnly="True"
+                    <TextBox Name="CapabilityBox" AcceptsReturn="True" MinHeight="110" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
-            <Border Classes="panel" Padding="16">
-                <StackPanel Spacing="10">
+            <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="200">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
                     <TextBlock Text="设备枚举" Classes="cardTitle" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
                         <Button Name="UsbButton" Classes="secondary" Content="枚举 USB" />
                         <Button Name="AudioButton" Classes="secondary" Content="枚举声卡" />
                         <Button Name="AdapterButton" Classes="secondary" Content="枚举网卡" />
                         <TextBlock Name="ListStatus" Classes="dim" VerticalAlignment="Center" Text="未枚举" />
                     </StackPanel>
-                    <TextBox Name="DeviceBox" AcceptsReturn="True" Height="180" IsReadOnly="True"
+                    <TextBox Grid.Row="2" Name="DeviceBox" AcceptsReturn="True" MinHeight="140" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap" />
-                </StackPanel>
+                </Grid>
             </Border>
 
-            <Border Classes="panel" Padding="16">
+            <Border Grid.Row="3" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Text="网卡地址配置（先生成命令，确认后再执行）" Classes="cardTitle" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="网卡" Classes="dim" VerticalAlignment="Center" />
-                        <ComboBox Name="AdapterBox" Width="240" />
-                        <TextBlock Text="IP" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Name="IpBox" Width="140" Text="192.168.1.50" />
-                        <TextBlock Text="掩码" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Name="MaskBox" Width="140" Text="255.255.255.0" />
-                        <TextBlock Text="网关" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Name="GatewayBox" Width="140" Text="192.168.1.1" />
-                    </StackPanel>
+                    <WrapPanel>
+                        <TextBlock Text="网卡" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <ComboBox Name="AdapterBox" Width="240" Margin="0,0,12,6" />
+                        <TextBlock Text="IP" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBox Name="IpBox" Width="140" Text="192.168.1.50" Margin="0,0,12,6" />
+                        <TextBlock Text="掩码" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBox Name="MaskBox" Width="140" Text="255.255.255.0" Margin="0,0,12,6" />
+                        <TextBlock Text="网关" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBox Name="GatewayBox" Width="140" Text="192.168.1.1" Margin="0,0,0,6" />
+                    </WrapPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Name="PlanButton" Classes="primary" Content="生成命令" />
@@ -52,11 +57,11 @@
                         <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
                     </StackPanel>
 
-                    <TextBox Name="PlanBox" AcceptsReturn="True" Height="120" IsReadOnly="True"
+                    <TextBox Name="PlanBox" AcceptsReturn="True" MinHeight="90" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap"
                              PlaceholderText="生成的命令会显示在这里，可直接复制到终端执行" />
                 </StackPanel>
             </Border>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>
