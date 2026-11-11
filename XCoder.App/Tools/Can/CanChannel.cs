@@ -136,6 +136,7 @@ public static class CanChannelFactory
         return info.Kind switch
         {
             "virtual" => new VirtualCanChannel(),
+            "socketcan" => new SocketCanChannel(info.Name),
             _ => throw new NotSupportedException($"当前版本尚未接入通道 {info.Name}（{info.Kind}）"),
         };
     }

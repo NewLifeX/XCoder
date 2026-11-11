@@ -97,6 +97,17 @@ public class CanChannelTests
     [DisplayName("未接入的平台通道给出明确异常")]
     public void Create_UnsupportedKind_Throws()
     {
-        Assert.Throws<NotSupportedException>(() => CanChannelFactory.Create(new CanChannelInfo("can0", "socketcan")));
+        Assert.Throws<NotSupportedException>(() => CanChannelFactory.Create(new CanChannelInfo("PCAN-USB1", "vendor")));
+    }
+
+    [Fact]
+    [DisplayName("SocketCAN 类型创建为对应通道实例（未打开不依赖硬件）")]
+    public void Create_SocketCan_ReturnsChannel()
+    {
+        using var channel = CanChannelFactory.Create(new CanChannelInfo("can0", "socketcan"));
+
+        Assert.IsType<SocketCanChannel>(channel);
+        Assert.Equal("can0", channel.Name);
+        Assert.False(channel.IsOpen);
     }
 }
