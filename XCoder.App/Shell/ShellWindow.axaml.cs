@@ -53,7 +53,7 @@ public partial class ShellWindow : Window
             _initialized = true;
             BuildHome();
             UpdateOpenPanel();
-            ShowHome("工作台", "全部工具 · 35 个");
+            ShowHome("工作台", $"全部工具 · {ToolRegistry.Tools.Count} 个");
 
             // 冒烟：dotnet run -- --smoke-open 打开数据建模，验证标签宿主
             var args = Environment.GetCommandLineArgs();
@@ -118,7 +118,7 @@ public partial class ShellWindow : Window
         _category = "";
         _keyword = "";
         SearchBox.Text = "";
-        ShowHome("工作台", "全部工具 · 35 个");
+        ShowHome("工作台", $"全部工具 · {ToolRegistry.Tools.Count} 个");
         BuildHome();
         UpdateNav();
     }
@@ -129,7 +129,7 @@ public partial class ShellWindow : Window
         _category = "";
         _keyword = "";
         SearchBox.Text = "";
-        ShowHome("全部工具", "35 个工具 · 按分类浏览或直接搜索");
+        ShowHome("全部工具", $"{ToolRegistry.Tools.Count} 个工具 · 按分类浏览或直接搜索");
         BuildHome();
         UpdateNav();
     }
@@ -140,7 +140,7 @@ public partial class ShellWindow : Window
         HomeScroll.IsVisible = true;
         PageTitle.Text = title;
         PageSub.Text = sub;
-        SetStatus("工作台", "就绪 · 35 个工具可用");
+        SetStatus("工作台", $"就绪 · {ToolRegistry.Tools.Count} 个工具可用");
     }
 
     private void ShowWorkspace()
@@ -256,7 +256,7 @@ public partial class ShellWindow : Window
         text.Children.Add(actions);
 
         var stats = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
-        foreach (var item in new (String Value, String Key)[] { ("35", "工具"), ("4", "分类"), ("3", "平台"), ("11", "语言") })
+        foreach (var item in new (String Value, String Key)[] { (ToolRegistry.Tools.Count.ToString(), "工具"), (ToolRegistry.Categories.Count.ToString(), "分类"), ("3", "平台"), (LocalizationService.Languages.Count.ToString(), "语言") })
         {
             var box = new Border
             {
@@ -559,7 +559,7 @@ public partial class ShellWindow : Window
             else
             {
                 _active = null;
-                ShowHome("工作台", "全部工具 · 35 个");
+                ShowHome("工作台", $"全部工具 · {ToolRegistry.Tools.Count} 个");
                 BuildHome();
                 UpdateNav();
             }
@@ -754,7 +754,7 @@ public partial class ShellWindow : Window
             "dark" => "🌙",
             _ => "🌓",
         };
-        StatusRight.Text = $"35 个工具 · 主题：{ThemeService.Label}";
+        StatusRight.Text = $"{ToolRegistry.Tools.Count} 个工具 · 主题：{ThemeService.Label}";
     }
 
     private void SetStatus(String name, String text)
