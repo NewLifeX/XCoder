@@ -10,7 +10,7 @@
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="PathBox" Watermark="输入或选择文件夹路径" Width="520" />
+                        <TextBox Name="PathBox" PlaceholderText="输入或选择文件夹路径" Width="520" />
                         <Button Name="BrowseButton" Classes="secondary" Content="选择文件夹" />
                         <Button Name="ScanButton" Classes="primary" Content="开始统计" />
                         <Button Name="CancelButton" Classes="secondary" Content="取消" IsEnabled="False" />

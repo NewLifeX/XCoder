@@ -25,8 +25,8 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBox Name="LngBox" Width="190" Watermark="经度，如 116.404" />
-                        <TextBox Name="LatBox" Width="190" Watermark="纬度，如 39.915" />
+                        <TextBox Name="LngBox" Width="190" PlaceholderText="经度，如 116.404" />
+                        <TextBox Name="LatBox" Width="190" PlaceholderText="纬度，如 39.915" />
                         <Button Name="ConvertButton" Classes="primary" Content="转换" />
                     </StackPanel>
 
@@ -40,7 +40,7 @@
                     <TextBlock Text="每行一个坐标：经度,纬度；输出按相同顺序。" Classes="dim" />
                     <Grid ColumnDefinitions="*,*" Height="170">
                         <TextBox Name="BatchInput" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 Watermark="116.404,39.915" Margin="0,0,8,0" />
+                                 PlaceholderText="116.404,39.915" Margin="0,0,8,0" />
                         <TextBox Name="BatchOutput" Grid.Column="1" AcceptsReturn="True"
                                  TextWrapping="NoWrap" IsReadOnly="True" Margin="8,0,0,0" />
                     </Grid>

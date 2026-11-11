@@ -9,7 +9,7 @@
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="PathBox" Width="560" Watermark="选择或输入文件路径" />
+                        <TextBox Name="PathBox" Width="560" PlaceholderText="选择或输入文件路径" />
                         <Button Name="BrowseButton" Classes="secondary" Content="选择文件" />
                         <Button Name="DetectButton" Classes="primary" Content="探测编码" />
                     </StackPanel>

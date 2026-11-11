@@ -9,9 +9,9 @@
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="HostBox" Width="180" Text="127.0.0.1" Watermark="地址" />
-                        <TextBox Name="PortBox" Width="90" Text="502" Watermark="端口" />
-                        <TextBox Name="UnitBox" Width="80" Text="1" Watermark="站号" />
+                        <TextBox Name="HostBox" Width="180" Text="127.0.0.1" PlaceholderText="地址" />
+                        <TextBox Name="PortBox" Width="90" Text="502" PlaceholderText="端口" />
+                        <TextBox Name="UnitBox" Width="80" Text="1" PlaceholderText="站号" />
                         <Button Name="ReadButton" Classes="primary" Content="读寄存器" />
                         <Button Name="WriteButton" Classes="secondary" Content="写单寄存器" />
                     </StackPanel>

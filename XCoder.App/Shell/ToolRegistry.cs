@@ -9,6 +9,7 @@ using NewLife.XCoder.Tools.Folder;
 using NewLife.XCoder.Tools.Md5;
 using NewLife.XCoder.Tools.Modbus;
 using NewLife.XCoder.Tools.Regex;
+using NewLife.XCoder.Tools.Sql;
 using NewLife.XCoder.Tools.Symmetric;
 using NewLife.XCoder.Views;
 
@@ -32,7 +33,7 @@ public static class ToolRegistry
         // 开发与数据
         new("modeling", "数据建模", "连接数据库或导入模型，生成实体代码与建表 SQL", "dev", "🗄", typeof(DataModelingWindow), ["数据库", "实体", "代码生成", "DDL"]),
         new("sync", "数据同步", "跨库结构与数据同步，支持差异预览与执行", "dev", "🔄", typeof(DataSyncWindow), ["同步", "迁移", "备份"]),
-        new("sql", "SQL 工作台", "架构树浏览、SQL 编辑执行、结果表格与导出", "dev", "🖥", null, ["SQL", "查询", "执行"]),
+        new("sql", "SQL 工作台", "架构树浏览、SQL 编辑执行、结果表格与导出", "dev", "🖥", typeof(SqlWorkbenchToolView), ["SQL", "查询", "执行"]),
         new("api", "API 调试", "NewLife.Remoting RPC 连接、Action 调用与交互日志", "dev", "🔗", typeof(ApiDebugWindow), ["RPC", "接口", "远程"]),
         new("discover", "API 发现", "局域网 ApiServer 扫描与接口信息查看", "dev", "🔎", typeof(ApiDiscoverWindow), ["扫描", "服务"]),
         new("redis", "Redis 管理", "连接、键值浏览、值编辑与命令执行", "dev", "🧱", typeof(RedisManagerWindow), ["缓存", "键值"]),

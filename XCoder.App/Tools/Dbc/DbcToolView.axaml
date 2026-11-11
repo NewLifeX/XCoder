@@ -10,7 +10,7 @@
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="PathBox" Width="560" Watermark="选择 .dbc 文件" />
+                        <TextBox Name="PathBox" Width="560" PlaceholderText="选择 .dbc 文件" />
                         <Button Name="BrowseButton" Classes="secondary" Content="选择文件" />
                         <Button Name="ParseButton" Classes="primary" Content="解析" />
                         <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
@@ -34,7 +34,7 @@
                                      FontFamily="Consolas" TextWrapping="NoWrap" />
                             <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="报文数据（HEX）" Classes="dim" VerticalAlignment="Center" />
-                                <TextBox Name="PayloadBox" Width="360" Watermark="如 01 A2 3F 00 00 00 00 00" />
+                                <TextBox Name="PayloadBox" Width="360" PlaceholderText="如 01 A2 3F 00 00 00 00 00" />
                                 <Button Name="DecodeButton" Classes="primary" Content="解码" />
                             </StackPanel>
                             <TextBox Name="DecodeBox" Grid.Row="3" Height="120" AcceptsReturn="True"

@@ -17,7 +17,7 @@
 
         <Border BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,0,0,1"
                 Padding="14,8">
-            <TextBox Name="Input" Watermark="搜索工具或输入命令…"
+            <TextBox Name="Input" PlaceholderText="搜索工具或输入命令…"
                      FontSize="16" BorderThickness="0" Background="Transparent" />
         </Border>
 

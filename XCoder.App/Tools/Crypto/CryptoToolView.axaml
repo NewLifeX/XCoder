@@ -30,7 +30,7 @@
                         <StackPanel Spacing="6">
                             <TextBlock Text="输入" FontWeight="SemiBold" />
                             <TextBox Name="InputBox" AcceptsReturn="True" Height="200"
-                                     TextWrapping="Wrap" Watermark="输入待处理文本" />
+                                     TextWrapping="Wrap" PlaceholderText="输入待处理文本" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="6">
                             <TextBlock Text="输出" FontWeight="SemiBold" />

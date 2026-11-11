@@ -109,7 +109,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="🔍" FontSize="13" VerticalAlignment="Center" Opacity="0.7" />
                         <TextBox Name="SearchBox" Grid.Column="1" Classes="search"
-                                 Watermark="搜索工具、功能或关键字…"
+                                 PlaceholderText="搜索工具、功能或关键字…"
                                  TextChanged="OnSearchChanged" KeyDown="OnSearchKeyDown" />
                         <Border Grid.Column="2" Background="{DynamicResource BgSubtle}"
                                 CornerRadius="6" Padding="6,2" VerticalAlignment="Center">

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Sql.SqlWorkbenchToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="1100" HorizontalAlignment="Left">
+            <TextBlock Text="SQL 工作台" Classes="sectionTitle" />
+            <TextBlock Text="基于 XCode DAL；连接串直接填数据库地址（如 Data Source=test.db），支持 SQLite / MySql / SqlServer。"
+                       Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="连接串" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="ConnBox" Width="560" PlaceholderText="Data Source=xcoder.db" />
+                        <Button Name="SampleButton" Classes="secondary" Content="填入示例" />
+                    </StackPanel>
+
+                    <TextBlock Text="SQL" Classes="dim" />
+                    <TextBox Name="SqlBox" AcceptsReturn="True" Height="160" FontFamily="Consolas"
+                             TextWrapping="NoWrap" PlaceholderText="select * from Members limit 20" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="RunButton" Classes="primary" Content="执行" />
+                        <Button Name="ClearButton" Classes="secondary" Content="清空结果" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                    </StackPanel>
+
+                    <TextBlock Text="结果" Classes="dim" />
+                    <TextBox Name="ResultBox" AcceptsReturn="True" Height="260"
+                             IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

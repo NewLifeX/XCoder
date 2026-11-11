@@ -11,7 +11,7 @@
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="端口" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Name="PortBox" Width="100" Text="0" Watermark="0=自动" />
+                        <TextBox Name="PortBox" Width="100" Text="0" PlaceholderText="0=自动" />
                         <Button Name="StartButton" Classes="primary" Content="启动" />
                         <Button Name="StopButton" Classes="secondary" Content="停止" IsEnabled="False" />
                         <Button Name="RefreshButton" Classes="secondary" Content="刷新寄存器" />

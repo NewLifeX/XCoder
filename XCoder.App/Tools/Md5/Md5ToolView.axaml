@@ -12,7 +12,7 @@
                         <StackPanel Spacing="6">
                             <TextBlock Text="原文（每行一条，支持批量）" FontWeight="SemiBold" />
                             <TextBox Name="InputBox" AcceptsReturn="True" Height="200"
-                                     TextWrapping="Wrap" Watermark="一行一个待计算文本" />
+                                     TextWrapping="Wrap" PlaceholderText="一行一个待计算文本" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="6">
                             <TextBlock Text="结果（原文 / 32 位 / 16 位）" FontWeight="SemiBold" />
