@@ -30,12 +30,17 @@ public partial class ApiDiscoverViewModel : ObservableObject
     /// <summary>是否正在扫描</summary>
     [ObservableProperty]
     private Boolean _isScanning;
+
+    /// <summary>目标 IP，留空则向局域网广播</summary>
+    [ObservableProperty]
+    private String _targetIp = "";
     #endregion
 
     #region 扫描
     /// <summary>扫描网络中的 API 服务</summary>
+    /// <returns>扫描任务</returns>
     [RelayCommand]
-    private async void Scan()
+    private async Task Scan()
     {
         if (IsScanning) return;
 
@@ -45,22 +50,42 @@ public partial class ApiDiscoverViewModel : ObservableObject
             return;
         }
 
+        // 指定目标 IP 时直接点对点探测，否则向局域网广播
+        var target = TargetIp?.Trim() ?? "";
+        IPAddress? targetIp = null;
+        if (!target.IsNullOrEmpty())
+        {
+            if (!IPAddress.TryParse(target, out targetIp))
+            {
+                AppendLog($"目标 IP 无效：{target}");
+                return;
+            }
+        }
+
         IsScanning = true;
         Services.Clear();
-        AppendLog($"开始在端口 {Port} 上扫描 API 服务...");
+        AppendLog(targetIp == null ? $"开始在端口 {Port} 上扫描 API 服务..." : $"开始探测 {targetIp}:{Port} 上的 API 服务...");
 
         try
         {
             var port = Port;
             var ts = new List<Task>();
 
-            var ep = new IPEndPoint(IPAddress.Broadcast, port);
-            ts.Add(Task.Run(() => DiscoverUdp(null, ep)));
-
-            foreach (var ip in NetHelper.GetIPs())
+            if (targetIp != null)
             {
-                var ep2 = new IPEndPoint(IPAddress.Broadcast, port);
-                ts.Add(Task.Run(() => DiscoverUdp(ip, ep2)));
+                var ep = new IPEndPoint(targetIp, port);
+                ts.Add(Task.Run(() => DiscoverUdp(targetIp, ep)));
+            }
+            else
+            {
+                var ep = new IPEndPoint(IPAddress.Broadcast, port);
+                ts.Add(Task.Run(() => DiscoverUdp(null, ep)));
+
+                foreach (var ip in NetHelper.GetIPs())
+                {
+                    var ep2 = new IPEndPoint(IPAddress.Broadcast, port);
+                    ts.Add(Task.Run(() => DiscoverUdp(ip, ep2)));
+                }
             }
 
             await Task.WhenAll(ts);

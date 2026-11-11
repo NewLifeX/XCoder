@@ -41,14 +41,21 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="80"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="端口" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding Port}" Classes="ConfigTextBox"/>
-                <Button Grid.Column="2" Content="扫描" Command="{Binding ScanCommand}" Classes="ActionButton" Width="80" Margin="4,0"/>
-                <Button Grid.Column="3" Content="清空服务" Command="{Binding ClearServicesCommand}" Classes="ActionButton" Width="80"/>
-                <Button Grid.Column="3" Content="清空日志" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80" HorizontalAlignment="Right" Margin="0,0,90,0"/>
+                <TextBlock Grid.Column="2" Text="目标 IP" VerticalAlignment="Center" Margin="8,2,4,2"/>
+                <TextBox Grid.Column="3" Text="{Binding TargetIp}" Classes="ConfigTextBox"
+                         PlaceholderText="留空则局域网广播"/>
+                <Button Grid.Column="4" Content="扫描" Command="{Binding ScanCommand}" Classes="ActionButton" Width="80" Margin="4,0"/>
+                <StackPanel Grid.Column="5" Orientation="Horizontal">
+                    <Button Content="清空服务" Command="{Binding ClearServicesCommand}" Classes="ActionButton" Width="80"/>
+                    <Button Content="清空日志" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80"/>
+                </StackPanel>
             </Grid>
         </Border>
 
