@@ -183,7 +183,11 @@ public partial class MqttViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task Subscribe()
     {
-        if (_client == null) return;
+        if (_client == null)
+        {
+            WriteLog("未连接服务器，请先连接");
+            return;
+        }
 
         var topic = SubscribeTopic;
         var error = MqttTopicValidator.Validate(topic, true);
@@ -210,7 +214,11 @@ public partial class MqttViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task Publish()
     {
-        if (_client == null) return;
+        if (_client == null)
+        {
+            WriteLog("未连接服务器，请先连接");
+            return;
+        }
 
         var topic = PublishTopic;
         var str = PublishText;
