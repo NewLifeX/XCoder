@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Settings.SettingsToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="14" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="设置中心" Classes="sectionTitle" />
+            <TextBlock Text="外观、语言与数据目录；修改即时生效并写入用户配置目录。" Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="外观主题" Classes="cardTitle" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="ThemeAutoButton" Classes="secondary" Content="跟随系统" />
+                        <Button Name="ThemeLightButton" Classes="secondary" Content="浅色" />
+                        <Button Name="ThemeDarkButton" Classes="secondary" Content="深色" />
+                        <TextBlock Name="ThemeText" Classes="dim" VerticalAlignment="Center" Text="" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="界面语言" Classes="cardTitle" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox Name="LanguageBox" Width="200" />
+                        <TextBlock Name="LanguageText" Classes="dim" VerticalAlignment="Center" Text="" />
+                    </StackPanel>
+                    <TextBlock Text="词表驱动，界面文案逐步接入。" Classes="dim" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="配置与日志" Classes="cardTitle" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="OpenConfigButton" Classes="secondary" Content="打开配置目录" />
+                        <Button Name="OpenLogButton" Classes="secondary" Content="打开日志目录" />
+                        <Button Name="OpenCacheButton" Classes="secondary" Content="打开缓存目录" />
+                    </StackPanel>
+                    <TextBlock Name="PathText" Classes="dim" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="外壳行为" Classes="cardTitle" />
+                    <TextBlock Text="• 单实例：重复启动会激活已有窗口" Classes="dim" />
+                    <TextBlock Text="• 托盘常驻：关闭窗口收进托盘，托盘菜单可退出" Classes="dim" />
+                    <TextBlock Name="VersionText" Classes="dim" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

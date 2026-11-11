@@ -36,6 +36,16 @@ public partial class ShellWindow : Window
         UpdateThemeUi();
         ThemeService.Changed += _ => UpdateThemeUi();
 
+        // 托盘常驻：左上角关闭只隐藏，真正退出走托盘菜单
+        Closing += (_, e) =>
+        {
+            if (App.IsExiting) return;
+
+            e.Cancel = true;
+            Hide();
+            SetStatus("已最小化到托盘", "从托盘菜单可以退出");
+        };
+
         // 主题资源需在窗口挂载后才能解析，工作台内容延迟到 Opened 构建
         Opened += (_, _) =>
         {
@@ -391,6 +401,14 @@ public partial class ShellWindow : Window
     #endregion
 
     #region 打开与关闭
+    /// <summary>按工具键打开工具，供托盘菜单等外部入口调用</summary>
+    /// <param name="key">工具键，如 settings</param>
+    public void OpenToolByKey(String key)
+    {
+        var tool = ToolRegistry.Find(key);
+        if (tool != null) OpenTool(tool);
+    }
+
     private void OpenTool(ToolDescriptor tool)
     {
         if (tool.ViewType == null)

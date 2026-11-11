@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.Threading;
 using Avalonia;
 using NewLife;
 using NewLife.Log;
@@ -8,9 +9,17 @@ namespace NewLife.XCoder;
 
 class Program
 {
+    /// <summary>单实例互斥体。进程退出时由系统回收，不需要手工释放</summary>
+    private static Mutex? _mutex;
+
     public static void Main(String[] args)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+        // 单实例：已有实例在运行则直接退出，避免托盘里出现多个图标
+        _mutex = new Mutex(true, "NewLife.XCoder.SingleInstance", out var createdNew);
+        if (!createdNew) return;
+
         MachineInfo.RegisterAsync();
 
         StartClient();

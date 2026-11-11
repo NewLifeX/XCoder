@@ -9,6 +9,7 @@ using NewLife.XCoder.Tools.Folder;
 using NewLife.XCoder.Tools.Md5;
 using NewLife.XCoder.Tools.Modbus;
 using NewLife.XCoder.Tools.Regex;
+using NewLife.XCoder.Tools.Settings;
 using NewLife.XCoder.Tools.Sql;
 using NewLife.XCoder.Tools.Symmetric;
 using NewLife.XCoder.Tools.Voice;
@@ -26,6 +27,7 @@ public static class ToolRegistry
         new("net", "网络与通信", "🌐"),
         new("ind", "工业与设备", "⚙"),
         new("eff", "效率工具", "✦"),
+        new("sys", "系统", "🛠"),
     ];
 
     /// <summary>全部工具（35 个）；ViewType 为空的表示尚未迁移</summary>
@@ -56,7 +58,7 @@ public static class ToolRegistry
 
         // 工业与设备
         new("can", "CAN 调试", "CAN 报文收发、周期发送与过滤，需硬件通道", "ind", "🚌", null, ["CAN", "报文"]),
-        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
+        new("settings", "设置中心", "主题、语言、配置与日志目录、外壳行为", "sys", "🛠", typeof(SettingsToolView), ["主题", "语言", "目录"]),        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
         new("mbmaster", "Modbus Master", "批量寄存器读写与设备模板", "ind", "🔧", typeof(ModbusMasterToolView), ["Modbus", "主站"]),
         new("mbslave", "Modbus Slave", "从站模拟，供上位机联调", "ind", "🔧", typeof(ModbusSlaveToolView), ["Modbus", "从站"]),
         new("io", "I/O 控制", "Modbus I/O 模块读写与状态监控", "ind", "⚡", typeof(IoControlWindow), ["IO", "继电器"]),

@@ -1,6 +1,8 @@
-﻿using Avalonia;
+﻿using System;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using NewLife.XCoder.Services;
 using NewLife.XCoder.Shell;
 
@@ -9,6 +11,9 @@ namespace NewLife.XCoder;
 /// <summary>码神工具应用宿主</summary>
 public partial class App : Application
 {
+    /// <summary>是否正在退出。托盘常驻模式下关闭窗口只隐藏，只有退出才真正结束进程</summary>
+    public static Boolean IsExiting { get; private set; }
+
     /// <summary>加载应用级样式与主题资源</summary>
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -17,10 +22,44 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            AppPaths.EnsureCreated();
             ThemeService.Initialize();
+            LocalizationService.Initialize();
+
             desktop.MainWindow = new ShellWindow();
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
         }
 
         base.OnFrameworkInitializationCompleted();
     }
+
+    /// <summary>请求退出应用</summary>
+    public static void RequestExit()
+    {
+        IsExiting = true;
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.Shutdown();
+    }
+
+    /// <summary>显示并激活主窗口</summary>
+    public static void ShowMainWindow()
+    {
+        if (Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop) return;
+
+        var window = desktop.MainWindow;
+        if (window == null) return;
+
+        window.Show();
+        if (window.WindowState == Avalonia.Controls.WindowState.Minimized) window.WindowState = Avalonia.Controls.WindowState.Normal;
+        window.Activate();
+    }
+
+    private void OnTrayShow(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(ShowMainWindow);
+
+    private void OnTraySettings(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
+    {
+        ShowMainWindow();
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow is ShellWindow shell) shell.OpenToolByKey("settings");
+    });
+
+    private void OnTrayExit(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(RequestExit);
 }

@@ -10,13 +10,7 @@ namespace NewLife.XCoder.Services;
 /// <summary>主题服务：跟随系统 / 浅色 / 深色，偏好写入用户目录</summary>
 public static class ThemeService
 {
-    private static readonly String _File;
-
-    static ThemeService()
-    {
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NewLife", "XCoder");
-        _File = Path.Combine(dir, "ui.theme");
-    }
+    private static readonly String _File = AppPaths.UiPreferenceFile;
 
     /// <summary>当前模式：auto / light / dark</summary>
     public static String Mode { get; private set; } = "auto";
