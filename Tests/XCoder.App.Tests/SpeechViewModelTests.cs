@@ -73,7 +73,7 @@ public class SpeechViewModelTests
     [InlineData("notepad", "notepad", "")]
     public void SplitCommand_Unquoted(String command, String file, String args)
     {
-        var (fileName, arguments) = SpeechViewModel.SplitCommand(command);
+        var (fileName, arguments) = ProcessRunner.SplitCommand(command);
 
         Assert.Equal(file, fileName);
         Assert.Equal(args, arguments);
@@ -83,7 +83,7 @@ public class SpeechViewModelTests
     [DisplayName("带引号的可执行文件路径能正确拆出")]
     public void SplitCommand_Quoted()
     {
-        var (fileName, args) = SpeechViewModel.SplitCommand("\"C:\\Program Files\\TTS\\speak.exe\" -t hello");
+        var (fileName, args) = ProcessRunner.SplitCommand("\"C:\\Program Files\\TTS\\speak.exe\" -t hello");
 
         Assert.Equal(@"C:\Program Files\TTS\speak.exe", fileName);
         Assert.Equal("-t hello", args);
@@ -93,8 +93,8 @@ public class SpeechViewModelTests
     [DisplayName("空命令抛参数错误")]
     public void SplitCommand_Empty_Throws()
     {
-        Assert.Throws<ArgumentException>(() => SpeechViewModel.SplitCommand(""));
-        Assert.Throws<ArgumentException>(() => SpeechViewModel.SplitCommand("   "));
+        Assert.Throws<ArgumentException>(() => ProcessRunner.SplitCommand(""));
+        Assert.Throws<ArgumentException>(() => ProcessRunner.SplitCommand("   "));
     }
 
     [Fact]

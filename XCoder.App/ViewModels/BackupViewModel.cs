@@ -1,7 +1,15 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
+using NewLife.XCoder.Services;
+using NewLife.XCoder.Tools.Backup;
+using NewLife.XCoder.Tools.Platform;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -44,6 +52,107 @@ public partial class BackupViewModel : ObservableObject
     /// <summary>日志输出</summary>
     [ObservableProperty]
     private String _log = "";
+
+    /// <summary>手机上的目录（adb pull 源）</summary>
+    [ObservableProperty]
+    private String _remotePath = "/sdcard/DCIM";
+
+    /// <summary>已连接的设备列表</summary>
+    public ObservableCollection<String> Devices { get; } = [];
+
+    /// <summary>选中设备索引</summary>
+    [ObservableProperty]
+    private Int32 _selectedDeviceIndex;
+
+    private List<AdbDevice> _deviceList = [];
+    #endregion
+
+    #region adb
+    /// <summary>检测已连接的手机</summary>
+    [RelayCommand]
+    private async Task DetectDevicesAsync()
+    {
+        AppendLog("正在检测 adb 设备...");
+
+        var output = await Task.Run(() => ProcessRunner.TryRun(AdbService.BuildDevicesCommand(), 20000));
+        if (output == null)
+        {
+            AppendLog(AdbService.InstallHint(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS));
+            return;
+        }
+
+        _deviceList = [.. AdbService.ParseDevices(output)];
+
+        Devices.Clear();
+        foreach (var device in _deviceList)
+            Devices.Add(device.Model.IsNullOrEmpty() ? device.Serial : $"{device.Serial}（{device.Model}）");
+
+        SelectedDeviceIndex = 0;
+        AppendLog(AdbService.Describe(_deviceList));
+    }
+
+    /// <summary>从手机拉取指定目录到备份目录</summary>
+    [RelayCommand]
+    private async Task PullFromDeviceAsync()
+    {
+        if (IsBackingUp) return;
+
+        var dest = DestDir;
+        if (dest.IsNullOrEmpty())
+        {
+            AppendLog("请先选择备份目标目录");
+            return;
+        }
+
+        var serial = SelectedDeviceIndex >= 0 && SelectedDeviceIndex < _deviceList.Count ? _deviceList[SelectedDeviceIndex].Serial : null;
+
+        var command = AdbService.BuildPullCommand(RemotePath, dest, serial);
+        AppendLog($"执行：{command}");
+
+        IsBackingUp = true;
+        try
+        {
+            var output = await Task.Run(() => ProcessRunner.TryRun(command, 600000));
+            AppendLog(output ?? "拉取失败：请确认 adb 可用且手机已授权本机调试");
+        }
+        finally
+        {
+            IsBackingUp = false;
+        }
+    }
+
+    /// <summary>整机备份为 .ab 文件（需在手机上点“允许备份”）</summary>
+    [RelayCommand]
+    private async Task BackupAllAsync()
+    {
+        if (IsBackingUp) return;
+
+        var dest = DestDir;
+        if (dest.IsNullOrEmpty())
+        {
+            AppendLog("请先选择备份目标目录");
+            return;
+        }
+
+        var serial = SelectedDeviceIndex >= 0 && SelectedDeviceIndex < _deviceList.Count ? _deviceList[SelectedDeviceIndex].Serial : null;
+        var file = Path.Combine(dest, $"phone-{DateTime.Now:yyyyMMdd-HHmmss}.ab");
+
+        var command = AdbService.BuildBackupCommand(file, serial);
+        AppendLog($"执行：{command}");
+        AppendLog("请在手机上确认“允许备份”，否则会一直等待");
+
+        IsBackingUp = true;
+        try
+        {
+            var output = await Task.Run(() => ProcessRunner.TryRun(command, 1800000));
+            AppendLog(output ?? "整机备份失败：请确认 adb 可用且手机已授权");
+            if (File.Exists(file)) AppendLog($"已生成：{file}（{(Double)new FileInfo(file).Length / 1024 / 1024:F1} MB）");
+        }
+        finally
+        {
+            IsBackingUp = false;
+        }
+    }
     #endregion
 
     #region 备份

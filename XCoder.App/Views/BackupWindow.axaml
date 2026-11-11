@@ -31,6 +31,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -74,8 +75,46 @@
             </Grid>
         </Border>
 
+        <!-- 手机直连（adb） -->
+        <Border Grid.Row="1" Classes="GroupBorder" Margin="0,6,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="从手机拉取（adb，需开启 USB 调试）" FontWeight="Bold" Margin="4,4"/>
+
+                <Grid Grid.Row="1" Margin="4,0,4,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="手机目录" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding RemotePath}" Classes="ConfigTextBox"
+                             PlaceholderText="/sdcard/DCIM"/>
+                    <Button Grid.Column="2" Content="检测设备" Command="{Binding DetectDevicesCommand}" Classes="ActionButton" Width="90"/>
+                </Grid>
+
+                <Grid Grid.Row="2" Margin="4,0,4,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="设备" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Devices}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="28"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                        <Button Content="拉取到目标目录" Command="{Binding PullFromDeviceCommand}" Classes="ActionButton" Width="130"/>
+                        <Button Content="整机备份" Command="{Binding BackupAllCommand}" Classes="ActionButton" Width="90"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
         <!-- 日志 -->
-        <TextBox Grid.Row="2" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True"
+        <TextBox Grid.Row="3" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True"
                  FontFamily="Consolas" FontSize="12" Margin="0,4"
                  BorderThickness="1" BorderBrush="#D0D0D0"/>
     </Grid>

@@ -77,7 +77,7 @@ public partial class SpeechViewModel : ObservableObject
         try
         {
             var probe = SpeechCommandBuilder.BuildProbe(isWindows, isMac);
-            var output = Run(probe, 8000);
+            var output = ProcessRunner.Run(probe, 8000);
 
             var lines = output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines)
@@ -134,7 +134,7 @@ public partial class SpeechViewModel : ObservableObject
         {
             await Task.Run(() =>
             {
-                var output = Run(command, 120000);
+                var output = ProcessRunner.Run(command, 120000);
                 if (!output.IsNullOrEmpty()) LogText = output;
             });
 
@@ -197,7 +197,7 @@ public partial class SpeechViewModel : ObservableObject
             var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, path, Rate, Volume, CurrentVoice());
             LogText = command;
 
-            await Task.Run(() => Run(command, 120000));
+            await Task.Run(() => ProcessRunner.Run(command, 120000));
 
             Status = File.Exists(path) ? $"已保存：{path}" : "命令已执行，但未检测到音频文件";
 
@@ -225,60 +225,5 @@ public partial class SpeechViewModel : ObservableObject
 
     private static Boolean MissingEngine(Exception ex)
         => ex is System.ComponentModel.Win32Exception || ex.Message.Contains("not", StringComparison.OrdinalIgnoreCase) && ex.Message.Contains("found", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>执行命令行并返回标准输出（同时记录错误输出）</summary>
-    private static String Run(String command, Int32 timeoutMs)
-    {
-        var (fileName, args) = SplitCommand(command);
-
-        var info = new ProcessStartInfo(fileName)
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-
-        if (!args.IsNullOrEmpty()) info.Arguments = args;
-
-        using var process = Process.Start(info) ?? throw new InvalidOperationException($"无法启动：{fileName}");
-
-        var output = process.StandardOutput.ReadToEnd();
-        var error = process.StandardError.ReadToEnd();
-
-        if (!process.WaitForExit(timeoutMs))
-        {
-            try { process.Kill(true); } catch { }
-
-            throw new TimeoutException($"{fileName} 执行超时（{timeoutMs}ms）");
-        }
-
-        if (process.ExitCode != 0) throw new InvalidOperationException(error.IsNullOrEmpty() ? $"退出码 {process.ExitCode}" : error.Trim());
-
-        return error.IsNullOrEmpty() ? output : output + error;
-    }
-
-    /// <summary>把「可执行文件 + 参数」拆开（首个空格为界，取出带引号的路径）</summary>
-    /// <param name="command">命令行文本</param>
-    /// <returns>可执行文件名与参数</returns>
-    public static (String fileName, String args) SplitCommand(String command)
-    {
-        if (command.IsNullOrWhiteSpace()) throw new ArgumentException("命令为空", nameof(command));
-
-        var text = command.Trim();
-
-        if (text[0] == '"')
-        {
-            var end = text.IndexOf('"', 1);
-            if (end < 0) return (text.Trim('"'), "");
-
-            return (text[1..end], text[(end + 1)..].Trim());
-        }
-
-        var index = text.IndexOf(' ');
-        if (index < 0) return (text, "");
-
-        return (text[..index], text[(index + 1)..].Trim());
-    }
     #endregion
 }
