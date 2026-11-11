@@ -1,7 +1,7 @@
 /* ==========================================================================
    码神工具 XCoder — 原型数据与公共脚本
    说明：本文件仅服务 HTML 设计稿（离线、无外链）。
-   工具清单与 Doc/功能清单.md 保持一致（35 个）。
+   工具清单与 Doc/功能清单.md 保持一致（37 个）。
    ========================================================================== */
 (function () {
   "use strict";
@@ -64,9 +64,10 @@
     { id: "net", name: "网络与通信", icon: "i-network" },
     { id: "ind", name: "工业与设备", icon: "i-chip" },
     { id: "eff", name: "效率工具", icon: "i-bolt" },
+    { id: "sys", name: "系统", icon: "i-settings" },
   ];
 
-  /* ---------------- 工具清单（35 个，与功能清单一致） ---------------- */
+  /* ---------------- 工具清单（37 个，与功能清单一致） ---------------- */
   const T = (key, title, cat, icon, desc, tags, page, tone) => ({ key, title, cat, icon, desc, tags: tags || [], page: page || "03", tone: tone || "" });
 
   const TOOLS = [
@@ -112,6 +113,9 @@
     T("backup", "手机备份", "eff", "i-phone", "通过 adb 备份与整理设备文件", [], "03"),
     T("speech", "语音助手", "eff", "i-mic", "文本转语音播报与音频导出", [], "03"),
     T("mel", "梅尔频谱", "eff", "i-wave", "音频采集、梅尔频谱计算与可视化", [], "03"),
+    // SYS 系统（2）
+    T("settings", "设置中心", "sys", "i-settings", "主题、语言、配置与日志目录、外壳行为", [], "08"),
+    T("platform", "平台诊断", "sys", "i-chip", "平台能力声明、USB/声卡/网卡枚举与网卡配置命令生成", ["高频"], "10"),
   ];
 
   const byKey = Object.fromEntries(TOOLS.map((t) => [t.key, t]));
@@ -152,7 +156,7 @@
     const o = Object.assign({
       nav: "home",
       title: "工作台",
-      sub: "全部工具 · 35 个",
+      sub: "全部工具 · " + TOOLS.length + " 个",
       searchPlaceholder: "搜索工具、功能或关键字…",
       open: DEFAULT_OPEN,
       active: null,
@@ -190,7 +194,7 @@
         </div>
         <div class="side-scroll">
           <a class="side-item ${o.nav === "home" ? "is-active" : ""}" href="01-工作台首页.html">${icon("i-home")}<span>工作台</span></a>
-          <a class="side-item ${o.nav === "all" ? "is-active" : ""}" href="02-全部工具.html">${icon("i-grid")}<span>全部工具</span><span class="count">35</span></a>
+          <a class="side-item ${o.nav === "all" ? "is-active" : ""}" href="02-全部工具.html">${icon("i-grid")}<span>全部工具</span><span class="count">${TOOLS.length}</span></a>
           <div class="side-label">工具分类</div>
           ${cats}
           <div class="side-label">已打开工具${o.open && o.open.length ? ` · ${o.open.length}` : ""}</div>

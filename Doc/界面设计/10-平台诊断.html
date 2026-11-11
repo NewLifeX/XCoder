@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>10 工具工作区 · 平台诊断 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="workspace">
+        <div class="tabs">
+          <div class="tab is-active" id="tabMain">
+            <svg class="ico"><use href="#i-chip"></use></svg>
+            <span id="tabMainTitle">平台诊断</span>
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </div>
+          <a class="tab" href="03-工具工作区-数据建模.html?tool=modeling">
+            <svg class="ico"><use href="#i-db"></use></svg>数据建模
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab-tools">
+            <button class="btn icon ghost sm" title="弹出为浮动窗口">
+              <svg class="ico sm"><use href="#i-popout"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page">
+            <div class="page-head">
+              <div>
+                <div class="page-title">平台诊断</div>
+                <div class="page-sub">查看当前平台能力、枚举 USB / 声卡 / 网卡，并生成可复制的网卡配置命令</div>
+              </div>
+              <div class="actions">
+                <span class="chip ok">Windows · 10.0.19045</span>
+                <button class="btn sm"><svg class="ico sm"><use href="#i-sync"></use></svg>重新探测</button>
+              </div>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi"><div class="k">可用能力</div><div class="v">11 <small>/ 12</small></div></div>
+              <div class="kpi"><div class="k">USB 设备</div><div class="v">14</div></div>
+              <div class="kpi"><div class="k">声卡</div><div class="v">3</div></div>
+              <div class="kpi"><div class="k">网卡</div><div class="v">4 <small>2 已连接</small></div></div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <div class="panel-title">平台能力</div>
+                  <span class="chip">按平台声明，不支持时给出原因</span>
+                </div>
+                <div class="cap-list">
+                  <div class="cap ok"><span class="cap-k">serial</span><span class="cap-t">串口通信</span><span class="cap-r">可用</span></div>
+                  <div class="cap ok"><span class="cap-k">network</span><span class="cap-t">TCP/UDP/MQTT/SSH</span><span class="cap-r">可用</span></div>
+                  <div class="cap ok"><span class="cap-k">usb</span><span class="cap-t">USB 设备枚举</span><span class="cap-r">CIM 枚举</span></div>
+                  <div class="cap ok"><span class="cap-k">audio</span><span class="cap-t">声卡枚举与录音回放</span><span class="cap-r">WASAPI</span></div>
+                  <div class="cap ok"><span class="cap-k">netconfig</span><span class="cap-t">网卡地址配置</span><span class="cap-r">netsh</span></div>
+                  <div class="cap warn"><span class="cap-k">can</span><span class="cap-t">CAN 总线</span><span class="cap-r">虚拟回环可用，厂商 DLL 待接</span></div>
+                  <div class="cap no"><span class="cap-k">credential</span><span class="cap-t">系统凭据保存</span><span class="cap-r">非 Windows 平台未接入钥匙串</span></div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div class="panel-title">设备枚举</div>
+                  <span class="chip ok">已枚举 · 21 项</span>
+                </div>
+                <div class="seg">
+                  <button class="seg-item is-active">网卡</button>
+                  <button class="seg-item">USB</button>
+                  <button class="seg-item">声卡</button>
+                </div>
+                <ul class="dev-list">
+                  <li><b>以太网</b><span>1000 Mbps · AA-BB-CC-DD-EE-01</span></li>
+                  <li><b>以太网 2</b><span>未连接 · AA-BB-CC-DD-EE-02</span></li>
+                  <li><b>WLAN</b><span>866 Mbps · AA-BB-CC-DD-EE-03</span></li>
+                  <li><b>VMware Network Adapter</b><span>100 Mbps · AA-BB-CC-DD-EE-04</span></li>
+                </ul>
+              </section>
+            </div>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div class="panel-title">网卡地址配置</div>
+                <span class="chip warn">先生成命令，确认后再执行</span>
+              </div>
+              <div class="form-row">
+                <label>网卡</label>
+                <div class="fake-input">以太网</div>
+                <label>IP</label>
+                <div class="fake-input">192.168.1.50</div>
+                <label>掩码</label>
+                <div class="fake-input">255.255.255.0</div>
+                <label>网关</label>
+                <div class="fake-input">192.168.1.1</div>
+              </div>
+              <div class="form-actions">
+                <button class="btn primary sm">生成命令</button>
+                <button class="btn sm">生成 DHCP 命令</button>
+                <button class="btn sm">复制命令</button>
+                <button class="btn sm">执行（需管理员）</button>
+              </div>
+              <pre class="code-block">网卡：以太网
+权限：需要管理员/root
+说明：需要以管理员身份运行；修改后可能短暂断网。
+命令：
+  netsh interface ip set address name="以太网" static 192.168.1.50 255.255.255.0 192.168.1.1</pre>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 1rem; }
+  .cap-list { display: flex; flex-direction: column; gap: .35rem; }
+  .cap { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: .6rem; align-items: center;
+         padding: .45rem .6rem; border-radius: .6rem; background: var(--bg-subtle); font-size: var(--fs-sm); }
+  .cap-k { font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-2xs); color: var(--text-tertiary); }
+  .cap-r { font-size: var(--fs-2xs); color: var(--text-secondary); }
+  .cap.ok { border-left: 3px solid var(--ok); }
+  .cap.warn { border-left: 3px solid var(--warn); }
+  .cap.no { border-left: 3px solid var(--danger); opacity: .75; }
+  .seg { display: inline-flex; gap: .25rem; padding: .2rem; border-radius: .6rem; background: var(--bg-subtle); margin-bottom: .6rem; }
+  .seg-item { border: 0; background: transparent; padding: .3rem .7rem; border-radius: .45rem; cursor: pointer; font-size: var(--fs-sm); color: var(--text-secondary); }
+  .seg-item.is-active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,.08)); }
+  .dev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+  .dev-list li { display: flex; justify-content: space-between; gap: .8rem; padding: .4rem .55rem;
+                 border-radius: .5rem; background: var(--bg-subtle); font-size: var(--fs-sm); }
+  .dev-list li span { color: var(--text-tertiary); font-size: var(--fs-2xs); }
+  .form-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+  .form-row label { font-size: var(--fs-2xs); color: var(--text-tertiary); }
+  .fake-input { padding: .35rem .6rem; border-radius: .5rem; border: 1px solid var(--border-default);
+                background: var(--bg-surface); font-size: var(--fs-sm); min-width: 7rem; }
+  .form-actions { display: flex; gap: .4rem; margin-bottom: .6rem; }
+  .code-block { margin: 0; padding: .7rem .8rem; border-radius: .6rem; background: var(--bg-code, #0f1720);
+                color: #d6e4f0; font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-xs); overflow: auto; }
+</style>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.chrome({
+    nav: "all",
+    title: "平台诊断",
+    sub: "系统 · 能力声明、设备枚举与网卡配置",
+    open: ["platform", "modeling"],
+    active: "platform",
+    statusName: "平台诊断",
+    statusText: "网卡 4 · USB 14 · 声卡 3",
+    statusDot: "ok",
+    statusRight: "<span>Windows</span>"
+  });
+</script>
+</body>
+</html>
