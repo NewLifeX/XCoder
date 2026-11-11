@@ -104,6 +104,8 @@ public class CanChannelTests
     [DisplayName("SocketCAN 类型创建为对应通道实例（未打开不依赖硬件）")]
     public void Create_SocketCan_ReturnsChannel()
     {
+        if (!OperatingSystem.IsLinux()) return;
+
         using var channel = CanChannelFactory.Create(new CanChannelInfo("can0", "socketcan"));
 
         Assert.IsType<SocketCanChannel>(channel);

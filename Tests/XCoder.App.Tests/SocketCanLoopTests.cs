@@ -118,7 +118,18 @@ public class SocketCanLoopTests
         channel.Open(500000);
         channel.Close();
 
-        Assert.Throws<InvalidOperationException>(() => channel.Send(new CanFrame(0x1, [])));
+        var frame = new CanFrame(0x1, []);
+        var thrown = false;
+        try
+        {
+            channel.Send(frame);
+        }
+        catch (InvalidOperationException)
+        {
+            thrown = true;
+        }
+
+        Assert.True(thrown);
     }
 
     [Fact]
