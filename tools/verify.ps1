@@ -16,6 +16,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $solution = Join-Path $root "码神工具.slnx"
 $appProject = Join-Path $root "XCoder.App/XCoder.App.csproj"
 $testProject = Join-Path $root "Tests/XCoder.App.Tests/XCoder.App.Tests.csproj"
+$uiTestProject = Join-Path $root "Tests/XCoder.App.UiTests/XCoder.App.UiTests.csproj"
 
 function Write-Section([string]$text) {
     Write-Host ""
@@ -52,6 +53,14 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# 3b. 无头 UI 测试（进程内构造全部工具视图与外壳，比冒烟更早暴露 XAML 问题）
+Write-Section "无头 UI 测试"
+& dotnet test $uiTestProject -c Release --nologo
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "无头 UI 测试未通过" -ForegroundColor Red
+    exit 1
+}
+
 # 4. UI 冒烟（逐个工具打开窗口并校验标题）
 if (-not $SkipSmoke) {
     Write-Section "UI 冒烟"
@@ -69,5 +78,6 @@ else {
 Write-Section "验证结果"
 Write-Host "编译：通过" -ForegroundColor Green
 Write-Host "单元测试：通过" -ForegroundColor Green
+Write-Host "无头 UI 测试：通过" -ForegroundColor Green
 if (-not $SkipSmoke) { Write-Host "UI 冒烟：通过" -ForegroundColor Green }
 exit 0

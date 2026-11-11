@@ -20,5 +20,6 @@
   <Project Path="XCoderLinux/XCoderLinux.csproj" />
   <Project Path="Tests/XCoder.Tests/XCoder.Tests.csproj" />
   <Project Path="Tests/XCoder.App.Tests/XCoder.App.Tests.csproj" />
+  <Project Path="Tests/XCoder.App.UiTests/XCoder.App.UiTests.csproj" />
   <Project Path="xDesktopInfo/xDesktopInfo.csproj" />
 </Solution>

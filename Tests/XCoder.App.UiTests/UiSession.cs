@@ -1,0 +1,30 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia.Headless;
+
+// Avalonia 无头会话是进程级单例，测试必须串行执行，否则会互相抢 UI 线程
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
+namespace XCoder.App.UiTests;
+
+/// <summary>进程内共享的无头 UI 会话</summary>
+/// <remarks>
+/// Avalonia 只能初始化一次，因此所有 UI 测试共用一个 <see cref="HeadlessUnitTestSession"/>；
+/// 配合关闭 xunit 并行执行，避免多个会话同时启动造成随机失败。
+/// </remarks>
+internal static class UiSession
+{
+    private static readonly Lazy<HeadlessUnitTestSession> _session = new(() =>
+        HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder)));
+
+    /// <summary>在 UI 线程上同步执行</summary>
+    /// <param name="action">要执行的动作</param>
+    /// <returns>执行完成的任务</returns>
+    public static Task Run(Action action) => _session.Value.Dispatch(action, CancellationToken.None);
+
+    /// <summary>在 UI 线程上异步执行</summary>
+    /// <param name="action">要执行的异步动作</param>
+    /// <returns>执行完成的任务</returns>
+    public static Task Run(Func<Task> action) => _session.Value.Dispatch(action, CancellationToken.None);
+}
