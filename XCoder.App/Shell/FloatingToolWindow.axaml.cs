@@ -1,5 +1,7 @@
 using System;
+using Avalonia;
 using Avalonia.Controls;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Shell;
 
@@ -7,6 +9,7 @@ namespace NewLife.XCoder.Shell;
 public partial class FloatingToolWindow : Window
 {
     private readonly Action? _onReturn;
+    private String? _key;
 
     /// <summary>实例化（供 XAML 设计器使用）</summary>
     public FloatingToolWindow() => InitializeComponent();
@@ -18,6 +21,7 @@ public partial class FloatingToolWindow : Window
     public FloatingToolWindow(ToolDescriptor tool, Control view, Action onReturn) : this()
     {
         _onReturn = onReturn;
+        _key = tool.Key;
         Title = tool.Title + " · 浮动窗口";
         TitleText.Text = tool.Icon + "  " + tool.Title;
         Host.Content = view;
@@ -29,8 +33,34 @@ public partial class FloatingToolWindow : Window
             _onReturn?.Invoke();
             Close();
         };
+
+        RestoreGeometry();
+        Closed += (_, _) => SaveGeometry();
     }
 
     /// <summary>工具内容宿主</summary>
     public ContentControl HostControl => Host;
+
+    private void RestoreGeometry()
+    {
+        var geometry = UiLayoutStore.Load(_key ?? "");
+        if (geometry == null) return;
+
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Width = geometry.Width;
+        Height = geometry.Height;
+        Position = new PixelPoint(geometry.X, geometry.Y);
+    }
+
+    private void SaveGeometry()
+    {
+        if (String.IsNullOrEmpty(_key)) return;
+        if (WindowState != WindowState.Normal) return;
+
+        var width = (Int32)Math.Round(Bounds.Width);
+        var height = (Int32)Math.Round(Bounds.Height);
+        if (width <= 0 || height <= 0) return;
+
+        UiLayoutStore.Save(_key!, new WindowGeometry(Position.X, Position.Y, width, height));
+    }
 }

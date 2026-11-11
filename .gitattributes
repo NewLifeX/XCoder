@@ -2,3 +2,6 @@
 *.sh text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+# Linux 桌面入口也需 LF
+*.desktop text eol=lf
