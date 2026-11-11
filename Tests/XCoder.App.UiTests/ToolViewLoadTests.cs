@@ -103,4 +103,31 @@ public class ToolViewLoadTests
             }
         });
     }
+
+    [Fact]
+    [DisplayName("加密解密左侧命令栏列出 30 个命令并可筛选")]
+    public async Task CryptoTool_CommandRail()
+    {
+        await RunOnUi(() =>
+        {
+            var view = new NewLife.XCoder.Tools.Crypto.CryptoToolView();
+            view.Measure(new Size(1200, 800));
+            view.Arrange(new Rect(0, 0, 1200, 800));
+
+            var panel = view.FindControl<StackPanel>("CommandPanel");
+            Assert.NotNull(panel);
+
+            var buttons = panel!.Children.OfType<WrapPanel>().SelectMany(e => e.Children.OfType<Button>()).ToList();
+            Assert.Equal(30, buttons.Count);
+            Assert.Contains(buttons, e => Equals(e.Tag, NewLife.XCoder.Tools.Crypto.CryptoCommand.Base64Encode));
+
+            var filter = view.FindControl<TextBox>("FilterBox");
+            Assert.NotNull(filter);
+            filter!.Text = "rsa";
+            filter.RaiseEvent(new TextChangedEventArgs(TextBox.TextChangedEvent));
+
+            var visible = buttons.Count(e => e.IsVisible);
+            Assert.Equal(4, visible);
+        });
+    }
 }
