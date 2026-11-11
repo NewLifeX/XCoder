@@ -213,6 +213,11 @@ public partial class DataSyncViewModel : ObservableObject
         IsSyncing = true;
         Status = "正在同步...";
 
+        // 目标表已有数据时，XCode 的 Sync 是追加写入而不是覆盖，先提示避免重复数据
+        var appended = syncTables.Count(e => e.TargetCount > 0);
+        if (appended > 0)
+            Status = $"正在同步...（{appended} 个目标表已有数据，将追加写入）";
+
         try
         {
             await Task.Run(() =>
@@ -272,7 +277,9 @@ public partial class DataSyncViewModel : ObservableObject
                 ProgressText = "";
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
-                    Status = $"同步完成！共处理 {total} 个表";
+                    Status = appended > 0
+                        ? $"同步完成！共处理 {total} 个表（其中 {appended} 个目标表原有数据，为追加写入）"
+                        : $"同步完成！共处理 {total} 个表";
                 });
             });
         }
