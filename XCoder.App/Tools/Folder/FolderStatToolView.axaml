@@ -1,20 +1,34 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Folder.FolderStatToolView">
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="12" MaxWidth="1080" HorizontalAlignment="Left">
-            <TextBlock Text="文件夹统计" Classes="sectionTitle" />
-            <TextBlock Text="统计目录大小、文件数量与扩展名分布；无权限目录自动跳过。"
-                       Classes="dim" />
+    <ScrollViewer Name="PageScroll" Padding="20"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*" RowSpacing="12"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="文件夹统计" Classes="sectionTitle" />
+                <TextBlock Text="统计目录大小、文件数量与扩展名分布；无权限目录自动跳过。"
+                           Classes="dim" TextWrapping="Wrap" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="16">
+            <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="PathBox" PlaceholderText="输入或选择文件夹路径" Width="520" />
-                        <Button Name="BrowseButton" Classes="secondary" Content="选择文件夹" />
-                        <Button Name="ScanButton" Classes="primary" Content="开始统计" />
-                        <Button Name="CancelButton" Classes="secondary" Content="取消" IsEnabled="False" />
-        <Button Name="ExportButton" Classes="secondary" Content="导出 CSV" />
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBox Name="PathBox" PlaceholderText="输入或选择文件夹路径，也可直接点下方驱动器" />
+                        <Button Grid.Column="1" Name="BrowseButton" Classes="secondary" Content="选择文件夹" />
+                        <Button Grid.Column="2" Name="ScanButton" Classes="primary" Content="开始统计" />
+                        <Button Grid.Column="3" Name="CancelButton" Classes="secondary" Content="取消" IsEnabled="False" />
+                        <Button Grid.Column="4" Name="ExportButton" Classes="secondary" Content="导出 CSV" />
+                    </Grid>
+
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="驱动器（点击 ＋ 直接统计根目录）" Classes="dim" VerticalAlignment="Center" />
+                            <Button Name="RefreshDriveButton" Classes="ghost" Content="刷新" FontSize="11" Padding="6,2"
+                                    ToolTip.Tip="重新扫描本机驱动器（插入 U 盘后使用）" />
+                        </StackPanel>
+                        <WrapPanel Name="DrivePanel" />
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
@@ -48,27 +62,27 @@
                 </StackPanel>
             </Border>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <Border Classes="panel" Padding="16">
-                    <StackPanel Spacing="8">
+            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Classes="panel" Padding="16" MinHeight="200">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
                         <TextBlock Text="扩展名分布（按大小排序，前 20）" FontWeight="SemiBold" />
-                        <Grid ColumnDefinitions="*,*,*" Margin="0,0,0,2">
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="0,0,0,2">
                             <TextBlock Text="扩展名" Classes="dim" />
                             <TextBlock Grid.Column="1" Text="文件数" Classes="dim" />
                             <TextBlock Grid.Column="2" Text="大小" Classes="dim" />
                         </Grid>
-                        <TextBox Name="ExtensionBox" AcceptsReturn="True" Height="240"
+                        <TextBox Grid.Row="2" Name="ExtensionBox" AcceptsReturn="True" MinHeight="160"
                                  IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
-                <Border Grid.Column="1" Classes="panel" Padding="16">
-                    <StackPanel Spacing="8">
+                <Border Grid.Column="1" Classes="panel" Padding="16" MinHeight="200">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="8">
                         <TextBlock Text="最大的文件（前 20）" FontWeight="SemiBold" />
-                        <TextBox Name="LargestBox" AcceptsReturn="True" Height="240"
+                        <TextBox Grid.Row="1" Name="LargestBox" AcceptsReturn="True" MinHeight="160"
                                  IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

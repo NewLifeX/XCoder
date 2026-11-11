@@ -4,9 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using NewLife;
 
 namespace NewLife.XCoder.Tools.Folder;
 
@@ -15,6 +17,7 @@ public partial class FolderStatToolView : UserControl
 {
     private CancellationTokenSource? _cancel;
     private FolderStatResult? _result;
+    private Int32 _scanVersion;
 
     /// <summary>实例化</summary>
     public FolderStatToolView()
@@ -25,6 +28,46 @@ public partial class FolderStatToolView : UserControl
         BrowseButton.Click += (_, _) => _ = BrowseAsync();
         CancelButton.Click += (_, _) => _cancel?.Cancel();
         ExportButton.Click += (_, _) => _ = ExportAsync();
+        RefreshDriveButton.Click += (_, _) => LoadDrives();
+
+        LoadDrives();
+    }
+
+    private void LoadDrives()
+    {
+        DrivePanel.Children.Clear();
+
+        var drives = FolderDrive.GetDrives();
+        if (drives.Count == 0)
+        {
+            DrivePanel.Children.Add(new TextBlock { Text = "未发现可用驱动器", Classes = { "dim" } });
+            return;
+        }
+
+        foreach (var drive in drives)
+        {
+            var label = drive.Label.IsNullOrEmpty() ? "" : drive.Label + "  ";
+            var text = drive.IsReady
+                ? $"＋ {drive.Root}  {label}总 {FolderScanner.FormatSize(drive.TotalSize)} / 可用 {FolderScanner.FormatSize(drive.FreeSpace)}"
+                : $"＋ {drive.Root}  未就绪";
+
+            var button = new Button
+            {
+                Content = text,
+                Classes = { "secondary" },
+                Margin = new Thickness(0, 0, 8, 8),
+                IsEnabled = drive.IsReady,
+            };
+            ToolTip.SetTip(button, "点击立即统计 " + drive.Root);
+            button.Click += (_, _) => _ = ScanDriveAsync(drive.Root);
+            DrivePanel.Children.Add(button);
+        }
+    }
+
+    private async Task ScanDriveAsync(String root)
+    {
+        PathBox.Text = root;
+        await ScanAsync();
     }
 
     private async Task ExportAsync()
@@ -89,6 +132,7 @@ public partial class FolderStatToolView : UserControl
         _cancel?.Cancel();
         _cancel = new CancellationTokenSource();
         var token = _cancel.Token;
+        var version = ++_scanVersion;
 
         SetStatus("正在统计…", false);
         ScanButton.IsEnabled = false;
@@ -98,11 +142,8 @@ public partial class FolderStatToolView : UserControl
         {
             var result = await Task.Run(() => FolderScanner.Scan(path), token);
 
-            if (token.IsCancellationRequested)
-            {
-                SetStatus("已取消", false);
-                return;
-            }
+            // 连续点击驱动器时，旧任务可能晚于新任务返回，不能覆盖新结果
+            if (version != _scanVersion || token.IsCancellationRequested) return;
 
             _result = result;
 
@@ -129,16 +170,20 @@ public partial class FolderStatToolView : UserControl
         }
         catch (OperationCanceledException)
         {
-            SetStatus("已取消", false);
+            if (version == _scanVersion) SetStatus("已取消", false);
         }
         catch (Exception ex)
         {
-            SetStatus("统计失败：" + ex.Message, true);
+            if (version == _scanVersion) SetStatus("统计失败：" + ex.Message, true);
         }
         finally
         {
-            ScanButton.IsEnabled = true;
-            CancelButton.IsEnabled = false;
+            // 只有当前任务才能恢复按钮状态，避免旧任务的 finally 干扰新任务
+            if (version == _scanVersion)
+            {
+                ScanButton.IsEnabled = true;
+                CancelButton.IsEnabled = false;
+            }
         }
     }
 
