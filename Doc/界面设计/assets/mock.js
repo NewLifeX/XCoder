@@ -182,7 +182,7 @@
 
       side.innerHTML = `
         <div class="brand">
-          <div class="brand-mark">X</div>
+          <div class="brand-mark"><img src="assets/leaf.png" alt="码神工具" /></div>
           <div class="brand-text">
             <div class="brand-name">码神工具</div>
             <div class="brand-sub">NewLife.XCoder</div>

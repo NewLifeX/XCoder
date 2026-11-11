@@ -144,8 +144,15 @@ button, input, select, textarea { font-family: inherit; }
   font-weight: 700;
   font-size: var(--fs-lg);
   color: #fff;
-  background: linear-gradient(135deg, var(--hero-to), var(--accent));
-  box-shadow: 0 4px 10px rgba(11, 114, 217, .28);
+  background: transparent;
+  overflow: hidden;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: .75rem;
 }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand-name { font-size: var(--fs-md); font-weight: 700; letter-spacing: .01em; }
