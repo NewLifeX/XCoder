@@ -58,7 +58,7 @@ public class QuickToolsStoreTests : IDisposable
 
         Assert.Equal("sql", saved[0]);
         Assert.Equal(QuickToolsStore.MaxCount, saved.Count);
-        Assert.Single(saved.Where(e => e == "sql"));
+        Assert.Single(saved, e => e == "sql");
         Assert.DoesNotContain("", saved);
     }
 

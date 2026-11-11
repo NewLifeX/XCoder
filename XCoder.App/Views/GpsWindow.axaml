@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
         x:Class="NewLife.XCoder.Views.GpsWindow"
         x:DataType="vm:GpsViewModel"
-        Title="GPS 辅助工具" Width="600" Height="450"
+        Title="GPS 辅助工具" Width="600" Height="620"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
@@ -49,6 +49,7 @@
 
     <Grid Margin="8">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -146,8 +147,39 @@
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
                             VerticalAlignment="Bottom" Margin="4">
+                    <Button Content="反算 HEX" Command="{Binding GenerateCommand}" Classes="ActionButton" Width="90"/>
                     <Button Content="清空" Command="{Binding ClearCommand}" Classes="ActionButton" Width="80"/>
                 </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- NMEA 解析 -->
+        <Border Grid.Row="4" Classes="GroupBorder" Margin="0,6,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="NMEA 语句解析（$GPRMC / $GPGGA，支持多行）" Classes="SectionTitle"/>
+
+                <Grid Grid.Row="1" Margin="4,0,4,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Text="{Binding NmeaText}" Classes="ConfigTextBox" Height="Auto"
+                             MinHeight="58" AcceptsReturn="True" TextWrapping="NoWrap"
+                             PlaceholderText="$GPRMC,083559.00,A,3112.3456,N,12130.6789,E,0.004,77.52,091202,,,A*57"/>
+                    <Button Grid.Column="1" Content="解析" Command="{Binding ParseNmeaCommand}"
+                            Classes="ActionButton" Margin="4,2" Width="80" VerticalAlignment="Top"/>
+                </Grid>
+
+                <TextBlock Grid.Row="2" Text="解析摘要" Classes="SectionTitle"/>
+                <TextBox Grid.Row="3" Text="{Binding NmeaResult}" Classes="ResultText" Height="Auto"
+                         IsReadOnly="True" AcceptsReturn="True" FontWeight="Normal"
+                         TextWrapping="Wrap" Margin="4,0,4,4" MinHeight="80"/>
             </Grid>
         </Border>
     </Grid>
