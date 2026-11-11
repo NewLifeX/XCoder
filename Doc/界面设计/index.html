@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>码神工具 · 界面设计原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  body { overflow: auto; background: var(--bg-page); }
+  .doc { max-width: 78rem; margin: 0 auto; padding: 2.25rem 1.5rem 5rem; display: flex; flex-direction: column; gap: 2rem; }
+  .doc-head { display: flex; align-items: flex-start; gap: 1.25rem; flex-wrap: wrap; }
+  .doc-head .mark { width: 3rem; height: 3rem; border-radius: .875rem; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 1.375rem; background: linear-gradient(135deg, var(--hero-to), var(--accent)); }
+  .doc-head h1 { font-size: 1.625rem; font-weight: 700; letter-spacing: -.01em; }
+  .doc-head p { margin-top: .375rem; color: var(--text-secondary); font-size: .875rem; line-height: 1.8; max-width: 46rem; }
+  .doc-head .meta { margin-left: auto; display: flex; flex-direction: column; gap: .375rem; align-items: flex-end; }
+  .doc h2 { font-size: 1.125rem; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+  .doc h2 .num { font-size: .6875rem; letter-spacing: .1em; color: var(--text-tertiary); }
+  .section { display: flex; flex-direction: column; gap: .875rem; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
+  .nav-card {
+    display: flex; flex-direction: column; gap: .375rem;
+    padding: .875rem 1rem; border: 1px solid var(--border); border-radius: .875rem;
+    background: var(--bg-surface); text-decoration: none; color: inherit;
+    transition: transform var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast);
+  }
+  .nav-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--border-strong); }
+  .nav-card .t { font-size: .9375rem; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+  .nav-card .t .ico { color: var(--accent); }
+  .nav-card .s { font-size: .75rem; color: var(--text-secondary); line-height: 1.6; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .625rem; }
+  .swatch { border: 1px solid var(--border); border-radius: .625rem; overflow: hidden; background: var(--bg-surface); }
+  .swatch .chip-color { height: 3rem; }
+  .swatch .meta { padding: .375rem .5rem; font-size: .6875rem; color: var(--text-secondary); font-family: var(--font-mono); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .5rem; }
+  .icon-cell { display: flex; flex-direction: column; align-items: center; gap: .375rem; padding: .625rem .25rem; border: 1px solid var(--border); border-radius: .625rem; background: var(--bg-surface); }
+  .icon-cell .ico { width: 1.375rem; height: 1.375rem; color: var(--accent); }
+  .icon-cell span { font-size: .625rem; color: var(--text-tertiary); font-family: var(--font-mono); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .demo-box { border: 1px dashed var(--border-strong); border-radius: .75rem; padding: 1rem; background: var(--bg-surface-2); }
+  .scale { display: flex; align-items: flex-end; gap: .5rem; }
+  .scale i { display: block; background: var(--accent-soft-2); border-radius: 3px; }
+  .note { font-size: .8125rem; color: var(--text-secondary); line-height: 1.8; }
+  .divider { height: 1px; background: var(--border); }
+  @media (max-width: 720px) { .doc-head .meta { margin-left: 0; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-head">
+    <div class="mark">X</div>
+    <div>
+      <h1>码神工具 · 界面设计原型</h1>
+      <p>
+        跨平台桌面工具箱（Windows / Linux / macOS）的高保真设计稿。全部为离线 HTML，使用与产品一致的语义令牌、矢量图标与 4pt 栅格；
+        产品实现为 Avalonia XAML，令牌与组件的对应关系见<a href="设计说明.md" style="color:var(--accent)">设计说明</a>。
+      </p>
+    </div>
+    <div class="meta">
+      <span class="chip accent">v1.0 · 2026-11-11</span>
+      <span class="chip">35 个工具 · 4 个分类</span>
+      <span class="chip">浅色 / 深色 / 跟随系统</span>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2><span class="num">01</span>页面导航</h2>
+    <div class="card-grid" id="navCards"></div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">02</span>语义颜色令牌</h2>
+    <p class="note">页面中禁止直接写十六进制，一律引用令牌；深色主题只需替换同一批令牌的值。控制台背景在两套主题中保持一致（深底）。</p>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">03</span>间距、圆角与字号</h2>
+    <div class="demo-box">
+      <div class="scale" id="spacingScale"></div>
+      <div class="note" style="margin-top:.75rem">间距 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48（4pt 栅格）；圆角 6 / 8 / 10 / 14 / 18 / 全圆；字号 11 ~ 28。</div>
+      <div class="demo-row" style="margin-top:.75rem">
+        <span style="font-size:.6875rem">11 辅助</span>
+        <span style="font-size:.75rem">12 说明</span>
+        <span style="font-size:.8125rem">13 次要</span>
+        <span style="font-size:.9375rem">15 正文</span>
+        <span style="font-size:1.125rem;font-weight:600">18 标题</span>
+        <span style="font-size:1.75rem;font-weight:700">28 大标题</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">04</span>图标（线性、currentColor、24×24）</h2>
+    <div class="icons" id="iconGrid"></div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">05</span>基础组件</h2>
+    <div class="demo-box" style="display:flex;flex-direction:column;gap:1rem">
+      <div class="demo-row">
+        <button class="btn primary">主要操作</button>
+        <button class="btn">次要操作</button>
+        <button class="btn ghost">幽灵按钮</button>
+        <button class="btn danger">危险操作</button>
+        <button class="btn" disabled>禁用</button>
+      </div>
+      <div class="demo-row">
+        <span class="chip">默认</span><span class="chip accent">高频</span><span class="chip ok">已连接</span>
+        <span class="chip warn">需硬件</span><span class="chip danger">错误</span>
+        <span class="kbd">Ctrl K</span><span class="kbd">Esc</span>
+      </div>
+      <div class="demo-row" style="max-width:34rem">
+        <input class="input" placeholder="单行输入" />
+        <select class="select" style="max-width:12rem"><option>下拉选择</option></select>
+      </div>
+      <div class="demo-row">
+        <div class="segmented"><button class="is-active">文本</button><button>HEX</button></div>
+        <label class="check"><input type="checkbox" checked /> 自动滚动</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">06</span>控制台与工具卡片</h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 18rem;gap:1rem;align-items:start">
+      <div>
+        <div class="console-head"><span>TCP 127.0.0.1:9000</span><span class="spacer"></span><span>收发 1,204 / 980</span></div>
+        <div class="console" style="min-height:9rem">
+          <div class="ln"><span class="ts">10:24:31.208</span><span class="dir">TX</span><span>HELLO 0x01 0x02 0x03</span></div>
+          <div class="ln"><span class="ts">10:24:31.246</span><span class="ok">RX</span><span>ACK 3 bytes · 42ms</span></div>
+          <div class="ln"><span class="ts">10:25:02.664</span><span class="dir">TX</span><span>{"cmd":"query","id":7}</span></div>
+          <div class="ln"><span class="ts">10:26:44.992</span><span class="err">ERR</span><span>响应校验失败：CRC 不匹配</span></div>
+        </div>
+      </div>
+      <div id="sampleCard"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">07</span>高分辨率与远程桌面</h2>
+    <div class="demo-box">
+      <div class="note">
+        所有尺寸以 rem 为基准，根字号即缩放比例；图标为矢量（SVG / XAML Path），不存在位图拉伸。
+        右下角工具条可切换 100% / 125% / 150% / 200% 与主题，用于核对任意比例下的清晰度与溢出情况。
+        产品侧对应 Avalonia 的逻辑像素布局与 Skia 渲染，窗口缩放、系统缩放、RDP 会话均只触发重排而不重绘位图。
+      </div>
+      <div class="demo-row" style="margin-top:.875rem">
+        <a class="btn" href="06-响应式-小窗口.html" target="_blank">查看响应式演示</a>
+        <a class="btn" href="01-工作台首页.html">打开工作台首页</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <p class="note">
+    本目录下的 HTML 仅为设计稿，不参与产品编译；产品工程结构与实现计划见
+    <a href="../架构设计.md" style="color:var(--accent)">架构设计</a>、
+    <a href="../技术栈评估与迁移路线图.md" style="color:var(--accent)">技术栈评估与迁移路线图</a>。
+  </p>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  /* 页面导航 */
+  var pages = [
+    ["01-工作台首页.html", "01 工作台首页", "Hero、统计、快捷入口、四个分类的工具卡片网格", "i-home"],
+    ["02-全部工具.html", "02 全部工具", "分类筛选、35 个工具卡片、搜索空态", "i-grid"],
+    ["03-工具工作区-数据建模.html", "03 工作区 · 数据建模", "标签条、连接树、表结构表格、SQL 预览", "i-db"],
+    ["04-工具工作区-网络调试.html", "04 工作区 · 网络调试", "连接配置、深色通信日志、发送区", "i-network"],
+    ["05-命令面板.html", "05 命令面板", "Ctrl+K 全局搜索、分组结果、键盘操作", "i-command"],
+    ["06-响应式-小窗口.html", "06 响应式", "1024×700 与 860×600 真实渲染 + 断点表", "i-grid"],
+    ["07-快捷入口管理.html", "07 快捷入口管理", "全部工具勾选、当前顺序调整、保存", "i-filter"],
+    ["08-设置中心与深色主题.html", "08 设置中心 · 深色", "外观/语言/窗口/目录/更新，深色主题", "i-settings"],
+    ["09-浮动窗口.html", "09 浮动窗口", "标签 + 浮动窗口并用，置顶与移回", "i-popout"],
+    ["设计说明.md", "设计说明", "令牌、组件、交互规则与 XAML 映射", "i-file"]
+  ];
+  document.getElementById("navCards").innerHTML = pages.map(function (p) {
+    return '<a class="nav-card" href="' + p[0] + '">' +
+      '<div class="t">' + XCoder.icon(p[3], "sm") + p[1] + '</div>' +
+      '<div class="s">' + p[2] + '</div></a>';
+  }).join("");
+
+  /* 颜色令牌 */
+  var colors = [
+    "--bg-page", "--bg-surface", "--bg-subtle", "--bg-sidebar", "--border", "--border-strong",
+    "--text-primary", "--text-secondary", "--text-tertiary", "--accent", "--accent-soft",
+    "--success", "--warning", "--danger", "--console-bg", "--hero-from"
+  ];
+  document.getElementById("swatches").innerHTML = colors.map(function (c) {
+    return '<div class="swatch"><div class="chip-color" style="background:var(' + c + ');border-bottom:1px solid var(--border)"></div>' +
+      '<div class="meta">' + c + '</div></div>';
+  }).join("");
+
+  /* 间距 */
+  document.getElementById("spacingScale").innerHTML = [4, 8, 12, 16, 20, 24, 32, 40, 48].map(function (n) {
+    return '<i style="width:' + (n / 3) + 'px;height:' + (n / 2 + 6) + 'px" title="' + n + 'px"></i>';
+  }).join("");
+
+  /* 图标 */
+  var ids = (XCoder.ICONS.match(/id="([^"]+)"/g) || []).map(function (s) { return s.replace('id="', "").replace('"', ""); });
+  document.getElementById("iconGrid").innerHTML = ids.map(function (id) {
+    return '<div class="icon-cell">' + XCoder.icon(id) + '<span>' + id + '</span></div>';
+  }).join("");
+
+  /* 示例工具卡片 */
+  document.getElementById("sampleCard").innerHTML = XCoder.toolCard(XCoder.byKey.modeling);
+
+  XCoder.protoBar();
+</script>
+</body>
+</html>

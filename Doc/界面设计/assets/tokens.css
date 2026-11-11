@@ -1,0 +1,168 @@
+/* ==========================================================================
+   码神工具 XCoder — 设计令牌（Design Tokens）
+   规则：
+   1) 全部尺寸用 rem，根字号即缩放基准（100%~200% 通过改根字号实现）；
+   2) 颜色只允许通过语义令牌引用，页面里不写死十六进制；
+   3) 控制台（日志/终端）在任何主题下都使用深底，保证长文本可读。
+   ========================================================================== */
+
+:root {
+  /* 间距：4pt 栅格 */
+  --sp-1: 0.25rem;   /*  4 */
+  --sp-2: 0.5rem;    /*  8 */
+  --sp-3: 0.75rem;   /* 12 */
+  --sp-4: 1rem;      /* 16 */
+  --sp-5: 1.25rem;   /* 20 */
+  --sp-6: 1.5rem;    /* 24 */
+  --sp-8: 2rem;      /* 32 */
+  --sp-10: 2.5rem;   /* 40 */
+  --sp-12: 3rem;     /* 48 */
+
+  /* 圆角 */
+  --r-xs: 0.375rem;
+  --r-sm: 0.5rem;
+  --r-md: 0.625rem;
+  --r-lg: 0.875rem;
+  --r-xl: 1.125rem;
+  --r-full: 999px;
+
+  /* 字号 */
+  --fs-2xs: 0.6875rem; /* 11 */
+  --fs-xs: 0.75rem;    /* 12 */
+  --fs-sm: 0.8125rem;  /* 13 */
+  --fs-md: 0.875rem;   /* 14 */
+  --fs-base: 0.9375rem;/* 15 */
+  --fs-lg: 1rem;       /* 16 */
+  --fs-xl: 1.125rem;   /* 18 */
+  --fs-2xl: 1.375rem;  /* 22 */
+  --fs-3xl: 1.75rem;   /* 28 */
+
+  /* 行高 */
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+  --lh-loose: 1.7;
+
+  /* 字体栈：不下载字体，全部使用系统字体 */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
+    system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", "SFMono-Regular",
+    "Noto Sans Mono CJK SC", ui-monospace, monospace;
+
+  /* 布局 */
+  --w-sidebar: 13.5rem;   /* 216 */
+  --h-topbar: 4.5rem;     /*  72 */
+  --h-status: 2rem;       /*  32 */
+  --h-tabs: 2.75rem;      /*  44 */
+  --w-content-max: 92rem;
+
+  /* 动效 */
+  --t-fast: 120ms cubic-bezier(.2,.7,.3,1);
+  --t-normal: 200ms cubic-bezier(.2,.7,.3,1);
+}
+
+/* ---------- 浅色主题 ---------- */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-page: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f8fafd;
+  --bg-subtle: #edf2f9;
+  --bg-sidebar: #f0f3f8;
+  --bg-sidebar-active: #e5effd;
+  --bg-hover: #eef4fc;
+  --bg-pressed: #e2ecfa;
+
+  --border: #e1e9f4;
+  --border-strong: #cfdcec;
+
+  --text-primary: #16283f;
+  --text-secondary: #5a6e86;
+  --text-tertiary: #8294a8;
+  --text-inverse: #ffffff;
+
+  --accent: #0b72d9;
+  --accent-hover: #0964be;
+  --accent-pressed: #08549f;
+  --accent-soft: #e5f0fc;
+  --accent-soft-2: #d3e6fb;
+
+  --hero-from: #17325c;
+  --hero-to: #235f9e;
+
+  --success: #1f9d63;
+  --success-soft: #e3f6ec;
+  --warning: #b97407;
+  --warning-soft: #fdf2dc;
+  --danger: #d64545;
+  --danger-soft: #fdeaea;
+
+  /* 控制台：两种主题都用深底 */
+  --console-bg: #0a0f16;
+  --console-surface: #111a26;
+  --console-border: #1e2c3d;
+  --console-fg: #e6f1ff;
+  --console-dim: #7c93ac;
+  --console-accent: #5fd0ff;
+  --console-ok: #6ee7a8;
+  --console-warn: #ffcf6e;
+  --console-err: #ff8a8a;
+
+  --shadow-1: 0 1px 2px rgba(22, 40, 63, .06), 0 1px 1px rgba(22, 40, 63, .04);
+  --shadow-2: 0 4px 14px rgba(22, 40, 63, .08), 0 1px 3px rgba(22, 40, 63, .05);
+  --shadow-3: 0 18px 48px rgba(13, 30, 52, .18), 0 2px 8px rgba(13, 30, 52, .08);
+  --scrim: rgba(18, 32, 50, .38);
+}
+
+/* ---------- 深色主题 ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #0e1520;
+  --bg-surface: #151e2b;
+  --bg-surface-2: #121a26;
+  --bg-subtle: #1b2636;
+  --bg-sidebar: #0b1119;
+  --bg-sidebar-active: #16304c;
+  --bg-hover: #1a2637;
+  --bg-pressed: #223148;
+
+  --border: #243244;
+  --border-strong: #33455c;
+
+  --text-primary: #e6edf7;
+  --text-secondary: #9fb0c4;
+  --text-tertiary: #6e8098;
+  --text-inverse: #0b1119;
+
+  --accent: #3d9bf0;
+  --accent-hover: #5aacf4;
+  --accent-pressed: #2a86d8;
+  --accent-soft: #16304c;
+  --accent-soft-2: #1c3d61;
+
+  --hero-from: #122340;
+  --hero-to: #1b3a63;
+
+  --success: #3fc984;
+  --success-soft: #12301f;
+  --warning: #e0a13a;
+  --warning-soft: #33260d;
+  --danger: #ef6b6b;
+  --danger-soft: #3a1616;
+
+  --console-bg: #070c13;
+  --console-surface: #0d151f;
+  --console-border: #1a2634;
+  --console-fg: #e6f1ff;
+  --console-dim: #6f869e;
+  --console-accent: #5fd0ff;
+  --console-ok: #6ee7a8;
+  --console-warn: #ffcf6e;
+  --console-err: #ff8a8a;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+  --shadow-3: 0 24px 60px rgba(0, 0, 0, .6);
+  --scrim: rgba(3, 7, 12, .62);
+}
