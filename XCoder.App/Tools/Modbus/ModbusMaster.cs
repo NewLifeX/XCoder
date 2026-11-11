@@ -9,11 +9,20 @@ namespace NewLife.XCoder.Tools.Modbus;
 /// <summary>Modbus 功能码</summary>
 public enum MbFunction : Byte
 {
+    /// <summary>读线圈（可读写布尔量）</summary>
+    ReadCoils = 1,
+
+    /// <summary>读离散输入（只读布尔量）</summary>
+    ReadDiscrete = 2,
+
     /// <summary>读保持寄存器</summary>
     ReadHolding = 3,
 
     /// <summary>读输入寄存器</summary>
     ReadInput = 4,
+
+    /// <summary>写单个线圈</summary>
+    WriteCoil = 5,
 
     /// <summary>写单个寄存器</summary>
     WriteSingle = 6,
@@ -45,8 +54,20 @@ public static class MbFrame
 
         switch (function)
         {
+            case MbFunction.ReadCoils:
+            case MbFunction.ReadDiscrete:
+                pdu.Add((Byte)(valueOrCount >> 8));
+                pdu.Add((Byte)valueOrCount);
+                break;
+
             case MbFunction.ReadHolding:
             case MbFunction.ReadInput:
+                pdu.Add((Byte)(valueOrCount >> 8));
+                pdu.Add((Byte)valueOrCount);
+                break;
+
+            case MbFunction.WriteCoil:
+                // 线圈写入用固定字：0xFF00 置位，0x0000 复位
                 pdu.Add((Byte)(valueOrCount >> 8));
                 pdu.Add((Byte)valueOrCount);
                 break;
@@ -99,6 +120,20 @@ public static class MbFrame
 
         switch (function)
         {
+            case MbFunction.ReadCoils:
+            case MbFunction.ReadDiscrete:
+                var bytes = frame[8];
+                if (frame.Length < 9 + bytes) throw new ArgumentException("线圈数据长度不足", nameof(frame));
+                for (var i = 0; i < bytes; i++)
+                {
+                    var value = frame[9 + i];
+                    for (var bit = 0; bit < 8; bit++)
+                    {
+                        values.Add((UInt16)((value >> bit) & 1));
+                    }
+                }
+                break;
+
             case MbFunction.ReadHolding:
             case MbFunction.ReadInput:
                 var count = frame[8];
@@ -109,6 +144,8 @@ public static class MbFrame
                 }
                 break;
 
+
+            case MbFunction.WriteCoil:
             case MbFunction.WriteSingle:
                 if (frame.Length < 12) throw new ArgumentException("写响应长度不足", nameof(frame));
                 values.Add((UInt16)((frame[10] << 8) | frame[11]));
@@ -158,6 +195,42 @@ public static class ModbusMasterService
         MbFunction function = MbFunction.ReadHolding, Int32 timeout = 3000, CancellationToken token = default)
     {
         var request = MbFrame.BuildRequest(unit, function, address, count);
+
+        return await ExecuteAsync(host, port, request, timeout, token);
+    }
+
+    /// <summary>读线圈（布尔量）</summary>
+    /// <param name="host">地址</param>
+    /// <param name="port">端口</param>
+    /// <param name="unit">站号</param>
+    /// <param name="address">起始地址</param>
+    /// <param name="count">数量</param>
+    /// <param name="readOnlyInput">true 读离散输入（02），false 读线圈（01）</param>
+    /// <param name="timeout">超时（毫秒）</param>
+    /// <param name="token">取消</param>
+    public static async Task<MbResponse> ReadCoilsAsync(String host, Int32 port, Byte unit, UInt16 address, UInt16 count,
+        Boolean readOnlyInput = false, Int32 timeout = 3000, CancellationToken token = default)
+    {
+        var function = readOnlyInput ? MbFunction.ReadDiscrete : MbFunction.ReadCoils;
+        var request = MbFrame.BuildRequest(unit, function, address, count);
+
+        return await ExecuteAsync(host, port, request, timeout, token);
+    }
+
+    /// <summary>写单个线圈（布尔量）</summary>
+    /// <param name="host">地址</param>
+    /// <param name="port">端口</param>
+    /// <param name="unit">站号</param>
+    /// <param name="address">地址</param>
+    /// <param name="value">true 置位，false 复位</param>
+    /// <param name="timeout">超时（毫秒）</param>
+    /// <param name="token">取消</param>
+    public static async Task<MbResponse> WriteCoilAsync(String host, Int32 port, Byte unit, UInt16 address, Boolean value,
+        Int32 timeout = 3000, CancellationToken token = default)
+    {
+        // 协议规定线圈写入用 0xFF00 表示 ON，0x0000 表示 OFF
+        var raw = value ? (UInt16)0xFF00 : (UInt16)0x0000;
+        var request = MbFrame.BuildRequest(unit, MbFunction.WriteCoil, address, raw);
 
         return await ExecuteAsync(host, port, request, timeout, token);
     }
