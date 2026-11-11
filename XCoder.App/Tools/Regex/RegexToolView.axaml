@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Regex.RegexToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="1080" HorizontalAlignment="Left">
+            <TextBlock Text="正则表达式" Classes="sectionTitle" />
+            <TextBlock Text="匹配、替换与捕获组查看；表达式带 2 秒超时保护。" Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Name="PatternBox" Watermark="正则表达式，如 (\\d{4})-(\\d{2})-(\\d{2})" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Name="MatchButton" Classes="primary" Content="匹配" />
+                            <Button Name="ReplaceButton" Classes="secondary" Content="替换" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <CheckBox Name="IgnoreCaseBox" Content="忽略大小写" FontSize="12" />
+                        <CheckBox Name="MultilineBox" Content="多行模式" FontSize="12" />
+                        <CheckBox Name="SinglelineBox" Content="单行模式" FontSize="12" />
+                        <TextBlock Text="替换内容（支持 $1）" Classes="dim" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBox Name="ReplacementBox" Width="240" Watermark="$1/$2/$3" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="输入文本" FontWeight="SemiBold" />
+                            <TextBox Name="InputBox" AcceptsReturn="True" Height="220"
+                                     TextWrapping="Wrap" Watermark="粘贴待匹配的文本" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="结果" FontWeight="SemiBold" />
+                            <TextBox Name="OutputBox" AcceptsReturn="True" Height="220"
+                                     TextWrapping="NoWrap" IsReadOnly="True" FontFamily="Consolas" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Crypto.CryptoToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="加密解密" Classes="sectionTitle" />
+            <TextBlock Text="摘要、Base64/Hex 编解码与 URL 转义；全部为纯托管实现。" Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox Name="OperationBox" Width="180" SelectedIndex="0">
+                            <ComboBoxItem Content="MD5" />
+                            <ComboBoxItem Content="SHA1" />
+                            <ComboBoxItem Content="SHA256" />
+                            <ComboBoxItem Content="SHA512" />
+                            <ComboBoxItem Content="Base64 编码" />
+                            <ComboBoxItem Content="Base64 解码" />
+                            <ComboBoxItem Content="Hex 编码" />
+                            <ComboBoxItem Content="Hex 解码" />
+                            <ComboBoxItem Content="URL 编码" />
+                            <ComboBoxItem Content="URL 解码" />
+                        </ComboBox>
+                        <Button Name="RunButton" Classes="primary" Content="执行" />
+                        <Button Name="SwapButton" Classes="secondary" Content="结果转输入" />
+                        <Button Name="ClearButton" Classes="secondary" Content="清空" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="输入" FontWeight="SemiBold" />
+                            <TextBox Name="InputBox" AcceptsReturn="True" Height="200"
+                                     TextWrapping="Wrap" Watermark="输入待处理文本" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="输出" FontWeight="SemiBold" />
+                            <TextBox Name="OutputBox" AcceptsReturn="True" Height="200"
+                                     TextWrapping="Wrap" IsReadOnly="True" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
