@@ -105,4 +105,33 @@ public class ShellPreferenceStoreTests : IDisposable
         Assert.True(File.Exists(ShellPreferenceStore.FilePath));
         Assert.False(ShellPreferenceStore.Load().CloseToTray);
     }
+
+    [Fact]
+    [DisplayName("热键非法时 TrySave 不落盘并返回原因")]
+    public void TrySave_InvalidHotkey_Rejects()
+    {
+        ShellPreferenceStore.Save(new ShellPreference(true, true, "Ctrl+Alt+Shift+X"));
+
+        var ok = ShellPreferenceStore.TrySave(new ShellPreference(false, false), "X", out var error);
+
+        Assert.False(ok);
+        Assert.Contains("修饰键", error);
+
+        // 旧值保持不变
+        var loaded = ShellPreferenceStore.Load();
+        Assert.True(loaded.CloseToTray);
+        Assert.Equal("Ctrl+Alt+Shift+X", loaded.Hotkey);
+    }
+
+    [Fact]
+    [DisplayName("热键合法时 TrySave 落盘，置空则不注册")]
+    public void TrySave_ValidHotkey_Saves()
+    {
+        Assert.True(ShellPreferenceStore.TrySave(new ShellPreference(false, true), "Ctrl+Shift+F9", out var error));
+        Assert.Equal("", error);
+        Assert.Equal("Ctrl+Shift+F9", ShellPreferenceStore.Load().Hotkey);
+
+        Assert.True(ShellPreferenceStore.TrySave(new ShellPreference(false, true), "  ", out _));
+        Assert.Equal("", ShellPreferenceStore.Load().Hotkey);
+    }
 }

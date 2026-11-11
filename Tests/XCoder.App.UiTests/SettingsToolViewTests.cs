@@ -156,4 +156,33 @@ public class SettingsToolViewTests
             Assert.True(box.SelectedIndex >= 0);
         });
     }
+
+    [Fact]
+    [DisplayName("热键框显示当前偏好值")]
+    public async Task HotkeyBox_ShowsPreference()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "xcoder-uihotkey-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        var oldPath = ShellPreferenceStore.FilePath;
+        ShellPreferenceStore.FilePath = Path.Combine(temp, "ui.shell");
+
+        try
+        {
+            ShellPreferenceStore.Save(new ShellPreference(true, true, "Ctrl+Shift+F9"));
+
+            await UiSession.Run(() =>
+            {
+                var view = new SettingsToolView();
+
+                var box = view.FindControl<TextBox>("HotkeyBox");
+                Assert.NotNull(box);
+                Assert.Equal("Ctrl+Shift+F9", box!.Text);
+            });
+        }
+        finally
+        {
+            ShellPreferenceStore.FilePath = oldPath;
+            try { Directory.Delete(temp, true); } catch (IOException) { }
+        }
+    }
 }

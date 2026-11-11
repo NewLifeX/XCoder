@@ -56,9 +56,9 @@ public static class ShellPreferenceStore
                 "# 码神工具 外壳行为偏好",
                 "closeToTray=" + (preference.CloseToTray ? "true" : "false"),
                 "floatOnTop=" + (preference.FloatOnTop ? "true" : "false"),
+                // 热键行始终写出，空值表示不注册；缺行才按默认值处理，否则用户清空热键后重启会又冒出来
+                "hotkey=" + preference.Hotkey?.Trim(),
             };
-
-            if (!preference.Hotkey.IsNullOrWhiteSpace()) lines.Add("hotkey=" + preference.Hotkey.Trim());
 
             File.WriteAllLines(FilePath, lines, new UTF8Encoding(false));
         }
@@ -66,6 +66,34 @@ public static class ShellPreferenceStore
         {
             XTrace.WriteException(ex);
         }
+    }
+
+    /// <summary>保存偏好，但先校验热键文本</summary>
+    /// <param name="preference">其他偏好项</param>
+    /// <param name="hotkeyText">热键文本，空表示不注册</param>
+    /// <param name="error">失败原因（热键不合法时）</param>
+    /// <returns>保存成功返回 true；热键不合法时不落盘并返回 false</returns>
+    public static Boolean TrySave(ShellPreference preference, String? hotkeyText, out String error)
+    {
+        error = "";
+
+        var hotkey = hotkeyText?.Trim() ?? "";
+        if (!hotkey.IsNullOrEmpty())
+        {
+            try
+            {
+                GlobalHotkeyService.Parse(hotkey);
+            }
+            catch (ArgumentException ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        Save((preference ?? ShellPreference.Default) with { Hotkey = hotkey });
+
+        return true;
     }
 
     /// <summary>解析偏好文本，未知键忽略</summary>

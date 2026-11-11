@@ -126,23 +126,13 @@ public partial class SettingsToolView : UserControl
 
     private void SaveCurrentShellPreference()
     {
-        var hotkey = HotkeyBox.Text?.Trim() ?? "";
+        var preference = new ShellPreference(CloseToTrayBox.IsChecked == true, FloatOnTopBox.IsChecked == true);
 
         // 热键文本非法时不落盘，保留旧值并提示，避免下次启动静默失效
-        if (!hotkey.IsNullOrEmpty())
+        if (!ShellPreferenceStore.TrySave(preference, HotkeyBox.Text, out var error))
         {
-            try
-            {
-                GlobalHotkeyService.Parse(hotkey);
-            }
-            catch (ArgumentException ex)
-            {
-                ShellHintText.Text = $"热键格式无效：{ex.Message}";
-                return;
-            }
+            ShellHintText.Text = $"热键格式无效：{error}";
         }
-
-        ShellPreferenceStore.Save(new ShellPreference(CloseToTrayBox.IsChecked == true, FloatOnTopBox.IsChecked == true, hotkey));
     }
 
     private void SaveHotkey(Object? sender, RoutedEventArgs e)
