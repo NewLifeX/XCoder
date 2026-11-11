@@ -146,6 +146,19 @@ public static class UpdateChecker
         return path;
     }
 
+    /// <summary>判断下载的更新包是否可直接运行安装（exe / msi）</summary>
+    /// <param name="path">文件路径</param>
+    /// <returns>可直接运行返回 true；压缩包等返回 false</returns>
+    public static Boolean IsInstallerFile(String? path)
+    {
+        if (path.IsNullOrWhiteSpace()) return false;
+        if (!File.Exists(path)) return false;
+
+        var ext = Path.GetExtension(path!).ToLowerInvariant();
+
+        return ext is ".exe" or ".msi";
+    }
+
     /// <summary>把版本号规范成 System.Version 可解析的形式（去掉日期里的非数字分隔与短横线后缀）</summary>
     /// <param name="version">版本文本</param>
     /// <returns>规范后的版本文本</returns>

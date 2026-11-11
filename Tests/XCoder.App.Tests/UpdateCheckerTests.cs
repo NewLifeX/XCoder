@@ -116,6 +116,34 @@ public class UpdateCheckerTests
     {
         await Assert.ThrowsAsync<ArgumentException>(() => UpdateChecker.DownloadAsync(""));
     }
+
+    [Fact]
+    [DisplayName("只有 exe/msi 才算可直接运行的安装包")]
+    public void IsInstallerFile_Cases()
+    {
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xcoder-inst-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(dir);
+
+        try
+        {
+            var exe = System.IO.Path.Combine(dir, "setup.exe");
+            var msi = System.IO.Path.Combine(dir, "setup.MSI");
+            var zip = System.IO.Path.Combine(dir, "pkg.zip");
+
+            foreach (var file in new[] { exe, msi, zip }) System.IO.File.WriteAllText(file, "x");
+
+            Assert.True(UpdateChecker.IsInstallerFile(exe));
+            Assert.True(UpdateChecker.IsInstallerFile(msi));
+            Assert.False(UpdateChecker.IsInstallerFile(zip));
+            Assert.False(UpdateChecker.IsInstallerFile(System.IO.Path.Combine(dir, "missing.exe")));
+            Assert.False(UpdateChecker.IsInstallerFile(null));
+            Assert.False(UpdateChecker.IsInstallerFile(""));
+        }
+        finally
+        {
+            System.IO.Directory.Delete(dir, true);
+        }
+    }
 }
 
 /// <summary>语音命令构建测试</summary>

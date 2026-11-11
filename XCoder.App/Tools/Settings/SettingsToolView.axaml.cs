@@ -16,6 +16,7 @@ public partial class SettingsToolView : UserControl
 {
     private UpdateManifest? _update;
     private Boolean _loadingShell;
+    private String _downloadedPath = "";
 
     /// <summary>实例化</summary>
     public SettingsToolView()
@@ -44,6 +45,7 @@ public partial class SettingsToolView : UserControl
         CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
         OpenDownloadButton.Click += (_, _) => OpenDownload();
         DownloadButton.Click += (_, _) => _ = DownloadAsync();
+        RunInstallerButton.Click += (_, _) => RunInstaller();
 
         var codes = LocalizationService.Languages;
         var names = new List<String>(codes.Count);
@@ -196,11 +198,16 @@ public partial class SettingsToolView : UserControl
         }
 
         DownloadButton.IsEnabled = false;
+        RunInstallerButton.IsVisible = false;
         UpdateText.Text = "正在下载安装包…";
         try
         {
             var path = await UpdateChecker.DownloadAsync(url!);
+            _downloadedPath = path;
             UpdateText.Text = "已下载：" + path;
+
+            // 只有 exe / msi 才提供直接运行入口，压缩包仍走「打开目录」
+            RunInstallerButton.IsVisible = UpdateChecker.IsInstallerFile(path);
             OpenPath(Path.GetDirectoryName(path) ?? AppPaths.CacheDirectory);
         }
         catch (Exception ex)
@@ -210,6 +217,26 @@ public partial class SettingsToolView : UserControl
         finally
         {
             DownloadButton.IsEnabled = true;
+        }
+    }
+
+    private void RunInstaller()
+    {
+        var path = _downloadedPath;
+        if (path.IsNullOrEmpty() || !UpdateChecker.IsInstallerFile(path))
+        {
+            UpdateText.Text = "安装包不存在，请重新下载";
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(path!) { UseShellExecute = true });
+            UpdateText.Text = "已启动安装包，请按提示完成安装";
+        }
+        catch (Exception ex)
+        {
+            UpdateText.Text = "启动安装包失败：" + ex.Message + "（可到下载目录手动运行）";
         }
     }
 
