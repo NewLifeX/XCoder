@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>12 工具工作区 · 加密解密 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  .crypto { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 1rem; height: 100%; min-height: 0; }
+  .cmd-panel { display: flex; flex-direction: column; min-height: 0; }
+  .cmd-panel .panel-body { display: flex; flex-direction: column; gap: .75rem; min-height: 0; overflow: auto; }
+  .cmd-group { display: flex; flex-direction: column; gap: .35rem; }
+  .cmd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .cmd-btn {
+    text-align: left; padding: .38rem .5rem; border: 1px solid transparent; border-radius: .5rem;
+    background: transparent; color: var(--text-secondary); font-size: var(--fs-2xs); cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cmd-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .cmd-btn.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .pipeline { display: flex; flex-direction: column; gap: .75rem; min-height: 0; }
+  .pipeline-scroll { flex: 1 1 0; display: flex; flex-direction: column; gap: .75rem; min-height: 0; overflow: auto; padding-right: .15rem; }
+  .pipeline-head { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .pipeline-head .actions { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
+  .flow-card { display: flex; flex-direction: column; flex: none; }
+  .flow-head { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; padding: .45rem .65rem; border-bottom: 1px solid var(--border); }
+  .flow-title { font-size: var(--fs-sm); font-weight: 600; }
+  .flow-body { padding: .55rem .65rem; min-height: 0; display: flex; flex-direction: column; gap: .45rem; }
+  .flow-body.flush { padding: 0; }
+  .flow-input { width: 100%; min-height: 5rem; resize: vertical; border: 1px solid var(--border); border-radius: .6rem;
+                background: var(--bg-surface2, var(--bg-surface)); color: var(--text-primary); padding: .65rem .75rem;
+                font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.65; }
+  .flow-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .flow-input.single { min-height: 0; height: 2.25rem; }
+  .result-list { display: flex; flex-direction: column; gap: .45rem; overflow: auto; max-height: 10rem; }
+  .result-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: .5rem; align-items: center;
+                padding: .5rem .55rem; border-radius: .6rem; background: var(--bg-subtle); }
+  .result-row.is-hidden { display: none; }
+  .result-value { font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.6; word-break: break-all; }
+  .result-row .select { height: 1.75rem; padding: 0 .4rem; font-size: var(--fs-2xs); }
+  .result-row .btn { height: 1.75rem; padding: 0 .5rem; font-size: var(--fs-2xs); }
+  .flow-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .flow-actions .status { margin-left: auto; color: var(--text-tertiary); font-size: var(--fs-xs); }
+  .flow-actions .status.ok { color: var(--success); }
+  .hint { padding: .55rem .65rem; border-radius: .55rem; background: var(--accent-soft); color: var(--accent);
+          font-size: var(--fs-2xs); line-height: 1.6; }
+  .search-mini { display: flex; align-items: center; gap: .4rem; padding: .4rem .55rem; border: 1px solid var(--border);
+                 border-radius: .55rem; background: var(--bg-surface); }
+  .search-mini input { border: 0; outline: 0; background: transparent; color: var(--text-primary); width: 100%; font-size: var(--fs-xs); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="workspace">
+        <div class="tabs">
+          <div class="tab is-active" id="tabMain">
+            <svg class="ico"><use href="#i-lock"></use></svg>
+            <span id="tabMainTitle">加密解密</span>
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </div>
+          <a class="tab" href="03-工具工作区-数据建模.html?tool=modeling">
+            <svg class="ico"><use href="#i-db"></use></svg>数据建模
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab-tools">
+            <button class="btn icon ghost sm js-theme" title="切换主题（跟随系统 / 浅色 / 深色）">
+              <svg class="ico sm"><use href="#i-moon"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="05-命令面板.html" title="命令面板（Ctrl+K）">
+              <svg class="ico sm"><use href="#i-command"></use></svg>
+            </a>
+            <button class="btn icon ghost sm" title="专注模式（Ctrl+Shift+F）">
+              <svg class="ico sm"><use href="#i-focus"></use></svg>
+            </button>
+            <button class="btn icon ghost sm" title="弹出为浮动窗口">
+              <svg class="ico sm"><use href="#i-popout"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page" style="height:100%">
+            <div class="crypto">
+              <section class="panel cmd-panel">
+                <div class="panel-head">
+                  命令
+                  <span class="chip">34 个</span>
+                  <span class="spacer"></span>
+                  <span class="dim" style="font-size:var(--fs-2xs)">点击即执行</span>
+                </div>
+                <div class="panel-body">
+                  <div class="search-mini">
+                    <svg class="ico sm"><use href="#i-search"></use></svg>
+                    <input id="cmdSearch" placeholder="搜索命令，如 base64、rsa…" />
+                  </div>
+
+                  <div class="cmd-group" data-group>
+                    <div class="side-label" style="margin:0">摘要</div>
+                    <div class="cmd-grid">
+                      <button class="cmd-btn" data-title="MD5-32" data-desc="MD5 摘要，输出 32 位十六进制；支持字符串、HEX、Base64 三种输入。" data-param="none" data-format="hex,base64">MD5-32</button>
+                      <button class="cmd-btn" data-title="MD5-16" data-desc="取 MD5 前 8 字节，输出 16 位十六进制。" data-param="none" data-format="hex,base64">MD5-16</button>
+                      <button class="cmd-btn" data-title="SHA-1" data-desc="SHA-1 摘要，输出 160 位。" data-param="none" data-format="hex,base64">SHA-1</button>
+                      <button class="cmd-btn" data-title="SHA-256" data-desc="SHA-256 摘要，输出 256 位。" data-param="none" data-format="hex,base64">SHA-256</button>
+                      <button class="cmd-btn" data-title="CRC-32" data-desc="CRC-32 校验，输出十进制、十六进制、字节序与 Base64。" data-param="none" data-format="none">CRC-32</button>
+                      <button class="cmd-btn" data-title="CRC-16" data-desc="CRC-16/CCITT 与 CRC-16/Modbus。" data-param="none" data-format="none">CRC-16</button>
+                    </div>
+                  </div>
+
+                  <div class="cmd-group" data-group>
+                    <div class="side-label" style="margin:0">带密钥摘要</div>
+                    <div class="cmd-grid">
+                      <button class="cmd-btn" data-title="HMAC-SHA1" data-desc="以密码为密钥计算 HMAC-SHA1；密码支持字符串、HEX 与 Base64。" data-param="hmac" data-format="hex,base64">HMAC-SHA1</button>
+                      <button class="cmd-btn is-active" data-title="HMAC-SHA256" data-desc="以密码为密钥计算 HMAC-SHA256；密码支持字符串、HEX 与 Base64。" data-param="hmac" data-format="hex,base64">HMAC-SHA256</button>
+                      <button class="cmd-btn" data-title="HMAC-SHA384" data-desc="以密码为密钥计算 HMAC-SHA384。" data-param="hmac" data-format="hex,base64">HMAC-SHA384</button>
+                      <button class="cmd-btn" data-title="HMAC-SHA512" data-desc="以密码为密钥计算 HMAC-SHA512。" data-param="hmac" data-format="hex,base64">HMAC-SHA512</button>
+                    </div>
+                  </div>
+
+                  <div class="cmd-group" data-group>
+                    <div class="side-label" style="margin:0">编码与转义</div>
+                    <div class="cmd-grid">
+                      <button class="cmd-btn" data-title="HEX 编码" data-desc="字节转十六进制，给出大写、小写、短横线与空格四种形式。" data-param="none" data-format="hex">HEX 编码</button>
+                      <button class="cmd-btn" data-title="HEX 解码" data-desc="十六进制转文本，自动忽略空格、短横线与 0x 前缀。" data-param="none" data-format="text">HEX 解码</button>
+                      <button class="cmd-btn" data-title="Base64 编码" data-desc="输出标准 Base64 与 URL 安全 Base64。" data-param="none" data-format="base64">Base64 编码</button>
+                      <button class="cmd-btn" data-title="Base64 解码" data-desc="解码标准或 URL 安全 Base64。" data-param="none" data-format="text">Base64 解码</button>
+                      <button class="cmd-btn" data-title="URL 编码" data-desc="同时给出 RFC 3986 与表单两种编码。" data-param="none" data-format="text">URL 编码</button>
+                      <button class="cmd-btn" data-title="URL 解码" data-desc="还原 URL 百分号编码。" data-param="none" data-format="text">URL 解码</button>
+                    </div>
+                  </div>
+
+                  <div class="cmd-group" data-group>
+                    <div class="side-label" style="margin:0">非对称加密</div>
+                    <div class="cmd-grid">
+                      <button class="cmd-btn" data-title="RSA 加密" data-desc="RSA 公钥加密；密钥留空时自动生成 2048 位密钥对。" data-param="rsa" data-format="base64">RSA 加密</button>
+                      <button class="cmd-btn" data-title="RSA 解密" data-desc="RSA 私钥解密，自动尝试 OAEP 与 PKCS#1。" data-param="rsa" data-format="text">RSA 解密</button>
+                      <button class="cmd-btn" data-title="RSA 签名" data-desc="RSA-SHA256 签名。" data-param="rsa" data-format="base64">RSA 签名</button>
+                      <button class="cmd-btn" data-title="RSA 验签" data-desc="RSA-SHA256 验签：原文、公钥与签名。" data-param="rsa-sign" data-format="text">RSA 验签</button>
+                    </div>
+                  </div>
+
+                  <div class="cmd-group" data-group>
+                    <div class="side-label" style="margin:0">实用工具</div>
+                    <div class="cmd-grid">
+                      <button class="cmd-btn" data-title="时间戳" data-desc="时间与 Unix 时间戳互转。" data-param="none" data-format="text">时间戳</button>
+                      <button class="cmd-btn" data-title="雪花 Id" data-desc="解析雪花 Id 的时间、节点与序号。" data-param="snow" data-format="text">雪花 Id</button>
+                      <button class="cmd-btn" data-title="JWT 解码" data-desc="解析 JWT 的 Header 与 Payload。" data-param="none" data-format="text">JWT 解码</button>
+                      <button class="cmd-btn" data-title="GUID" data-desc="生成新 GUID，输出五种格式。" data-param="none" data-format="text">GUID</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="pipeline">
+                <div class="pipeline-head">
+                  <div>
+                    <div class="page-title" id="cmdTitle">HMAC-SHA256</div>
+                    <div class="page-sub" id="cmdDesc">以密码为密钥计算 HMAC-SHA256；密码支持字符串、HEX 与 Base64。</div>
+                  </div>
+                  <div class="actions">
+                    <span class="chip accent" id="chainChip">链路：HMAC-SHA256</span>
+                  </div>
+                </div>
+
+                <div class="pipeline-scroll">
+                <section class="panel flow-card">
+                  <div class="flow-head">
+                    <span class="flow-title">原文</span>
+                    <div class="segmented" data-segment="input">
+                      <button class="is-active">字符串</button>
+                      <button>HEX</button>
+                      <button>Base64</button>
+                    </div>
+                    <span class="spacer"></span>
+                    <span class="dim" id="inputMeta">6 字符 · 6 字节</span>
+                    <button class="btn sm" id="swapBtn">⇅ 上下互换</button>
+                  </div>
+                  <div class="flow-body">
+                    <textarea class="flow-input" id="sourceText" rows="4">123456</textarea>
+                  </div>
+                </section>
+
+                <section class="panel flow-card" id="paramCard">
+                  <div class="flow-head">
+                    <span class="flow-title">密码 / 密钥</span>
+                    <div class="segmented" data-segment="param">
+                      <button class="is-active">字符串</button>
+                      <button>HEX</button>
+                      <button>Base64</button>
+                    </div>
+                    <span class="spacer"></span>
+                    <span class="chip" id="paramChip">HMAC-SHA256</span>
+                  </div>
+                  <div class="flow-body">
+                    <input class="flow-input single" id="paramText" value="1234abcd" />
+                  </div>
+                </section>
+
+                <section class="panel flow-card">
+                  <div class="flow-head">
+                    <span class="flow-title">结果</span>
+                    <label class="check"><input type="checkbox" data-format-toggle="text" /> 字符串</label>
+                    <label class="check"><input type="checkbox" data-format-toggle="hex" checked /> HEX</label>
+                    <label class="check"><input type="checkbox" data-format-toggle="base64" checked /> Base64</label>
+                    <span class="spacer"></span>
+                    <span class="dim" id="resultMeta">HMAC-SHA256 · 2 ms</span>
+                  </div>
+                  <div class="flow-body flush" style="padding:.6rem .75rem">
+                    <div class="result-list">
+                      <div class="result-row is-hidden" data-format="text">
+                        <span class="chip">字符串</span>
+                        <span class="result-value mono">（含不可打印字节，建议用 HEX / Base64 查看）</span>
+                        <span></span>
+                        <button class="btn">复制</button>
+                        <button class="btn" data-to-input="text">↑ 原文</button>
+                      </div>
+                      <div class="result-row" data-format="hex">
+                        <span class="chip accent">HEX</span>
+                        <span class="result-value mono" data-value="0A34F6C3B7800C3B6BA081858CDC0438EDA28B4964C2AEE6EDE4AEC263996E5B">0A34F6C3B7800C3B6BA081858CDC0438EDA28B4964C2AEE6EDE4AEC263996E5B</span>
+                        <select class="select">
+                          <option>大写</option>
+                          <option>小写</option>
+                          <option>短横线</option>
+                          <option>空格</option>
+                        </select>
+                        <button class="btn">复制</button>
+                        <button class="btn" data-to-input="hex">↑ 原文</button>
+                      </div>
+                      <div class="result-row" data-format="base64">
+                        <span class="chip">Base64</span>
+                        <span class="result-value mono" data-value="CjT2w7eADDtroIGFjNwEOO2ii0lkwq7m7eSuwmOZbls=">CjT2w7eADDtroIGFjNwEOO2ii0lkwq7m7eSuwmOZbls=</span>
+                        <select class="select">
+                          <option>标准</option>
+                          <option>URL 安全</option>
+                        </select>
+                        <button class="btn">复制</button>
+                        <button class="btn" data-to-input="base64">↑ 原文</button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                </div>
+
+                <div class="flow-actions">
+                  <button class="btn primary">执行</button>
+                  <button class="btn" id="swapBtn2">⇅ 上下互换</button>
+                  <button class="btn">清空</button>
+                  <button class="btn">复制结果</button>
+                  <span class="status ok" id="statusText">完成 · 2 ms · 输出 64 字节</span>
+                  <span class="kbd">Ctrl Enter</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.chrome({
+    nav: "dev",
+    workspace: true,
+    title: "加密解密",
+    sub: "摘要、编码、RSA 与实用工具 · 34 个命令",
+    open: ["crypto", "network", "modeling"],
+    active: "crypto",
+    statusName: "加密解密",
+    statusText: "HMAC-SHA256 · 完成",
+    statusDot: "ok",
+    statusRight: "<span>34 个命令</span>"
+  });
+
+  const title = document.getElementById("cmdTitle");
+  const desc = document.getElementById("cmdDesc");
+  const paramCard = document.getElementById("paramCard");
+  const paramChip = document.getElementById("paramChip");
+  const source = document.getElementById("sourceText");
+  const param = document.getElementById("paramText");
+  const inputMeta = document.getElementById("inputMeta");
+  const status = document.getElementById("statusText");
+
+  function setStatus(text, ok) {
+    status.textContent = text;
+    status.className = "status" + (ok ? " ok" : "");
+  }
+
+  function updateMeta() {
+    const value = source.value || "";
+    inputMeta.textContent = value.length + " 字符 · " + new TextEncoder().encode(value).length + " 字节";
+  }
+
+  document.querySelectorAll(".cmd-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cmd-btn").forEach((e) => e.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      title.textContent = btn.dataset.title;
+      desc.textContent = btn.dataset.desc;
+      const kind = btn.dataset.param;
+      paramCard.style.display = kind === "none" ? "none" : "";
+      paramChip.textContent = kind === "hmac" ? "密码 / 密钥" : kind === "rsa" || kind === "rsa-sign" ? "RSA 密钥" : kind === "snow" ? "时间基准" : "";
+      setStatus("已选择 " + btn.dataset.title + "，点击执行或按 Ctrl+Enter", true);
+    });
+  });
+
+  document.querySelectorAll("[data-segment]").forEach((group) => {
+    group.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        group.querySelectorAll("button").forEach((e) => e.classList.remove("is-active"));
+        btn.classList.add("is-active");
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-format-toggle]").forEach((box) => {
+    box.addEventListener("change", () => {
+      const row = document.querySelector('.result-row[data-format="' + box.dataset.formatToggle + '"]');
+      if (row) row.classList.toggle("is-hidden", !box.checked);
+    });
+  });
+
+  document.querySelectorAll("[data-to-input]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const row = btn.closest(".result-row");
+      const value = row.querySelector("[data-value]")?.dataset.value || row.querySelector(".result-value").textContent;
+      source.value = value;
+      updateMeta();
+      setStatus("已回填原文 · 格式自动切换 · 可继续下一步", true);
+    });
+  });
+
+  function swap() {
+    const first = document.querySelector(".result-row:not(.is-hidden) [data-value]");
+    if (!first) return;
+    const old = source.value;
+    source.value = first.dataset.value;
+    first.dataset.value = old;
+    first.textContent = old;
+    updateMeta();
+    setStatus("已互换：结果已送入原文，可继续下一步", true);
+  }
+  document.getElementById("swapBtn").addEventListener("click", swap);
+  document.getElementById("swapBtn2").addEventListener("click", swap);
+
+  source.addEventListener("input", updateMeta);
+  updateMeta();
+
+  const search = document.getElementById("cmdSearch");
+  search.addEventListener("input", () => {
+    const key = search.value.trim().toLowerCase();
+    document.querySelectorAll("[data-group]").forEach((group) => {
+      let any = false;
+      group.querySelectorAll(".cmd-btn").forEach((btn) => {
+        const hit = !key || btn.textContent.toLowerCase().includes(key) || (btn.dataset.desc || "").toLowerCase().includes(key);
+        btn.style.display = hit ? "" : "none";
+        any = any || hit;
+      });
+      group.style.display = any ? "" : "none";
+    });
+  });
+</script>
+</body>
+</html>
+
