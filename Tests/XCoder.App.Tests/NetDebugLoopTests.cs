@@ -30,6 +30,7 @@ public class NetDebugLoopTests
             Log = Logger.Null,
             SocketLog = Logger.Null,
         };
+        server.Local.Host = "127.0.0.1";
 
         var received = new TaskCompletionSource<String>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -80,6 +81,7 @@ public class NetDebugLoopTests
             Log = Logger.Null,
             SocketLog = Logger.Null,
         };
+        server.Local.Host = "127.0.0.1";
 
         var received = new TaskCompletionSource<String>(TaskCreationOptions.RunContinuationsAsynchronously);
         server.Received += (_, e) => received.TrySetResult(e.Packet?.ToStr() ?? "");

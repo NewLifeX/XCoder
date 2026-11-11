@@ -25,6 +25,7 @@ public class MqttLoopTests
             Port = 0,
             Log = Logger.Null,
         };
+        server.Local.Host = "127.0.0.1";
         server.Start();
 
         var port = server.Port;
