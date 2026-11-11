@@ -23,7 +23,17 @@ public class ShellPreferenceStoreTests : IDisposable
     public void Dispose()
     {
         ShellPreferenceStore.FilePath = _old;
-        if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
+
+        try
+        {
+            if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 
     [Fact]

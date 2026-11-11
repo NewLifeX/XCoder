@@ -27,7 +27,17 @@ public class ThemeServiceTests : IDisposable
     {
         ThemeService.FilePath = _old;
         ThemeService.Apply(_oldMode, false);
-        if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
+
+        try
+        {
+            if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 
     [Fact]
