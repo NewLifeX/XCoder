@@ -55,6 +55,18 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
+                    <TextBlock Text="本地凭据" Classes="cardTitle" />
+                    <TextBlock Text="连接串密码、密钥等敏感值经 AES-256 本机绑定加密后存放，界面不回显明文。" Classes="dim" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="RefreshCredentialButton" Classes="secondary" Content="刷新列表" />
+                        <Button Name="ClearCredentialButton" Classes="secondary" Content="清空凭据" />
+                        <TextBlock Name="CredentialText" Classes="dim" VerticalAlignment="Center" Text="" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
                     <TextBlock Text="外壳行为" Classes="cardTitle" />
                     <TextBlock Text="• 单实例：重复启动会激活已有窗口" Classes="dim" />
                     <TextBlock Text="• 托盘常驻：关闭窗口收进托盘，托盘菜单可退出" Classes="dim" />

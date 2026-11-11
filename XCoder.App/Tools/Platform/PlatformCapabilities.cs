@@ -59,7 +59,7 @@ public static class PlatformCapabilities
         else if (isMacOS)
             list.Add(new("can", "CAN 总线", false, "macOS 需安装厂商驱动后方可使用真实通道"));
 
-        list.Add(new("credential", "系统凭据保存", isWindows, isWindows ? "" : "非 Windows 平台暂未接入钥匙串/Secret Service"));
+        list.Add(new("credential", "凭据保存", true, isWindows ? "AES 本机绑定加密（后续接 DPAPI）" : "AES 本机绑定加密（后续接钥匙串/Secret Service）"));
         list.Add(new("tray", "托盘常驻", true));
         list.Add(new("single-instance", "单实例运行", true));
 

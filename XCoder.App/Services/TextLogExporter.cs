@@ -1,0 +1,42 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+
+namespace NewLife.XCoder.Services;
+
+/// <summary>文本记录导出：把工具页上的日志/记录保存为文本文件</summary>
+public static class TextLogExporter
+{
+    /// <summary>弹出保存对话框并写入文本</summary>
+    /// <param name="owner">用于取 TopLevel 的控件</param>
+    /// <param name="title">对话框标题</param>
+    /// <param name="suggestedName">建议文件名</param>
+    /// <param name="content">要保存的文本</param>
+    /// <returns>保存的文件名；取消或失败返回 null</returns>
+    public static async Task<String?> SaveAsync(Control owner, String title, String suggestedName, String? content)
+    {
+        if (owner == null) return null;
+        if (String.IsNullOrEmpty(content)) return null;
+
+        var top = TopLevel.GetTopLevel(owner);
+        if (top == null) return null;
+
+        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "txt",
+            FileTypeChoices = [new FilePickerFileType("文本") { Patterns = ["*.txt", "*.log"] }],
+        });
+        if (file == null) return null;
+
+        await using var stream = await file.OpenWriteAsync();
+        await using var writer = new StreamWriter(stream, new UTF8Encoding(true));
+        await writer.WriteAsync(content!);
+
+        return file.Name;
+    }
+}

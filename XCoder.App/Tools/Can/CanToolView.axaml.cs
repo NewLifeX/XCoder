@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using NewLife;
+using NewLife.XCoder.Services;
 using NewLife.XCoder.Tools.Can;
 
 namespace NewLife.XCoder.Tools.Can;
@@ -29,6 +31,7 @@ public partial class CanToolView : UserControl
         CloseButton.Click += (_, _) => Close();
         SendButton.Click += (_, _) => Send();
         ClearButton.Click += (_, _) => LogBox.Text = "";
+        ExportButton.Click += (_, _) => _ = ExportAsync();
 
         DetachedFromVisualTree += (_, _) => Close();
     }
@@ -117,6 +120,18 @@ public partial class CanToolView : UserControl
     {
         var text = $"{DateTime.Now:HH:mm:ss.fff} {line}";
         LogBox.Text = LogBox.Text.IsNullOrEmpty() ? text : LogBox.Text + Environment.NewLine + text;
+    }
+
+    private async Task ExportAsync()
+    {
+        if (LogBox.Text.IsNullOrEmpty())
+        {
+            SetStatus("没有可导出的记录", true);
+            return;
+        }
+
+        var name = await TextLogExporter.SaveAsync(this, "导出 CAN 收发记录", "can-log.txt", LogBox.Text);
+        SetStatus(name == null ? "已取消" : "已导出：" + name, false);
     }
 
     private void SetStatus(String text, Boolean error)

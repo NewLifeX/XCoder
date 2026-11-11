@@ -33,6 +33,7 @@
                         <TextBox Name="DataBox" Width="320" PlaceholderText="01 02 03 04" FontFamily="Consolas" />
                         <Button Name="SendButton" Classes="primary" Content="发送" />
                         <Button Name="ClearButton" Classes="secondary" Content="清空记录" />
+                        <Button Name="ExportButton" Classes="secondary" Content="导出记录" />
                     </StackPanel>
 
                     <TextBlock Text="收发记录" Classes="dim" />

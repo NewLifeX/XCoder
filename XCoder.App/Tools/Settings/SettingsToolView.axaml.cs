@@ -26,6 +26,12 @@ public partial class SettingsToolView : UserControl
         OpenConfigButton.Click += (_, _) => OpenPath(AppPaths.ConfigDirectory);
         OpenLogButton.Click += (_, _) => OpenPath(AppPaths.LogDirectory);
         OpenCacheButton.Click += (_, _) => OpenPath(AppPaths.CacheDirectory);
+        RefreshCredentialButton.Click += (_, _) => RefreshCredentials();
+        ClearCredentialButton.Click += (_, _) =>
+        {
+            CredentialStore.Instance.Clear();
+            RefreshCredentials();
+        };
         CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
         OpenDownloadButton.Click += (_, _) => OpenDownload();
 
@@ -54,10 +60,19 @@ public partial class SettingsToolView : UserControl
         };
 
         RefreshTexts();
+        RefreshCredentials();
         PathText.Text = $"配置：{AppPaths.ConfigDirectory}{Environment.NewLine}日志：{AppPaths.LogDirectory}{Environment.NewLine}缓存：{AppPaths.CacheDirectory}";
 
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
         VersionText.Text = $"{LocalizationService.T("version")}：{version} · {RuntimeInformation.OSDescription}";
+    }
+
+    private void RefreshCredentials()
+    {
+        var keys = CredentialStore.Instance.Keys;
+        CredentialText.Text = keys.Count == 0
+            ? "暂无凭据"
+            : $"{keys.Count} 项：{String.Join("、", keys)}";
     }
 
     private void SwitchTheme(String mode)

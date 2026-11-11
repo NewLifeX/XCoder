@@ -1,8 +1,10 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using NewLife;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Voice;
 
@@ -20,6 +22,7 @@ public partial class VoiceNotifyToolView : UserControl
         StopButton.Click += (_, _) => Stop();
         SendButton.Click += (_, _) => Send();
         ClearButton.Click += (_, _) => LogBox.Text = "";
+        ExportButton.Click += (_, _) => _ = ExportAsync();
 
         DetachedFromVisualTree += (_, _) => Stop();
     }
@@ -90,6 +93,18 @@ public partial class VoiceNotifyToolView : UserControl
         {
             LogBox.Text = (LogBox.Text.IsNullOrEmpty() ? line : LogBox.Text + Environment.NewLine + line);
         });
+    }
+
+    private async Task ExportAsync()
+    {
+        if (LogBox.Text.IsNullOrEmpty())
+        {
+            SetStatus("没有可导出的记录", true);
+            return;
+        }
+
+        var name = await TextLogExporter.SaveAsync(this, "导出语音播报记录", "voice-notify.txt", LogBox.Text);
+        SetStatus(name == null ? "已取消" : "已导出：" + name, false);
     }
 
     private void SetStatus(String text, Boolean error)
