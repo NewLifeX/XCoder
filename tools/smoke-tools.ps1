@@ -21,7 +21,7 @@ $allKeys = @(
     "network", "message", "mqtt", "ssh", "modbustcp", "modbusrtu", "serial", "voicecast",
     "can", "dbc", "mbmaster", "mbslave", "io", "usb", "audio", "ip",
     "icon", "folder", "coord", "gps", "map", "backup", "speech", "mel",
-    "settings"
+    "settings", "platform"
 )
 
 # -File 方式传参时逗号列表会被当成单个字符串，这里兼容 "sql,can" 写法

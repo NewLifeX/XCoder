@@ -9,6 +9,7 @@ using NewLife.XCoder.Tools.FileEncoding;
 using NewLife.XCoder.Tools.Folder;
 using NewLife.XCoder.Tools.Md5;
 using NewLife.XCoder.Tools.Modbus;
+using NewLife.XCoder.Tools.Platform;
 using NewLife.XCoder.Tools.Regex;
 using NewLife.XCoder.Tools.Settings;
 using NewLife.XCoder.Tools.Sql;
@@ -59,7 +60,8 @@ public static class ToolRegistry
 
         // 工业与设备
         new("can", "CAN 调试", "CAN 报文收发与过滤，虚拟回环可离线联调，Linux 自动探测 SocketCAN", "ind", "🚌", typeof(CanToolView), ["CAN", "报文"]),
-        new("settings", "设置中心", "主题、语言、配置与日志目录、外壳行为", "sys", "🛠", typeof(SettingsToolView), ["主题", "语言", "目录"]),        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
+        new("settings", "设置中心", "主题、语言、配置与日志目录、外壳行为", "sys", "🛠", typeof(SettingsToolView), ["主题", "语言", "目录"]),
+        new("platform", "平台诊断", "平台能力声明、USB/声卡/网卡枚举与网卡配置命令生成", "sys", "🧩", typeof(PlatformToolView), ["平台", "USB", "网卡", "诊断"]),        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
         new("mbmaster", "Modbus Master", "批量寄存器读写与设备模板", "ind", "🔧", typeof(ModbusMasterToolView), ["Modbus", "主站"]),
         new("mbslave", "Modbus Slave", "从站模拟，供上位机联调", "ind", "🔧", typeof(ModbusSlaveToolView), ["Modbus", "从站"]),
         new("io", "I/O 控制", "Modbus I/O 模块读写与状态监控", "ind", "⚡", typeof(IoControlWindow), ["IO", "继电器"]),
