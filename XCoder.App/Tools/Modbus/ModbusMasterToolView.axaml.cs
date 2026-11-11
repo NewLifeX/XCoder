@@ -16,6 +16,67 @@ public partial class ModbusMasterToolView : UserControl
 
         ReadButton.Click += (_, _) => _ = ReadAsync();
         WriteButton.Click += (_, _) => _ = WriteAsync();
+        WriteBatchButton.Click += (_, _) => _ = WriteBatchAsync();
+
+        foreach (var item in ModbusTemplates.All)
+        {
+            TemplateBox.Items.Add(item.Name);
+        }
+        TemplateBox.SelectionChanged += (_, _) =>
+        {
+            var template = ModbusTemplates.Find(TemplateBox.SelectedItem as String);
+            if (template == null) return;
+
+            UnitBox.Text = template.Unit.ToString();
+            AddressBox.Text = template.Address.ToString();
+            CountBox.Text = template.Count.ToString();
+            SetStatus($"已套用模板：{template.Name}（{template.Note}）", false);
+        };
+    }
+
+    private async Task WriteBatchAsync()
+    {
+        var values = new System.Collections.Generic.List<UInt16>();
+        foreach (var item in (ValueBox.Text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!UInt16.TryParse(item.Trim(), out var value))
+            {
+                SetStatus("写入值格式应为逗号分隔的整数", true);
+                return;
+            }
+            values.Add(value);
+        }
+
+        if (values.Count == 0)
+        {
+            SetStatus("请填写批量写入值，如 11,22,33", true);
+            return;
+        }
+
+        try
+        {
+            var response = await ModbusMasterService.WriteMultipleAsync(
+                HostBox.Text ?? "127.0.0.1",
+                ParseInt(PortBox.Text, 502),
+                (Byte)ParseInt(UnitBox.Text, 1),
+                (UInt16)ParseInt(AddressBox.Text, 0),
+                [.. values]);
+
+            if (response.IsError)
+            {
+                Append($"异常响应：异常码 {response.ErrorCode}");
+                SetStatus("设备返回异常", true);
+                return;
+            }
+
+            Append($"批量写入成功：地址 {AddressBox.Text} 起 {values.Count} 个寄存器");
+            SetStatus($"已写 {values.Count} 个寄存器", false);
+        }
+        catch (Exception ex)
+        {
+            Append("批量写入失败：" + ex.Message);
+            SetStatus("批量写入失败：" + ex.Message, true);
+        }
     }
 
     private async Task ReadAsync()

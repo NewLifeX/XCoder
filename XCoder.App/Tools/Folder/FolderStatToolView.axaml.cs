@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -13,6 +14,7 @@ namespace NewLife.XCoder.Tools.Folder;
 public partial class FolderStatToolView : UserControl
 {
     private CancellationTokenSource? _cancel;
+    private FolderStatResult? _result;
 
     /// <summary>实例化</summary>
     public FolderStatToolView()
@@ -22,6 +24,41 @@ public partial class FolderStatToolView : UserControl
         ScanButton.Click += (_, _) => _ = ScanAsync();
         BrowseButton.Click += (_, _) => _ = BrowseAsync();
         CancelButton.Click += (_, _) => _cancel?.Cancel();
+        ExportButton.Click += (_, _) => _ = ExportAsync();
+    }
+
+    private async Task ExportAsync()
+    {
+        var result = _result;
+        if (result == null)
+        {
+            SetStatus("请先开始统计", true);
+            return;
+        }
+
+        var top = TopLevel.GetTopLevel(this);
+        if (top == null) return;
+
+        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "导出统计结果",
+            SuggestedFileName = "folder-stat.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
+        });
+        if (file == null) return;
+
+        try
+        {
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new StreamWriter(stream, new UTF8Encoding(true));
+            await writer.WriteAsync(FolderScanner.ToCsv(result));
+            SetStatus("已导出：" + file.Name, false);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("导出失败：" + ex.Message, true);
+        }
     }
 
     private async Task BrowseAsync()
@@ -66,6 +103,8 @@ public partial class FolderStatToolView : UserControl
                 SetStatus("已取消", false);
                 return;
             }
+
+            _result = result;
 
             FilesValue.Text = result.TotalFiles.ToString("N0");
             DirsValue.Text = result.TotalDirectories.ToString("N0");

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using NewLife;
 
 namespace NewLife.XCoder.Tools.Folder;
@@ -130,5 +131,46 @@ public static class FolderScanner
         }
 
         return index == 0 ? $"{size} B" : $"{value:F2} {units[index]}";
+    }
+
+    /// <summary>把统计结果导出为 CSV 文本</summary>
+    /// <param name="result">统计结果</param>
+    /// <returns>CSV 文本，含概览、扩展名分布与最大文件三张表</returns>
+    public static String ToCsv(FolderStatResult result)
+    {
+        if (result == null) throw new ArgumentNullException(nameof(result));
+
+        var sb = new StringBuilder();
+        sb.AppendLine("概览,值");
+        sb.AppendLine($"目录,{Escape(result.Root)}");
+        sb.AppendLine($"文件数,{result.TotalFiles}");
+        sb.AppendLine($"子目录数,{result.TotalDirectories}");
+        sb.AppendLine($"总大小(字节),{result.TotalSize}");
+        sb.AppendLine($"总大小,{FormatSize(result.TotalSize)}");
+        sb.AppendLine($"跳过目录,{result.Skipped}");
+        sb.AppendLine();
+
+        sb.AppendLine("扩展名,数量,字节数,大小");
+        foreach (var item in result.Extensions)
+        {
+            sb.AppendLine($"{Escape(item.Extension)},{item.Count},{item.Size},{FormatSize(item.Size)}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("文件,字节数,大小");
+        foreach (var item in result.LargestFiles)
+        {
+            sb.AppendLine($"{Escape(item.Path)},{item.Size},{FormatSize(item.Size)}");
+        }
+
+        return sb.ToString();
+    }
+
+    private static String Escape(String? value)
+    {
+        var text = value ?? "";
+        if (!text.Contains(',') && !text.Contains('"') && !text.Contains('\n')) return text;
+
+        return "\"" + text.Replace("\"", "\"\"") + "\"";
     }
 }

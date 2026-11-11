@@ -98,6 +98,49 @@ public class FolderScannerTests
         Assert.Equal(expected, FolderScanner.FormatSize(size));
     }
 
+    [Fact]
+    [DisplayName("导出 CSV 含概览、扩展名与最大文件三段")]
+    public void ToCsv_ContainsSections()
+    {
+        var root = CreateTempTree();
+        try
+        {
+            var result = FolderScanner.Scan(root);
+            var csv = FolderScanner.ToCsv(result);
+
+            Assert.Contains("概览,值", csv);
+            Assert.Contains("扩展名,数量,字节数,大小", csv);
+            Assert.Contains("文件,字节数,大小", csv);
+            Assert.Contains(".txt", csv);
+            Assert.Contains("1.00 MB", FolderScanner.ToCsv(new FolderStatResult(root, 0, 0, 1024 * 1024, [], [], 0)));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("CSV 对含逗号与引号的路径做转义")]
+    public void ToCsv_EscapesSpecialChars()
+    {
+        var result = new FolderStatResult("C:\\a,b", 1, 0, 10,
+            [new ExtensionStat(".txt", 1, 10)],
+            [new FileStat("C:\\a,\"b\".txt", 10)], 0);
+
+        var csv = FolderScanner.ToCsv(result);
+
+        Assert.Contains("\"C:\\a,b\"", csv);
+        Assert.Contains("\"\"b\"\"", csv);
+    }
+
+    [Fact]
+    [DisplayName("导出空结果抛出参数异常")]
+    public void ToCsv_Null_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => FolderScanner.ToCsv(null!));
+    }
+
     private static String CreateTempTree()
     {
         var root = Path.Combine(Path.GetTempPath(), "xcoder-folder-" + Guid.NewGuid().ToString("N"));

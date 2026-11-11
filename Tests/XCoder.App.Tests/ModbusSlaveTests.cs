@@ -83,4 +83,45 @@ public class ModbusSlaveTests
         Assert.False(read.IsError);
         Assert.Equal(new UInt16[] { 999 }, read.Values);
     }
+
+    [Fact]
+    [DisplayName("批量写多寄存器后回环读回一致")]
+    public async Task Loopback_WriteMultipleThenRead()
+    {
+        using var slave = new ModbusSlaveService();
+        slave.Start();
+
+        UInt16[] values = [11, 22, 33, 44];
+        var write = await ModbusMasterService.WriteMultipleAsync("127.0.0.1", slave.Port, 1, 20, values)
+            .WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(write.IsError);
+        Assert.Equal(new UInt16[] { 20, 4 }, write.Values);
+
+        var read = await ModbusMasterService.ReadAsync("127.0.0.1", slave.Port, 1, 20, 4)
+            .WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.False(read.IsError);
+        Assert.Equal(values, read.Values);
+    }
+
+    [Fact]
+    [DisplayName("批量写超过 123 个寄存器被拒绝")]
+    public async Task WriteMultiple_TooMany_Throws()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            ModbusMasterService.WriteMultipleAsync("127.0.0.1", 502, 1, 0, new UInt16[124]));
+    }
+
+    [Fact]
+    [DisplayName("设备模板可按名称查找并带默认参数")]
+    public void Templates_Find()
+    {
+        var template = ModbusTemplates.Find("I/O 模块 · 线圈");
+
+        Assert.NotNull(template);
+        Assert.Equal(8, template!.Count);
+        Assert.Null(ModbusTemplates.Find("不存在"));
+        Assert.Null(ModbusTemplates.Find(""));
+        Assert.NotEmpty(ModbusTemplates.All);
+    }
 }

@@ -152,8 +152,10 @@ public static class MbFrame
                 break;
 
             case MbFunction.WriteMultiple:
-                if (frame.Length < 11) throw new ArgumentException("写响应长度不足", nameof(frame));
+                if (frame.Length < 12) throw new ArgumentException("写响应长度不足", nameof(frame));
+                // 协议应答为「起始地址 + 寄存器数量」，两个值都保留便于界面展示
                 values.Add((UInt16)((frame[8] << 8) | frame[9]));
+                values.Add((UInt16)((frame[10] << 8) | frame[11]));
                 break;
 
             default:
@@ -247,6 +249,27 @@ public static class ModbusMasterService
         Int32 timeout = 3000, CancellationToken token = default)
     {
         var request = MbFrame.BuildRequest(unit, MbFunction.WriteSingle, address, value);
+
+        return await ExecuteAsync(host, port, request, timeout, token);
+    }
+
+    /// <summary>批量写多个寄存器（功能码 16）</summary>
+    /// <param name="host">地址</param>
+    /// <param name="port">端口</param>
+    /// <param name="unit">站号</param>
+    /// <param name="address">起始地址</param>
+    /// <param name="values">寄存器值数组</param>
+    /// <param name="timeout">超时（毫秒）</param>
+    /// <param name="token">取消</param>
+    /// <returns>从站应答，异常时 <see cref="MbResponse.IsError"/> 为 true</returns>
+    public static async Task<MbResponse> WriteMultipleAsync(String host, Int32 port, Byte unit, UInt16 address, UInt16[] values,
+        Int32 timeout = 3000, CancellationToken token = default)
+    {
+        if (values == null) throw new ArgumentNullException(nameof(values));
+        if (values.Length == 0) throw new ArgumentException("寄存器数量不能为空", nameof(values));
+        if (values.Length > 123) throw new ArgumentException("单次最多写 123 个寄存器", nameof(values));
+
+        var request = MbFrame.BuildRequest(unit, MbFunction.WriteMultiple, address, (UInt16)values.Length, values);
 
         return await ExecuteAsync(host, port, request, timeout, token);
     }
