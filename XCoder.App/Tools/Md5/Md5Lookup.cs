@@ -73,15 +73,30 @@ public static class Md5Lookup
     {
         if (html.IsNullOrWhiteSpace()) return null;
 
-        // 在线库把结果放在 <em class="long-content string">明文</em>
-        var match = System.Text.RegularExpressions.Regex.Match(html!, "class=\"long-content string\"[^>]*>(?<v>[^<]+)</", RegexOptions.IgnoreCase);
+        // 新版页面：<a class="String" href="/?string=password">password</a>
+        var match = System.Text.RegularExpressions.Regex.Match(html!, "class=\"String\"[^>]*>(?<v>[^<]+)</a>", RegexOptions.IgnoreCase);
         if (match.Success)
         {
-            var value = match.Groups["v"].Value.Trim();
+            var value = DecodeText(match.Groups["v"].Value);
+            if (value.Length > 0) return value;
+        }
+
+        // 兼容旧版页面：<em class="long-content string">明文</em>
+        match = System.Text.RegularExpressions.Regex.Match(html!, "class=\"long-content string\"[^>]*>(?<v>[^<]+)</", RegexOptions.IgnoreCase);
+        if (match.Success)
+        {
+            var value = DecodeText(match.Groups["v"].Value);
             if (value.Length > 0) return value;
         }
 
         return null;
+    }
+
+    private static String DecodeText(String? text)
+    {
+        if (text.IsNullOrWhiteSpace()) return "";
+
+        return System.Net.WebUtility.HtmlDecode(text!.Trim());
     }
 
     /// <summary>查询：先本地，再在线</summary>
@@ -99,6 +114,11 @@ public static class Md5Lookup
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(timeoutSeconds) };
+
+            // 站点会按 User-Agent 抦截空 UA 请求
+            if (!client.DefaultRequestHeaders.Contains("User-Agent"))
+                client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (compatible; XCoder)");
+
             var html = await client.GetStringAsync(OnlineUrl + Uri.EscapeDataString(hash!.Trim()), token).ConfigureAwait(false);
 
             var online = ParseOnline(html);

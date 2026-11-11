@@ -53,6 +53,32 @@ public class Md5LookupTests
         Assert.Equal(expected, Md5Lookup.ParseOnline(html));
     }
 
+    [Theory]
+    [DisplayName("新版页面（class=String 链接）也能解析出明文")]
+    [InlineData("""<p>The MD5 hash <a class="Hash" href="/?md5=5f4d">5f4d</a> was successfully reversed into the string <a class="String" href="/?string=password">password</a></p>""", "password")]
+    [InlineData("""<a class="String" href="/?string=a%26b">a&amp;b</a>""", "a&b")]
+    public void ParseOnline_NewFormat(String html, String expected)
+    {
+        Assert.Equal(expected, Md5Lookup.ParseOnline(html));
+    }
+
+    [Fact]
+    [DisplayName("真实在线反查能拿到明文（需联网）")]
+    public async Task LookupAsync_Online()
+    {
+        // 本地常用表里有的摘要走本地
+        var local = await Md5Lookup.LookupAsync("e10adc3949ba59abbe56e057f20f883e", 10);
+        Assert.Equal("123456", local.Plain);
+        Assert.Equal("local", local.Source);
+
+        // hello world 不在本地表，必须走在线接口；离线时跳过断言
+        var online = await Md5Lookup.LookupAsync("5eb63bbbe01eeed093cb22bb8f5acdc3", 10);
+        if (online.Source == "none") return;
+
+        Assert.Equal("hello world", online.Plain);
+        Assert.Equal("online", online.Source);
+    }
+
     [Fact]
     [DisplayName("空摘要查询返回未命中")]
     public async Task LookupAsync_Empty()
