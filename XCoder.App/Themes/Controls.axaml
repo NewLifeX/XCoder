@@ -50,6 +50,32 @@
         <Setter Property="Background" Value="{DynamicResource BgHover}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
+    <Style Selector="Button.ghost.active">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- 折叠后的侧栏图标轨按钮：固定 44×40，图标居中 -->
+    <Style Selector="Button.rail">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+    <Style Selector="Button.rail:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="Button.rail.active">
+        <Setter Property="Background" Value="{DynamicResource BgSidebarActive}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
 
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource Accent}" />

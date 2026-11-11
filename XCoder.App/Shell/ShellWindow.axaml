@@ -9,12 +9,13 @@
         Background="{DynamicResource BgPage}">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="216" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- 左侧导航 -->
-        <Border Grid.Column="0"
+        <!-- 左侧导航（展开态） -->
+        <Border Name="SidebarPanel" Grid.Column="0"
+                Width="{DynamicResource SidebarWidth}"
                 Background="{DynamicResource BgSidebar}"
                 BorderBrush="{DynamicResource BorderDefault}"
                 BorderThickness="0,0,1,0">
@@ -25,17 +26,25 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,0"
-                            VerticalAlignment="Center" Spacing="10">
-                    <Image Width="34" Height="34" Source="avares://XCoder/Assets/leaf.png"
-                           VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="码神工具" FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimary}" />
-                        <TextBlock Text="NEWLIFE.XCODER" FontSize="9"
-                                   Foreground="{DynamicResource TextTertiary}" />
+                <Grid Grid.Row="0" Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                        <Image Width="34" Height="34" Source="avares://XCoder/Assets/leaf.png"
+                               VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="码神工具" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock Text="NEWLIFE.XCODER" FontSize="9"
+                                       Foreground="{DynamicResource TextTertiary}" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                    <Button Grid.Column="1" Name="SidebarToggle" Classes="ghost" Content="«"
+                            FontSize="13" Padding="6,4" VerticalAlignment="Center"
+                            Click="OnSidebarToggle" ToolTip.Tip="收起侧栏（Ctrl+B）" />
+                </Grid>
 
                 <ScrollViewer Grid.Row="1">
                     <StackPanel Margin="10,4,10,10" Spacing="2">
@@ -71,15 +80,51 @@
             </Grid>
         </Border>
 
+        <!-- 左侧导航（图标轨）：折叠后仍保留工具发现入口 -->
+        <Border Name="SidebarRail" Grid.Column="0" Width="{DynamicResource SidebarRailWidth}"
+                IsVisible="False"
+                Background="{DynamicResource BgSidebar}"
+                BorderBrush="{DynamicResource BorderDefault}"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="72" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 展开入口与收起按钮同在顶部，避免一上一下找不到 -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="2"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Width="28" Height="28" Source="avares://XCoder/Assets/leaf.png"
+                           VerticalAlignment="Center"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" ToolTip.Tip="码神工具" />
+                    <Button Name="RailExpand" Classes="rail" Content="»"
+                            Width="24" Height="28" FontSize="12" Padding="0"
+                            Click="OnSidebarToggle" ToolTip.Tip="展开侧栏（Ctrl+B）" />
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="4" Margin="0,4">
+                        <Button Name="RailHome" Classes="rail" Content="🏠" Click="OnNavHome"
+                                ToolTip.Tip="工作台" />
+                        <Button Name="RailAll" Classes="rail" Content="🗂" Click="OnNavAll"
+                                ToolTip.Tip="全部工具" />
+                        <Border Height="1" Margin="12,6" Background="{DynamicResource BorderDefault}" />
+                        <StackPanel Name="RailCategoryPanel" Spacing="4" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
         <!-- 右侧主区 -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="72" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="32" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="20,0">
+            <Grid Name="Topbar" Grid.Row="0" Height="72" Margin="20,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -132,19 +177,35 @@
                         <RowDefinition Height="44" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" Margin="12,0"
-                                  HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled">
-                        <StackPanel Name="TabsPanel" Orientation="Horizontal" Spacing="4"
-                                    VerticalAlignment="Center" />
-                    </ScrollViewer>
-                    <Border Grid.Row="1" Margin="16,0,16,16" Classes="panel">
+
+                    <Grid Grid.Row="0" Margin="12,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled">
+                            <StackPanel Name="TabsPanel" Orientation="Horizontal" Spacing="4"
+                                        VerticalAlignment="Center" />
+                        </ScrollViewer>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2"
+                                    VerticalAlignment="Center" Margin="8,0,0,0">
+                            <Button Name="WorkspaceThemeButton" Classes="ghost" Content="🌓"
+                                    Click="OnThemeClick" ToolTip.Tip="切换主题（跟随系统 / 浅色 / 深色）" />
+                            <Button Classes="ghost" Content="⌘"
+                                    Click="OnPaletteClick" ToolTip.Tip="命令面板（Ctrl+K）" />
+                            <Button Name="FocusButton" Classes="ghost" Content="⛶"
+                                    Click="OnFocusClick" ToolTip.Tip="专注模式（Ctrl+Shift+F）" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Name="ToolHost" Grid.Row="1" Margin="16,0,16,16" Classes="panel">
                         <ContentControl Name="ToolContent" />
                     </Border>
                 </Grid>
             </Grid>
 
-            <Border Grid.Row="2" Background="{DynamicResource BgSurface}"
+            <Border Name="StatusBar" Grid.Row="2" Height="32" Background="{DynamicResource BgSurface}"
                     BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0"
                     Padding="14,0">
                 <Grid>

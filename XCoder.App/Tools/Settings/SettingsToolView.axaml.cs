@@ -126,7 +126,12 @@ public partial class SettingsToolView : UserControl
 
     private void SaveCurrentShellPreference()
     {
-        var preference = new ShellPreference(CloseToTrayBox.IsChecked == true, FloatOnTopBox.IsChecked == true);
+        // 以外壳现有偏好为基线，避免设置页只改两项时把侧栏折叠等状态洗掉
+        var preference = ShellPreferenceStore.Load() with
+        {
+            CloseToTray = CloseToTrayBox.IsChecked == true,
+            FloatOnTop = FloatOnTopBox.IsChecked == true,
+        };
 
         // 热键文本非法时不落盘，保留旧值并提示，避免下次启动静默失效
         if (!ShellPreferenceStore.TrySave(preference, HotkeyBox.Text, out var error))

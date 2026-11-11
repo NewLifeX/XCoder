@@ -134,4 +134,26 @@ public class ShellPreferenceStoreTests : IDisposable
         Assert.True(ShellPreferenceStore.TrySave(new ShellPreference(false, true), "  ", out _));
         Assert.Equal("", ShellPreferenceStore.Load().Hotkey);
     }
+
+    [Fact]
+    [DisplayName("侧栏折叠偏好默认展开，保存后能原样读回")]
+    public void SidebarCollapsed_RoundTrip()
+    {
+        Assert.False(ShellPreferenceStore.Load().SidebarCollapsed);
+
+        ShellPreferenceStore.Save(ShellPreference.Default with { SidebarCollapsed = true });
+        Assert.True(ShellPreferenceStore.Load().SidebarCollapsed);
+
+        ShellPreferenceStore.Save(ShellPreference.Default with { SidebarCollapsed = false });
+        Assert.False(ShellPreferenceStore.Load().SidebarCollapsed);
+    }
+
+    [Fact]
+    [DisplayName("旧版偏好文件缺少侧栏键时按展开处理")]
+    public void Parse_MissingSidebar_DefaultsExpanded()
+    {
+        var preference = ShellPreferenceStore.Parse("closeToTray=false\nfloatOnTop=true\nhotkey=");
+
+        Assert.False(preference.SidebarCollapsed);
+    }
 }

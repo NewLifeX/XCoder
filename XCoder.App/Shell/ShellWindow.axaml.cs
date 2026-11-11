@@ -18,22 +18,29 @@ public partial class ShellWindow : Window
 {
     private readonly List<ToolSession> _sessions = [];
     private readonly Dictionary<String, Button> _categoryButtons = [];
+    private readonly Dictionary<String, Button> _railCategoryButtons = [];
     private ToolSession? _active;
     private String _view = "home";
     private String _category = "";
     private String _keyword = "";
     private Boolean _returning;
     private Boolean _initialized;
+    private Boolean _sidebarCollapsed;
+    private Boolean _focusMode;
+    private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     /// <summary>实例化外壳</summary>
     public ShellWindow()
     {
         InitializeComponent();
 
+        _sidebarCollapsed = ShellPreferenceStore.Load().SidebarCollapsed;
+
         KeyDown += OnWindowKeyDown;
         BuildCategories();
         UpdateNav();
         UpdateThemeUi();
+        ApplyChrome();
         ThemeService.Changed += _ => UpdateThemeUi();
 
         // 托盘常驻：可在设置中心关闭（关闭后点 X 直接退出）
@@ -88,26 +95,48 @@ public partial class ShellWindow : Window
             });
 
             var button = new Button { Content = panel, Classes = { "nav" } };
-            button.Click += (_, _) =>
-            {
-                _category = category.Key;
-                _view = "home";
-                _keyword = "";
-                SearchBox.Text = "";
-                BuildHome();
-                UpdateNav();
-            };
+            button.Click += (_, _) => SelectCategory(category.Key);
 
             _categoryButtons[category.Key] = button;
             CategoryPanel.Children.Add(button);
+
+            // 折叠态图标轨：只留分类图标，靠悬停提示补全语义
+            var rail = new Button { Content = category.Icon, Classes = { "rail" } };
+            ToolTip.SetTip(rail, category.Title);
+            rail.Click += (_, _) => SelectCategory(category.Key);
+            _railCategoryButtons[category.Key] = rail;
+            RailCategoryPanel.Children.Add(rail);
         }
+    }
+
+    private void SelectCategory(String key)
+    {
+        _category = key;
+        _view = "home";
+        _keyword = "";
+        SearchBox.Text = "";
+
+        // 分类导航在工作区也应回到工作台，否则点击后界面没有任何变化
+        ShowHome(CategoryName(key), $"{ToolRegistry.GetByCategory(key).Count} 个工具 · 按分类浏览");
+        BuildHome();
+        UpdateNav();
     }
 
     private void UpdateNav()
     {
-        NavHome.Classes.Set("active", _view == "home" && _category == "" && _keyword == "");
+        var isHome = _view == "home" && _category == "" && _keyword == "";
+
+        NavHome.Classes.Set("active", isHome);
+        RailHome.Classes.Set("active", isHome);
+
         NavAll.Classes.Set("active", _view == "all");
+        RailAll.Classes.Set("active", _view == "all");
+
         foreach (var item in _categoryButtons)
+        {
+            item.Value.Classes.Set("active", _view == "home" && _category == item.Key && _keyword == "");
+        }
+        foreach (var item in _railCategoryButtons)
         {
             item.Value.Classes.Set("active", _view == "home" && _category == item.Key && _keyword == "");
         }
@@ -135,19 +164,88 @@ public partial class ShellWindow : Window
         UpdateNav();
     }
 
+    private void OnSidebarToggle(Object? sender, RoutedEventArgs e) => ToggleSidebar();
+
+    private void OnFocusClick(Object? sender, RoutedEventArgs e) => ToggleFocusMode();
+
     private void ShowHome(String title, String sub)
     {
+        _focusMode = false;
         WorkspacePanel.IsVisible = false;
         HomeScroll.IsVisible = true;
         PageTitle.Text = title;
         PageSub.Text = sub;
         SetStatus("工作台", $"就绪 · {ToolRegistry.Tools.Count} 个工具可用");
+        ApplyChrome();
     }
 
     private void ShowWorkspace()
     {
         WorkspacePanel.IsVisible = true;
         HomeScroll.IsVisible = false;
+        ApplyChrome();
+    }
+
+    /// <summary>展开或收起左侧导航。收起后保留 64px 图标轨，避免找不到入口</summary>
+    public void ToggleSidebar()
+    {
+        // 专注模式下按 Ctrl+B 先退出专注，避免侧栏藏在模式后面点不到
+        if (_focusMode)
+        {
+            _focusMode = false;
+            ApplyChrome();
+            return;
+        }
+
+        _sidebarCollapsed = !_sidebarCollapsed;
+        ApplyChrome();
+
+        var preference = ShellPreferenceStore.Load();
+        ShellPreferenceStore.Save(preference with { SidebarCollapsed = _sidebarCollapsed });
+    }
+
+    /// <summary>进入或退出专注模式：隐藏侧栏、顶栏与状态栏，只保留标签条与工具内容</summary>
+    public void ToggleFocusMode()
+    {
+        if (!_focusMode && HomeScroll.IsVisible)
+        {
+            SetStatus("专注模式", "打开工具后再进入专注模式");
+            return;
+        }
+
+        _focusMode = !_focusMode;
+        ApplyChrome();
+    }
+
+    /// <summary>按当前视图与状态刷新外壳各区域的可见性</summary>
+    private void ApplyChrome()
+    {
+        var isHome = HomeScroll.IsVisible;
+
+        Topbar.IsVisible = isHome && !_focusMode;
+        SidebarPanel.IsVisible = !_focusMode && !_sidebarCollapsed;
+        SidebarRail.IsVisible = !_focusMode && _sidebarCollapsed;
+        StatusBar.IsVisible = !_focusMode;
+
+        // 专注模式去掉内容区内边距，把最后一点空间也让给工具
+        ToolHost.Margin = _focusMode ? new Thickness(0) : new Thickness(16, 0, 16, 16);
+
+        FocusButton.Classes.Set("active", _focusMode);
+        FocusButton.Content = _focusMode ? "🗗" : "⛶";
+        ToolTip.SetTip(FocusButton, _focusMode ? "退出专注模式（Esc）" : "专注模式（Ctrl+Shift+F）");
+    }
+
+    private void ToggleFullScreen()
+    {
+        if (WindowState == WindowState.FullScreen)
+        {
+            WindowState = _stateBeforeFullScreen;
+        }
+        else
+        {
+            _stateBeforeFullScreen = WindowState;
+            WindowState = WindowState.FullScreen;
+        }
     }
     #endregion
 
@@ -740,6 +838,27 @@ public partial class ShellWindow : Window
             CloseSession(_active);
             e.Handled = true;
         }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.B)
+        {
+            ToggleSidebar();
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.F)
+        {
+            ToggleFocusMode();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F11 && e.KeyModifiers == KeyModifiers.None)
+        {
+            ToggleFullScreen();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && _focusMode)
+        {
+            _focusMode = false;
+            ApplyChrome();
+            e.Handled = true;
+        }
     }
     #endregion
 
@@ -748,12 +867,14 @@ public partial class ShellWindow : Window
 
     private void UpdateThemeUi()
     {
-        ThemeButton.Content = ThemeService.Mode switch
+        var icon = ThemeService.Mode switch
         {
             "light" => "☀",
             "dark" => "🌙",
             _ => "🌓",
         };
+        ThemeButton.Content = icon;
+        WorkspaceThemeButton.Content = icon;
         StatusRight.Text = $"{ToolRegistry.Tools.Count} 个工具 · 主题：{ThemeService.Label}";
     }
 

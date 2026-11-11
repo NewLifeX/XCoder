@@ -11,7 +11,8 @@ namespace NewLife.XCoder.Services;
 /// <param name="CloseToTray">关闭主窗口时收进托盘而不是退出</param>
 /// <param name="FloatOnTop">浮动窗口默认置顶</param>
 /// <param name="Hotkey">全局唤醒热键，如 Ctrl+Alt+Shift+X；空表示不注册</param>
-public sealed record ShellPreference(Boolean CloseToTray = true, Boolean FloatOnTop = true, String Hotkey = "Ctrl+Alt+Shift+X")
+/// <param name="SidebarCollapsed">左侧导航是否收起为图标轨；缺行时按展开处理</param>
+public sealed record ShellPreference(Boolean CloseToTray = true, Boolean FloatOnTop = true, String Hotkey = "Ctrl+Alt+Shift+X", Boolean SidebarCollapsed = false)
 {
     /// <summary>默认偏好</summary>
     public static ShellPreference Default { get; } = new();
@@ -56,6 +57,7 @@ public static class ShellPreferenceStore
                 "# 码神工具 外壳行为偏好",
                 "closeToTray=" + (preference.CloseToTray ? "true" : "false"),
                 "floatOnTop=" + (preference.FloatOnTop ? "true" : "false"),
+                "sidebarCollapsed=" + (preference.SidebarCollapsed ? "true" : "false"),
                 // 热键行始终写出，空值表示不注册；缺行才按默认值处理，否则用户清空热键后重启会又冒出来
                 "hotkey=" + preference.Hotkey?.Trim(),
             };
@@ -107,6 +109,7 @@ public static class ShellPreferenceStore
         var closeToTray = result.CloseToTray;
         var floatOnTop = result.FloatOnTop;
         var hotkey = result.Hotkey;
+        var sidebarCollapsed = result.SidebarCollapsed;
 
         foreach (var raw in text!.Split('\n'))
         {
@@ -125,9 +128,11 @@ public static class ShellPreferenceStore
                 floatOnTop = ToBool(value, floatOnTop);
             else if (key.Equals("hotkey", StringComparison.OrdinalIgnoreCase))
                 hotkey = value;
+            else if (key.Equals("sidebarCollapsed", StringComparison.OrdinalIgnoreCase))
+                sidebarCollapsed = ToBool(value, sidebarCollapsed);
         }
 
-        return new ShellPreference(closeToTray, floatOnTop, hotkey);
+        return new ShellPreference(closeToTray, floatOnTop, hotkey, sidebarCollapsed);
     }
 
     private static Boolean ToBool(String value, Boolean fallback)
