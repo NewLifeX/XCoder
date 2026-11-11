@@ -28,6 +28,15 @@
             <svg class="ico"><use href="#i-mqtt"></use></svg>MQTT 客户端
           </a>
           <div class="tab-tools">
+            <button class="btn icon ghost sm js-theme" title="切换主题（跟随系统 / 浅色 / 深色）">
+              <svg class="ico sm"><use href="#i-moon"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="05-命令面板.html" title="命令面板（Ctrl+K）">
+              <svg class="ico sm"><use href="#i-command"></use></svg>
+            </a>
+            <button class="btn icon ghost sm" title="专注模式（Ctrl+Shift+F）">
+              <svg class="ico sm"><use href="#i-focus"></use></svg>
+            </button>
             <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
               <svg class="ico sm"><use href="#i-home"></use></svg>
             </a>
@@ -142,6 +151,7 @@
 <script>
   XCoder.chrome({
     nav: "dev",
+    workspace: true,
     title: "数据建模",
     sub: "工作区 · 标签 + 浮动窗口",
     open: ["modeling", "network", "mqtt", "redis"],

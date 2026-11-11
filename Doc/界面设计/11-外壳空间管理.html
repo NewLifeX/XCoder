@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>11 外壳空间管理 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  body { overflow: auto; background: var(--bg-subtle); }
+  .doc { max-width: 84rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+  .doc h1 { font-size: 1.5rem; font-weight: 700; }
+  .doc .lead { color: var(--text-secondary); font-size: .9375rem; margin-top: .5rem; max-width: 56rem; line-height: 1.8; }
+  .frames { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.75rem; align-items: flex-start; }
+  .frame-block { display: flex; flex-direction: column; gap: .625rem; }
+  .frame-label { display: flex; align-items: baseline; gap: .5rem; font-size: .8125rem; color: var(--text-secondary); }
+  .frame-label strong { color: var(--text-primary); font-size: .875rem; }
+  .frame-label code { font-size: .6875rem; color: var(--text-tertiary); }
+  .frame {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--bg-page);
+    box-shadow: var(--shadow-2);
+  }
+  .frame iframe { display: block; border: 0; transform-origin: 0 0; }
+  .bp-table { margin-top: 2rem; width: 100%; border-collapse: collapse; font-size: .8125rem; background: var(--bg-surface); border: 1px solid var(--border); border-radius: .75rem; overflow: hidden; }
+  .bp-table th, .bp-table td { text-align: left; padding: .625rem .75rem; border-bottom: 1px solid var(--border); }
+  .bp-table th { color: var(--text-secondary); font-weight: 600; background: var(--bg-surface-2); }
+  .note { margin-top: 1.5rem; padding: .875rem 1rem; border-left: 3px solid var(--accent); background: var(--bg-surface); border-radius: .5rem; font-size: .8125rem; color: var(--text-secondary); line-height: 1.8; }
+</style>
+</head>
+<body>
+  <div class="doc">
+    <h1>外壳空间管理</h1>
+    <p class="lead">
+      侧栏、顶栏与状态栏都属于外壳，不该和工具抢空间。策略收敛为「一个常驻开关 + 一个专注模式」：
+      侧栏可在 216px 与 64px 图标轨之间收起（Ctrl+B，记忆）；顶栏只在工作台显示，进入工具工作区自动收起；
+      专注模式（Ctrl+Shift+F，Esc 退出）隐藏侧栏与状态栏，F11 单独切换系统全屏。
+      默认 1100×620 窗口下内容区面积增加约 36%，最小窗口 860×560 下约 48%。下方为四种状态的真实页面渲染（等比缩放，不是截图）。
+    </p>
+
+    <div class="frames">
+      <div class="frame-block">
+        <div class="frame-label"><strong>工作台</strong><span>完整三区：216px 侧栏 + 顶栏 + 状态栏</span><code>state=home</code></div>
+        <div class="frame" style="width:590px;height:370px">
+          <iframe src="11-外壳空间管理-演示.html?state=home" style="width:1180px;height:740px;transform:scale(.5)"></iframe>
+        </div>
+      </div>
+      <div class="frame-block">
+        <div class="frame-label"><strong>工具工作区</strong><span>顶栏自动收起，动作移入标签条右侧</span><code>state=workspace</code></div>
+        <div class="frame" style="width:590px;height:370px">
+          <iframe src="11-外壳空间管理-演示.html?state=workspace" style="width:1180px;height:740px;transform:scale(.5)"></iframe>
+        </div>
+      </div>
+      <div class="frame-block">
+        <div class="frame-label"><strong>图标轨</strong><span>Ctrl+B 收起侧栏，仍保留工具发现入口</span><code>state=rail</code></div>
+        <div class="frame" style="width:590px;height:370px">
+          <iframe src="11-外壳空间管理-演示.html?state=rail" style="width:1180px;height:740px;transform:scale(.5)"></iframe>
+        </div>
+      </div>
+      <div class="frame-block">
+        <div class="frame-label"><strong>专注模式</strong><span>Ctrl+Shift+F 隐藏侧栏、顶栏与状态栏，Esc 退出</span><code>state=focus</code></div>
+        <div class="frame" style="width:590px;height:370px">
+          <iframe src="11-外壳空间管理-演示.html?state=focus" style="width:1180px;height:740px;transform:scale(.5)"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <table class="bp-table">
+      <thead><tr><th>状态</th><th>侧栏</th><th>顶栏</th><th>状态栏</th><th>进入 / 退出</th><th>记忆</th></tr></thead>
+      <tbody>
+        <tr><td>工作台</td><td>216px 或 64px 图标轨</td><td>显示（标题 + 搜索）</td><td>显示</td><td>—</td><td>—</td></tr>
+        <tr><td>工具工作区</td><td>216px 或 64px 图标轨</td><td>收起，动作移入标签条</td><td>显示</td><td>打开/切换工具</td><td>—</td></tr>
+        <tr><td>图标轨</td><td>64px，图标 + 悬停提示，顶部品牌旁展开按钮</td><td>随视图</td><td>随视图</td><td>Ctrl+B</td><td>✅ 写入偏好</td></tr>
+        <tr><td>专注模式</td><td>隐藏</td><td>隐藏</td><td>隐藏</td><td>Ctrl+Shift+F / Esc</td><td>❌ 不记忆</td></tr>
+        <tr><td>全屏</td><td>不变</td><td>不变</td><td>不变</td><td>F11</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>为什么顶栏不给独立开关：</strong>每区独立开关会带来 2⁴ 种状态组合；顶栏在工作区与标签标题重复、搜索框只过滤工作台，
+      单独藏起来后入口也难找回。同行同样如此——VS Code 只给侧栏 Ctrl+B，整屏留给编辑器交给 Zen Mode；JetBrains 把工具栏隐藏归入
+      Distraction-free / Zen；DevToys 用 49px 图标轨加宽窄三态侧栏，顶栏固定不收起。
+    </div>
+  </div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.protoBar();
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>11 外壳空间状态 · 演示 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app" id="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div id="homeMount"></div>
+
+      <div class="workspace" id="workspaceMount" hidden>
+        <div class="tabs">
+          <a class="tab" href="03-工具工作区-数据建模.html?tool=modeling">
+            <svg class="ico"><use href="#i-db"></use></svg>数据建模
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab is-active">
+            <svg class="ico"><use href="#i-network"></use></svg>网络调试
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </div>
+          <a class="tab" href="04-工具工作区-网络调试.html?tool=mqtt">
+            <svg class="ico"><use href="#i-mqtt"></use></svg>MQTT 客户端
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab-tools">
+            <button class="btn icon ghost sm js-theme" title="切换主题（跟随系统 / 浅色 / 深色）">
+              <svg class="ico sm"><use href="#i-moon"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="05-命令面板.html" title="命令面板（Ctrl+K）">
+              <svg class="ico sm"><use href="#i-command"></use></svg>
+            </a>
+            <button class="btn icon ghost sm" title="专注模式（Ctrl+Shift+F）">
+              <svg class="ico sm"><use href="#i-focus"></use></svg>
+            </button>
+            <button class="btn icon ghost sm" title="弹出为浮动窗口">
+              <svg class="ico sm"><use href="#i-popout"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page">
+            <div class="page-head">
+              <div>
+                <div class="page-title">网络调试</div>
+                <div class="page-sub">TCP / UDP 客户端与服务端调试，支持文本与十六进制日志</div>
+              </div>
+              <div class="actions">
+                <span class="chip ok">已连接 · TCP 127.0.0.1:9000</span>
+                <button class="btn sm">
+                  <svg class="ico sm"><use href="#i-x"></use></svg>断开
+                </button>
+              </div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-network"></use></svg>连接配置
+                  <span class="spacer"></span>
+                  <span class="chip ok">在线</span>
+                </div>
+                <div class="panel-body">
+                  <div class="field">
+                    <label class="label">模式</label>
+                    <div class="segmented" style="width:100%">
+                      <button class="is-active" style="flex:1">TCP 客户端</button>
+                      <button style="flex:1">TCP 服务端</button>
+                      <button style="flex:1">UDP</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">远程地址</label>
+                    <input class="input" value="127.0.0.1" />
+                  </div>
+                  <div class="field">
+                    <label class="label">端口</label>
+                    <input class="input" value="9000" />
+                  </div>
+                  <label class="check" style="margin-bottom:.875rem">
+                    <input type="checkbox" checked /> 断线自动重连（3 秒）
+                  </label>
+                  <button class="btn primary" style="width:100%">
+                    <svg class="ico sm"><use href="#i-plug"></use></svg>连接
+                  </button>
+                </div>
+              </section>
+
+              <section class="panel" style="min-height:0">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-terminal"></use></svg>通信日志
+                  <span class="chip">2,184 条</span>
+                  <span class="spacer"></span>
+                  <div class="segmented">
+                    <button class="is-active">文本</button>
+                    <button>HEX</button>
+                  </div>
+                </div>
+                <div class="panel-body flush" style="padding:0">
+                  <div class="console" style="border-radius:0;border-left:0;border-right:0;border-bottom:0;min-height:16rem">
+                    <div class="ln"><span class="ts">10:24:31.208</span><span class="dir">TX</span><span>HELLO 0x01 0x02 0x03</span></div>
+                    <div class="ln"><span class="ts">10:24:31.246</span><span class="ok">RX</span><span>ACK 3 bytes · 42ms</span></div>
+                    <div class="ln"><span class="ts">10:24:35.010</span><span class="dir">TX</span><span>PING 0001</span></div>
+                    <div class="ln"><span class="ts">10:24:35.038</span><span class="ok">RX</span><span>PONG 0001 · 28ms</span></div>
+                    <div class="ln"><span class="ts">10:25:02.664</span><span class="dir">TX</span><span>{"cmd":"query","id":7}</span></div>
+                    <div class="ln"><span class="ts">10:25:02.701</span><span class="ok">RX</span><span>{"code":0,"data":{"temp":26.4,"humidity":61}}</span></div>
+                    <div class="ln"><span class="ts">10:25:10.115</span><span class="warn">SYS</span><span>心跳超时，正在重连（第 1/3 次）</span></div>
+                    <div class="ln"><span class="ts">10:25:13.220</span><span class="ok">SYS</span><span>已重新连接 · 127.0.0.1:9000</span></div>
+                    <div class="ln"><span class="cursor"></span></div>
+                  </div>
+                </div>
+                <div class="panel-foot" style="align-items:flex-end;gap:.5rem">
+                  <textarea class="input" rows="2" placeholder="输入要发送的内容，Ctrl+Enter 发送">{"cmd":"query","id":8}</textarea>
+                  <button class="btn primary sm" style="min-width:5.5rem">
+                    <svg class="ico sm"><use href="#i-chevron-right"></use></svg>发送
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  var state = new URLSearchParams(location.search).get("state") || "workspace";
+  var shell = document.getElementById("shell");
+  var homeMount = document.getElementById("homeMount");
+  var workspaceMount = document.getElementById("workspaceMount");
+  var isHome = state === "home";
+
+  if (state === "rail") shell.classList.add("rail");
+  if (state === "focus") shell.classList.add("focus");
+
+  workspaceMount.hidden = isHome;
+  homeMount.hidden = !isHome;
+
+  XCoder.chrome({
+    nav: isHome ? "home" : "net",
+    workspace: !isHome,
+    title: isHome ? "工作台" : "网络调试",
+    sub: isHome ? "全部工具 · " + XCoder.TOOLS.length + " 个" : "工作区 · 单实例标签",
+    open: ["modeling", "network", "mqtt"],
+    active: isHome ? null : "network",
+    statusName: isHome ? "工作台" : "网络调试",
+    statusText: isHome ? "就绪 · " + XCoder.TOOLS.length + " 个工具可用" : "已连接 · 收发 1,204 / 980 · 38.6 KB",
+    statusDot: "ok",
+    statusRight: isHome ? "<span>主题：跟随系统</span>" : "<span>127.0.0.1:9000</span>"
+  });
+
+  if (isHome) XCoder.renderHome();
+</script>
+</body>
+</html>

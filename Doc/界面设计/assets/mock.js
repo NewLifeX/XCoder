@@ -20,6 +20,7 @@
 <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
 <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 5.5a2.5 2.5 0 1 0-2.5 2.5H17a2.5 2.5 0 1 0-2.5-2.5v13A2.5 2.5 0 1 0 17 16H6.5A2.5 2.5 0 1 0 9 18.5Z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 3v7M8.5 10h7l1.5 5h-10l1.5-5ZM12 15v5.5"/></symbol>
 <symbol id="i-popout" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5.2c0 .4-.3.8-.8.8H4.8c-.4 0-.8-.3-.8-.8V6.8c0-.4.3-.8.8-.8H10"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
@@ -160,6 +161,7 @@
       searchPlaceholder: "搜索工具、功能或关键字…",
       open: DEFAULT_OPEN,
       active: null,
+      workspace: false,
       statusName: "工作台",
       statusText: "就绪",
       statusDot: "ok",
@@ -169,6 +171,9 @@
     const side = document.getElementById("sidebar");
     const top = document.getElementById("topbar");
     const bar = document.getElementById("statusbar");
+
+    const app = document.querySelector(".app");
+    if (app) app.classList.toggle("is-workspace", !!o.workspace);
 
     if (side) {
       const cats = CATS.map((c) => `
@@ -191,6 +196,8 @@
             <div class="brand-name">码神工具</div>
             <div class="brand-sub">NewLife.XCoder</div>
           </div>
+          <button class="sidebar-toggle" title="收起侧栏（Ctrl+B）">${icon("i-chevron-left", "sm")}</button>
+          <button class="rail-expand" title="展开侧栏（Ctrl+B）">${icon("i-chevron-right", "sm")}</button>
         </div>
         <div class="side-scroll">
           <a class="side-item ${o.nav === "home" ? "is-active" : ""}" href="01-工作台首页.html">${icon("i-home")}<span>工作台</span></a>
@@ -201,6 +208,13 @@
           <div class="open-list">${opened || `<div class="open-item" style="cursor:default;color:var(--text-tertiary)">暂无打开的工具</div>`}</div>
         </div>
         <div class="side-footer">版本 0.5 预览版<br/>Windows · Linux · macOS</div>`;
+
+      // 侧栏开关在原型里只切换样式，便于查看两种形态
+      const shellApp = document.querySelector(".app");
+      const collapse = side.querySelector(".sidebar-toggle");
+      if (collapse && shellApp) collapse.onclick = () => shellApp.classList.add("rail");
+      const expand = side.querySelector(".rail-expand");
+      if (expand && shellApp) expand.onclick = () => shellApp.classList.remove("rail");
     }
 
     if (top) {
@@ -262,12 +276,17 @@
     const dark = mode === "dark" || (mode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.dataset.themeMode = mode;
+    const id = mode === "auto" ? "i-settings" : dark ? "i-moon" : "i-sun";
     const btn = document.getElementById("themeToggle");
     if (btn) {
-      const id = mode === "auto" ? "i-settings" : dark ? "i-moon" : "i-sun";
       btn.innerHTML = icon(id);
       btn.title = `主题：${THEME_LABEL[mode]}（点击切换）`;
     }
+    // 工作区把主题入口挪到标签条右侧，图标与顶栏保持同步
+    document.querySelectorAll(".js-theme").forEach((el) => {
+      el.innerHTML = icon(id);
+      el.title = `主题：${THEME_LABEL[mode]}（点击切换）`;
+    });
     document.querySelectorAll("[data-theme-label]").forEach((el) => { el.textContent = THEME_LABEL[mode]; });
     document.querySelectorAll("[data-theme-choice]").forEach((el) => {
       el.classList.toggle("is-active", el.dataset.themeChoice === mode);
@@ -291,6 +310,7 @@
     applyTheme(currentTheme());
     const btn = document.getElementById("themeToggle");
     if (btn) btn.onclick = cycleTheme;
+    document.querySelectorAll(".js-theme").forEach((el) => { el.onclick = cycleTheme; });
     document.querySelectorAll("[data-theme-choice]").forEach((el) => {
       el.onclick = () => setTheme(el.dataset.themeChoice);
     });

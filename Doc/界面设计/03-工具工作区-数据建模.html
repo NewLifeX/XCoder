@@ -30,6 +30,15 @@
             <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
           </a>
           <div class="tab-tools">
+            <button class="btn icon ghost sm js-theme" title="切换主题（跟随系统 / 浅色 / 深色）">
+              <svg class="ico sm"><use href="#i-moon"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="05-命令面板.html" title="命令面板（Ctrl+K）">
+              <svg class="ico sm"><use href="#i-command"></use></svg>
+            </a>
+            <button class="btn icon ghost sm" title="专注模式（Ctrl+Shift+F）">
+              <svg class="ico sm"><use href="#i-focus"></use></svg>
+            </button>
             <button class="btn icon ghost sm" title="弹出为浮动窗口">
               <svg class="ico sm"><use href="#i-popout"></use></svg>
             </button>
@@ -193,6 +202,7 @@
 
   XCoder.chrome({
     nav: tool.cat,
+    workspace: true,
     title: tool.title,
     sub: "工作区 · 单实例标签",
     open: ["modeling", "network", "mqtt"],

@@ -164,6 +164,25 @@ button, input, select, textarea { font-family: inherit; }
   white-space: nowrap;
 }
 
+/* 收起/展开同在顶部：展开态在品牌行右侧，图标轨在品牌右侧 */
+.sidebar-toggle,
+.rail-expand {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  margin-left: auto;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.rail-expand { display: none; }
+.sidebar-toggle:hover,
+.rail-expand:hover { background: var(--bg-hover); color: var(--text-primary); }
+
 .side-scroll {
   flex: 1;
   min-height: 0;
@@ -964,13 +983,39 @@ textarea.input { height: auto; padding: .5rem .625rem; resize: vertical; line-he
 }
 
 @media (max-width: 720px) {
-  .app { grid-template-columns: 4.5rem minmax(0, 1fr); }
-  .brand { padding: 0; justify-content: center; }
-  .brand-text, .side-label, .side-item > span, .side-item .count, .side-footer { display: none; }
-  .side-item { justify-content: center; padding: 0; }
-  .open-list { display: none; }
   .searchbox { width: 9rem; }
   .hero-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tool-grid, .quick-grid { grid-template-columns: minmax(0, 1fr); }
   .float { width: calc(100% - 2rem); }
 }
+
+/* ---------- 外壳空间管理：工作区收起顶栏、侧栏图标轨、专注模式 ---------- */
+
+/* 工具工作区不显示顶栏：标题与标签重复，搜索只作用于工作台 */
+.app.is-workspace .main { grid-template-rows: 0 minmax(0, 1fr) var(--h-status); }
+.app.is-workspace .topbar { display: none; }
+.app.is-workspace .content { grid-row: 2; }
+.app.is-workspace .statusbar { grid-row: 3; }
+
+/* Ctrl+B 收起为 64px 图标轨，仍保留工具发现入口 */
+.app.rail { grid-template-columns: 4rem minmax(0, 1fr); }
+.app.rail .brand { padding: 0; justify-content: center; gap: .125rem; }
+.app.rail .brand-mark { width: 1.75rem; height: 1.75rem; }
+.app.rail .sidebar-toggle { display: none; }
+.app.rail .rail-expand { display: grid; margin-left: 0; }
+.app.rail .brand-text,
+.app.rail .side-label,
+.app.rail .side-item > span,
+.app.rail .side-item .count,
+.app.rail .side-footer,
+.app.rail .open-list { display: none; }
+.app.rail .side-item { justify-content: center; padding: 0; }
+.app.rail .side-scroll { padding-inline: .5rem; }
+
+/* 专注模式：隐藏侧栏、顶栏与状态栏，只留标签条与工具内容 */
+.app.focus { grid-template-columns: 0 minmax(0, 1fr); }
+.app.focus .sidebar { display: none; }
+.app.focus .main { grid-column: 2; grid-template-rows: 0 minmax(0, 1fr) 0; }
+.app.focus .topbar,
+.app.focus .statusbar { display: none; }
+.app.focus .content { grid-row: 2; }
