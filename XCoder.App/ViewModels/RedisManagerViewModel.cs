@@ -36,8 +36,19 @@ public partial class RedisManagerViewModel : ObservableObject
     [ObservableProperty]
     private String _status = "就绪";
 
+    /// <summary>命令输入（如 PING、DBSIZE、TTL key）</summary>
+    [ObservableProperty]
+    private String _commandText = "PING";
+
+    /// <summary>当前选中的树节点</summary>
+    [ObservableProperty]
+    private RedisTreeNode? _selectedNode;
+
     /// <summary>配置数据路径</summary>
     private readonly String _configFile;
+
+    /// <summary>当前选中的数据库实例，供读写使用</summary>
+    private FullRedis? _current;
     #endregion
 
     #region 构造
@@ -45,6 +56,10 @@ public partial class RedisManagerViewModel : ObservableObject
     public RedisManagerViewModel()
     {
         _configFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config", "RedisNodes.json");
+
+        // 外部直接改集合同样要同步左侧树，否则新加的节点看不到
+        Nodes.CollectionChanged += (s, e) => BuildTree();
+
         LoadConfig();
     }
     #endregion
@@ -110,7 +125,6 @@ public partial class RedisManagerViewModel : ObservableObject
             TreeNodes.Add(node);
         }
     }
-
     /// <summary>展开 Redis 服务器节点，显示 db0~db15</summary>
     private void ExpandServer(RedisTreeNode serverNode, RedisConfig cfg)
     {
@@ -135,6 +149,7 @@ public partial class RedisManagerViewModel : ObservableObject
                         Title = $"db{i}({count})",
                         Tag = sub,
                         IsExpanded = false,
+                        Parent = serverNode,
                     };
                     serverNode.Children.Add(dbNode);
                 }
@@ -151,6 +166,8 @@ public partial class RedisManagerViewModel : ObservableObject
     /// <summary>展开数据库节点，显示 Key 列表</summary>
     private void ExpandDatabase(RedisTreeNode dbNode, FullRedis redis)
     {
+        _current = redis;
+
         try
         {
             var list = redis.Search(SearchPattern, 0, 100).ToList();
@@ -163,6 +180,7 @@ public partial class RedisManagerViewModel : ObservableObject
                     Title = key,
                     Tag = key,
                     IsExpanded = false,
+                    Parent = dbNode,
                 };
                 dbNode.Children.Add(keyNode);
             }
@@ -179,6 +197,9 @@ public partial class RedisManagerViewModel : ObservableObject
     /// <summary>加载 Key 的值</summary>
     private void LoadKeyValue(FullRedis redis, String key)
     {
+        _current = redis;
+        SelectedKey = key;
+
         try
         {
             var value = redis.Get<String>(key);
@@ -244,6 +265,16 @@ public partial class RedisManagerViewModel : ObservableObject
         Status = $"已删除节点：{cfg.Name}";
     }
 
+    /// <summary>展开选中的节点（等同于双击）</summary>
+    [RelayCommand]
+    private void ExpandSelected()
+    {
+        if (SelectedNode is RedisTreeNode node)
+            HandleNodeDoubleClick(node);
+        else
+            Status = "请先在左侧选中一个节点";
+    }
+
     /// <summary>搜索 Key</summary>
     [RelayCommand]
     private void SearchKeys()
@@ -252,6 +283,150 @@ public partial class RedisManagerViewModel : ObservableObject
         if (dbNode?.Tag is FullRedis redis)
         {
             ExpandDatabase(dbNode, redis);
+        }
+        else if (_current != null)
+        {
+            // 未选中 db 节点时，仍按当前连接搜索
+            foreach (var node in TreeNodes)
+            {
+                foreach (var child in node.Children)
+                {
+                    if (ReferenceEquals(child.Tag, _current))
+                    {
+                        ExpandDatabase(child, _current);
+                        return;
+                    }
+                }
+            }
+        }
+        else
+        {
+            Status = "请先展开服务器，选择一个数据库";
+        }
+    }
+
+    /// <summary>测试连接（PING）</summary>
+    [RelayCommand]
+    private void TestConnection()
+    {
+        var cfg = FindSelectedConfigNode()?.Tag as RedisConfig
+                  ?? Nodes.FirstOrDefault()
+                  ?? new RedisConfig { Name = "默认", Server = "127.0.0.1", Port = 6379 };
+
+        try
+        {
+            var rds = new FullRedis
+            {
+                Name = cfg.Name,
+                Server = $"{cfg.Server}:{cfg.Port}",
+                Password = cfg.Password,
+                UserName = cfg.Username,
+                Timeout = 3000,
+            };
+
+            var reply = rds.Execute(c => c.Execute<String>("PING"));
+            Status = reply == "PONG" ? $"连接成功：{cfg.Server}:{cfg.Port}" : $"已连接，返回 {reply}";
+        }
+        catch (Exception ex)
+        {
+            Status = $"连接失败：{ex.Message}";
+            XTrace.WriteException(ex);
+        }
+    }
+
+    /// <summary>把右侧内容写入选中的 Key（不存在则新建）</summary>
+    [RelayCommand]
+    private void SaveKeyValue()
+    {
+        var key = SelectedKey.Trim();
+        if (key.IsNullOrEmpty())
+        {
+            Status = "请先在左侧选择一个 Key（或先搜索后选中）";
+            return;
+        }
+
+        var redis = _current;
+        if (redis == null)
+        {
+            Status = "请先展开服务器的数据库";
+            return;
+        }
+
+        try
+        {
+            redis.Set(key, KeyValue);
+            Status = $"已保存 {key}（{KeyValue.Length} 字符）";
+        }
+        catch (Exception ex)
+        {
+            Status = $"保存失败：{ex.Message}";
+            XTrace.WriteException(ex);
+        }
+    }
+
+    /// <summary>删除选中的 Key</summary>
+    [RelayCommand]
+    private void DeleteKey()
+    {
+        var key = SelectedKey.Trim();
+        if (key.IsNullOrEmpty())
+        {
+            Status = "请先选择一个 Key";
+            return;
+        }
+
+        var redis = _current;
+        if (redis == null)
+        {
+            Status = "请先展开服务器的数据库";
+            return;
+        }
+
+        try
+        {
+            var count = redis.Remove(key);
+            KeyValue = "";
+            Status = count > 0 ? $"已删除 {key}" : $"{key} 不存在";
+        }
+        catch (Exception ex)
+        {
+            Status = $"删除失败：{ex.Message}";
+            XTrace.WriteException(ex);
+        }
+    }
+
+    /// <summary>执行原始命令，如 PING、DBSIZE、TTL key</summary>
+    [RelayCommand]
+    private void ExecuteCommand()
+    {
+        var text = CommandText.Trim();
+        if (text.IsNullOrEmpty())
+        {
+            Status = "请输入要执行的命令";
+            return;
+        }
+
+        var redis = _current;
+        if (redis == null)
+        {
+            Status = "请先展开服务器的数据库";
+            return;
+        }
+
+        var parts = text.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+        var cmd = parts[0];
+        var args = parts.Skip(1).Cast<Object>().ToArray();
+
+        try
+        {
+            var reply = redis.Execute(c => c.Execute<String>(cmd, args));
+            KeyValue = reply ?? "";
+            Status = $"{cmd.ToUpper()} → {(reply == null ? "(空)" : reply)}";
+        }
+        catch (Exception ex)
+        {
+            Status = $"命令失败：{ex.Message}";
+            XTrace.WriteException(ex);
         }
     }
 
