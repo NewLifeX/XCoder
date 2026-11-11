@@ -68,12 +68,29 @@
 
         <!-- 操作 -->
         <Border Grid.Row="1" Classes="GroupBorder" Padding="4">
-            <StackPanel Orientation="Horizontal">
-                <ComboBox ItemsSource="{Binding CoordTypes}" SelectedItem="{Binding SelectedCoordType}" Width="100" Height="28" Margin="2"/>
-                <CheckBox Content="格式化地址" IsChecked="{Binding FormatAddress}" Margin="8,0" VerticalAlignment="Center"/>
-                <Button Content="调用" Command="{Binding InvokeCommand}" Classes="ActionButton" Width="80"/>
-                <Button Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60"/>
-            </StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <ComboBox Grid.Row="0" ItemsSource="{Binding CoordTypes}" SelectedItem="{Binding SelectedCoordType}" Width="100" Height="28" Margin="2"/>
+                <CheckBox Grid.Row="0" Grid.Column="1" Content="格式化地址" IsChecked="{Binding FormatAddress}" Margin="8,0" VerticalAlignment="Center"/>
+                <Button Grid.Row="0" Grid.Column="2" Content="调用" Command="{Binding InvokeCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Row="0" Grid.Column="3" Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60"/>
+
+                <TextBlock Grid.Row="1" Text="接口 Key" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AppKeyInput}" Classes="ConfigTextBox"
+                         PlaceholderText="留空则用内置默认 Key"/>
+                <Button Grid.Row="1" Grid.Column="2" Content="保存 Key" Command="{Binding SaveKeyCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Row="1" Grid.Column="3" Content="清除" Command="{Binding ClearKeyCommand}" Classes="ActionButton" Width="60"/>
+            </Grid>
         </Border>
 
         <!-- 结果 -->

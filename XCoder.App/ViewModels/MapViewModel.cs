@@ -1,4 +1,7 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
@@ -8,6 +11,7 @@ using NewLife.Map;
 using NewLife.Model;
 using NewLife.Reflection;
 using NewLife.Serialization;
+using NewLife.XCoder.Tools.Map;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -55,6 +59,10 @@ public partial class MapViewModel : ObservableObject
     /// <summary>结果日志</summary>
     [ObservableProperty]
     private String _resultLog = "";
+
+    /// <summary>待保存的接口 Key 输入</summary>
+    [ObservableProperty]
+    private String _appKeyInput = "";
 
     /// <summary>格式化地址</summary>
     [ObservableProperty]
@@ -125,12 +133,17 @@ public partial class MapViewModel : ObservableObject
 
             if (map == null) return;
 
+            // Key 优先取用户配置（本机加密保存），缺失时回落到内置默认
+            var appKey = MapKeyStore.Get(typeName);
             if (map is BaiduMap bmap)
-                bmap.AppKey = "C73357a276668f8b0563d3f936475007";
+                bmap.AppKey = appKey;
             else if (map is AMap amap)
-                amap.AppKey = "038a84bf20e8306fdd2203110739110c";
+                amap.AppKey = appKey;
             else if (map is WeMap wmap)
-                wmap.AppKey = "YGEBZ-BDCCX-AJG4X-ZUH6W-MESMV-P2BFF";
+                wmap.AppKey = appKey;
+
+            if (appKey.IsNullOrEmpty()) ResultLog = $"未配置 {typeName} 的接口 Key，请先在下方填写并保存";
+            else if (MapKeyStore.IsBuiltIn(typeName)) ResultLog = $"使用内置默认 Key（{MapKeyStore.Mask(appKey)}），可在下方替换为自己的 Key";
 
             var im = map as IMap;
             var addr = Address;
@@ -197,6 +210,47 @@ public partial class MapViewModel : ObservableObject
     private void ClearLog()
     {
         ResultLog = "";
+    }
+
+    /// <summary>保存当前服务商的接口 Key（本机加密保存）</summary>
+    [RelayCommand]
+    private void SaveKey()
+    {
+        var provider = SelectedMap;
+        if (provider.IsNullOrEmpty())
+        {
+            ResultLog = "请先选择地图类型";
+            return;
+        }
+
+        var key = AppKeyInput?.Trim();
+        if (key.IsNullOrEmpty())
+        {
+            ResultLog = "Key 不能为空，如需恢复内置默认请点「清除」";
+            return;
+        }
+
+        MapKeyStore.Set(provider, key);
+        AppKeyInput = "";
+        ResultLog = $"已保存 {provider} 的 Key（{MapKeyStore.Mask(key)}）";
+    }
+
+    /// <summary>清除当前服务商的 Key，回到内置默认</summary>
+    [RelayCommand]
+    private void ClearKey()
+    {
+        var provider = SelectedMap;
+        if (provider.IsNullOrEmpty())
+        {
+            ResultLog = "请先选择地图类型";
+            return;
+        }
+
+        MapKeyStore.Set(provider, null);
+        AppKeyInput = "";
+        ResultLog = MapKeyStore.IsBuiltIn(provider)
+            ? $"已清除 {provider} 的自定义 Key，当前使用内置默认"
+            : $"已清除 {provider} 的 Key，当前未配置";
     }
     #endregion
 }
