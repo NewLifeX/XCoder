@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Modbus.ModbusMasterToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="Modbus Master" Classes="sectionTitle" />
+            <TextBlock Text="Modbus TCP 主站：读保持/输入寄存器、写单个寄存器；每次操作建立短连接。" Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Name="HostBox" Width="180" Text="127.0.0.1" Watermark="地址" />
+                        <TextBox Name="PortBox" Width="90" Text="502" Watermark="端口" />
+                        <TextBox Name="UnitBox" Width="80" Text="1" Watermark="站号" />
+                        <Button Name="ReadButton" Classes="primary" Content="读寄存器" />
+                        <Button Name="WriteButton" Classes="secondary" Content="写单寄存器" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox Name="FunctionBox" Width="160" SelectedIndex="0">
+                            <ComboBoxItem Content="读保持寄存器 (03)" />
+                            <ComboBoxItem Content="读输入寄存器 (04)" />
+                        </ComboBox>
+                        <TextBlock Text="起始地址" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="AddressBox" Width="100" Text="0" />
+                        <TextBlock Text="数量" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="CountBox" Width="80" Text="10" />
+                        <TextBlock Text="写入值" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="ValueBox" Width="100" Text="0" />
+                    </StackPanel>
+
+                    <TextBlock Text="通信日志" Classes="dim" />
+                    <TextBox Name="LogBox" AcceptsReturn="True" Height="280" IsReadOnly="True"
+                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                    <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

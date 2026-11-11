@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Net.Sockets;
+
+namespace NewLife.XCoder.Tools.Modbus;
+
+/// <summary>Modbus 功能码</summary>
+public enum MbFunction : Byte
+{
+    /// <summary>读保持寄存器</summary>
+    ReadHolding = 3,
+
+    /// <summary>读输入寄存器</summary>
+    ReadInput = 4,
+
+    /// <summary>写单个寄存器</summary>
+    WriteSingle = 6,
+
+    /// <summary>写多个寄存器</summary>
+    WriteMultiple = 16,
+}
+
+/// <summary>Modbus 响应</summary>
+/// <param name="Unit">站号</param>
+/// <param name="Function">功能码</param>
+/// <param name="Values">寄存器值</param>
+/// <param name="IsError">是否异常响应</param>
+/// <param name="ErrorCode">异常码</param>
+public sealed record MbResponse(Byte Unit, MbFunction Function, IReadOnlyList<UInt16> Values, Boolean IsError, Byte ErrorCode);
+
+/// <summary>Modbus TCP 报文构建与解析（MBAP + PDU）</summary>
+public static class MbFrame
+{
+    /// <summary>构建请求报文</summary>
+    /// <param name="unit">站号</param>
+    /// <param name="function">功能码</param>
+    /// <param name="address">起始地址</param>
+    /// <param name="valueOrCount">写入值或寄存器数量</param>
+    /// <param name="values">批量写入的寄存器值</param>
+    public static Byte[] BuildRequest(Byte unit, MbFunction function, UInt16 address, UInt16 valueOrCount, UInt16[]? values = null)
+    {
+        var pdu = new List<Byte> { (Byte)function, (Byte)(address >> 8), (Byte)address };
+
+        switch (function)
+        {
+            case MbFunction.ReadHolding:
+            case MbFunction.ReadInput:
+                pdu.Add((Byte)(valueOrCount >> 8));
+                pdu.Add((Byte)valueOrCount);
+                break;
+
+            case MbFunction.WriteSingle:
+                pdu.Add((Byte)(valueOrCount >> 8));
+                pdu.Add((Byte)valueOrCount);
+                break;
+
+            case MbFunction.WriteMultiple:
+                var list = values ?? [];
+                pdu.Add((Byte)(list.Length >> 8));
+                pdu.Add((Byte)list.Length);
+                pdu.Add((Byte)(list.Length * 2));
+                foreach (var item in list)
+                {
+                    pdu.Add((Byte)(item >> 8));
+                    pdu.Add((Byte)item);
+                }
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(function), "不支持的功能码");
+        }
+
+        var frame = new Byte[7 + pdu.Count];
+        frame[0] = 0;
+        frame[1] = 1;
+        frame[4] = (Byte)((pdu.Count + 1) >> 8);
+        frame[5] = (Byte)(pdu.Count + 1);
+        frame[6] = unit;
+        pdu.CopyTo(frame, 7);
+
+        return frame;
+    }
+
+    /// <summary>解析响应报文</summary>
+    /// <param name="frame">完整 MBAP + PDU 报文</param>
+    public static MbResponse ParseResponse(ReadOnlySpan<Byte> frame)
+    {
+        if (frame.Length < 9) throw new ArgumentException("响应报文长度不足", nameof(frame));
+
+        var unit = frame[6];
+        var code = frame[7];
+        if ((code & 0x80) != 0)
+            return new MbResponse(unit, (MbFunction)(code & 0x7F), Array.Empty<UInt16>(), true, frame[8]);
+
+        var function = (MbFunction)code;
+        var values = new List<UInt16>();
+
+        switch (function)
+        {
+            case MbFunction.ReadHolding:
+            case MbFunction.ReadInput:
+                var count = frame[8];
+                if (frame.Length < 9 + count) throw new ArgumentException("寄存器数据长度不足", nameof(frame));
+                for (var i = 0; i + 1 < count; i += 2)
+                {
+                    values.Add((UInt16)((frame[9 + i] << 8) | frame[10 + i]));
+                }
+                break;
+
+            case MbFunction.WriteSingle:
+                if (frame.Length < 11) throw new ArgumentException("写响应长度不足", nameof(frame));
+                values.Add((UInt16)((frame[9] << 8) | frame[10]));
+                break;
+
+            case MbFunction.WriteMultiple:
+                if (frame.Length < 11) throw new ArgumentException("写响应长度不足", nameof(frame));
+                values.Add((UInt16)((frame[8] << 8) | frame[9]));
+                break;
+
+            default:
+                throw new ArgumentException("未知功能码：" + code, nameof(frame));
+        }
+
+        return new MbResponse(unit, function, values, false, 0);
+    }
+
+    /// <summary>格式化为十六进制文本（每字节两位，空格分隔）</summary>
+    /// <param name="data">报文</param>
+    public static String ToHex(ReadOnlySpan<Byte> data)
+    {
+        var hex = Convert.ToHexString(data);
+        var sb = new System.Text.StringBuilder(hex.Length + hex.Length / 2);
+        for (var i = 0; i < hex.Length; i += 2)
+        {
+            if (i > 0) sb.Append(' ');
+            sb.Append(hex, i, 2);
+        }
+
+        return sb.ToString();
+    }
+}
+
+/// <summary>Modbus TCP 主站：建立短连接执行单次读写</summary>
+public static class ModbusMasterService
+{
+    /// <summary>读寄存器</summary>
+    /// <param name="host">地址</param>
+    /// <param name="port">端口</param>
+    /// <param name="unit">站号</param>
+    /// <param name="address">起始地址</param>
+    /// <param name="count">数量</param>
+    /// <param name="function">功能码</param>
+    /// <param name="timeout">超时（毫秒）</param>
+    /// <param name="token">取消</param>
+    public static async Task<MbResponse> ReadAsync(String host, Int32 port, Byte unit, UInt16 address, UInt16 count,
+        MbFunction function = MbFunction.ReadHolding, Int32 timeout = 3000, CancellationToken token = default)
+    {
+        var request = MbFrame.BuildRequest(unit, function, address, count);
+
+        return await ExecuteAsync(host, port, request, timeout, token);
+    }
+
+    /// <summary>写单个寄存器</summary>
+    /// <param name="host">地址</param>
+    /// <param name="port">端口</param>
+    /// <param name="unit">站号</param>
+    /// <param name="address">地址</param>
+    /// <param name="value">值</param>
+    /// <param name="timeout">超时（毫秒）</param>
+    /// <param name="token">取消</param>
+    public static async Task<MbResponse> WriteSingleAsync(String host, Int32 port, Byte unit, UInt16 address, UInt16 value,
+        Int32 timeout = 3000, CancellationToken token = default)
+    {
+        var request = MbFrame.BuildRequest(unit, MbFunction.WriteSingle, address, value);
+
+        return await ExecuteAsync(host, port, request, timeout, token);
+    }
+
+    private static async Task<MbResponse> ExecuteAsync(String host, Int32 port, Byte[] request, Int32 timeout, CancellationToken token)
+    {
+        using var client = new TcpClient();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+        cts.CancelAfter(timeout);
+
+        await client.ConnectAsync(host, port, cts.Token);
+        var stream = client.GetStream();
+
+        await stream.WriteAsync(request, cts.Token);
+        await stream.FlushAsync(cts.Token);
+
+        // MBAP 前 6 字节含长度，先读 7 字节头再按长度读剩余
+        var header = new Byte[7];
+        await stream.ReadExactlyAsync(header, cts.Token);
+        var length = (header[4] << 8) | header[5];
+        if (length < 2 || length > 260) throw new InvalidOperationException("响应长度异常：" + length);
+
+        var body = new Byte[length - 1];
+        await stream.ReadExactlyAsync(body, cts.Token);
+
+        var frame = new Byte[7 + body.Length];
+        header.CopyTo(frame, 0);
+        body.CopyTo(frame, 7);
+
+        return MbFrame.ParseResponse(frame);
+    }
+}
