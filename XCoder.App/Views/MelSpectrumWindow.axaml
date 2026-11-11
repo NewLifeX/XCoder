@@ -42,11 +42,16 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="WAV 文件" VerticalAlignment="Center" Margin="4,2"/>
-                <TextBox Grid.Column="1" Text="{Binding FilePath}" Classes="ConfigTextBox" IsReadOnly="True"/>
-                <Button Grid.Column="2" Content="选择文件" Classes="ActionButton" Width="80"/>
+                <TextBox Grid.Column="1" Text="{Binding FilePath}" Classes="ConfigTextBox"
+                         PlaceholderText="粘贴 WAV 文件完整路径"/>
+                <Button Grid.Column="2" Content="读取并分析" Command="{Binding OpenCommand}" Classes="ActionButton" Width="100"/>
+                <Button Grid.Column="3" Content="重新计算" Command="{Binding AnalyzeCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="4" Content="导出 CSV" Command="{Binding ExportCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 
@@ -55,28 +60,32 @@
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="声道" VerticalAlignment="Center" Margin="4,0"/>
                 <ComboBox ItemsSource="{Binding ChannelList}" SelectedIndex="{Binding SelectedChannelIndex}" Width="120" Height="28" Margin="4,0"/>
+                <TextBlock Text="梅尔频带" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                <NumericUpDown Value="{Binding MelBins}" Minimum="8" Maximum="128" Increment="8" Width="110" Height="28" Margin="4,0"/>
+                <Button Content="清空" Command="{Binding ClearCommand}" Classes="ActionButton" Width="70" Margin="12,0,0,0"/>
             </StackPanel>
         </Border>
 
-        <!-- 频谱图 -->
+        <!-- 频谱与音量 -->
         <Grid Grid.Row="2" Margin="0,4">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="梅尔频谱图" FontWeight="Bold" Margin="4,2"/>
-            <Border Grid.Row="1" BorderBrush="#D0D0D0" BorderThickness="1" Margin="0,0,0,4">
-                <Image Source="{Binding MelImagePath}" Stretch="Fill"/>
-            </Border>
-            <TextBlock Grid.Row="1" Text="音量曲线图" FontWeight="Bold" Margin="4,2" VerticalAlignment="Bottom"/>
-            <Border Grid.Row="2" BorderBrush="#D0D0D0" BorderThickness="1">
-                <Image Source="{Binding VolumeImagePath}" Stretch="Fill"/>
-            </Border>
+            <TextBlock Text="梅尔频谱（前 12 帧 × 前 8 频带，单位：对数值）" FontWeight="Bold" Margin="4,2"/>
+            <TextBox Grid.Row="1" Text="{Binding MelPreview}" IsReadOnly="True" AcceptsReturn="True"
+                     FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
+                     BorderThickness="1" BorderBrush="#D0D0D0" Margin="0,0,0,4"/>
+            <TextBlock Grid.Row="2" Text="音量曲线" FontWeight="Bold" Margin="4,2"/>
+            <TextBox Grid.Row="3" Text="{Binding VolumePreview}" IsReadOnly="True" AcceptsReturn="True"
+                     FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
+                     BorderThickness="1" BorderBrush="#D0D0D0" MinHeight="70"/>
         </Grid>
 
         <!-- 日志 -->
-        <TextBox Grid.Row="3" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True"
+        <TextBox Grid.Row="3" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True"
                  FontFamily="Consolas" FontSize="12" MinHeight="60" Margin="0,4"
                  BorderThickness="1" BorderBrush="#D0D0D0"/>
     </Grid>
