@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using NewLife;
@@ -9,9 +10,11 @@ using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Settings;
 
-/// <summary>设置中心：主题、语言、目录与外壳行为</summary>
+/// <summary>设置中心：主题、语言、目录、在线更新与外壳行为</summary>
 public partial class SettingsToolView : UserControl
 {
+    private UpdateManifest? _update;
+
     /// <summary>实例化</summary>
     public SettingsToolView()
     {
@@ -23,6 +26,8 @@ public partial class SettingsToolView : UserControl
         OpenConfigButton.Click += (_, _) => OpenPath(AppPaths.ConfigDirectory);
         OpenLogButton.Click += (_, _) => OpenPath(AppPaths.LogDirectory);
         OpenCacheButton.Click += (_, _) => OpenPath(AppPaths.CacheDirectory);
+        CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
+        OpenDownloadButton.Click += (_, _) => OpenDownload();
 
         LanguageBox.ItemsSource = LocalizationService.Languages;
         LanguageBox.SelectedItem = LocalizationService.Language;
@@ -46,6 +51,60 @@ public partial class SettingsToolView : UserControl
     {
         ThemeService.Apply(mode);
         RefreshTexts();
+    }
+
+    private async Task CheckUpdateAsync()
+    {
+        CheckUpdateButton.IsEnabled = false;
+        UpdateText.Text = "正在检查…";
+        OpenDownloadButton.IsVisible = false;
+        UpdateNoteText.IsVisible = false;
+
+        try
+        {
+            var manifest = await UpdateChecker.FetchAsync();
+            _update = manifest;
+
+            if (manifest == null)
+            {
+                UpdateText.Text = "检查失败（网络不可用或清单不可达），不影响继续使用";
+                return;
+            }
+
+            var current = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "";
+            if (!UpdateChecker.IsNewer(current, manifest.Version))
+            {
+                UpdateText.Text = $"已是最新版本（{current}）";
+                return;
+            }
+
+            UpdateText.Text = $"发现新版本 {manifest.Version}";
+            if (!manifest.Notes.IsNullOrEmpty())
+            {
+                UpdateNoteText.Text = manifest.Notes;
+                UpdateNoteText.IsVisible = true;
+            }
+            if (!manifest.Url.IsNullOrEmpty()) OpenDownloadButton.IsVisible = true;
+        }
+        finally
+        {
+            CheckUpdateButton.IsEnabled = true;
+        }
+    }
+
+    private void OpenDownload()
+    {
+        var url = _update?.Url;
+        if (url.IsNullOrEmpty()) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url!) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // 打不开浏览器不影响界面
+        }
     }
 
     private void RefreshTexts()

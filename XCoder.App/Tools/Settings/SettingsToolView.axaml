@@ -43,6 +43,18 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
+                    <TextBlock Text="在线更新" Classes="cardTitle" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="CheckUpdateButton" Classes="secondary" Content="检查更新" />
+                        <Button Name="OpenDownloadButton" Classes="primary" Content="打开下载页" IsVisible="False" />
+                        <TextBlock Name="UpdateText" Classes="dim" VerticalAlignment="Center" Text="未检查" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Name="UpdateNoteText" Classes="dim" TextWrapping="Wrap" IsVisible="False" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
                     <TextBlock Text="外壳行为" Classes="cardTitle" />
                     <TextBlock Text="• 单实例：重复启动会激活已有窗口" Classes="dim" />
                     <TextBlock Text="• 托盘常驻：关闭窗口收进托盘，托盘菜单可退出" Classes="dim" />
