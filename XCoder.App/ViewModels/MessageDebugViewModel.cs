@@ -6,6 +6,7 @@ using NewLife.Data;
 using NewLife.Log;
 using NewLife.Net;
 using NewLife.Threading;
+using NewLife.XCoder.Tools.Net;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -176,8 +177,8 @@ public partial class MessageDebugViewModel : ObservableObject
     {
         if (ShowReceiveString && e.Packet != null)
         {
-            var line = e.Packet.ToStr();
-            AppendLog(line);
+            var line = NetDebugFormatter.FormatReceive(e.Packet.ToArray(), true, true);
+            if (!line.IsNullOrEmpty()) AppendLog(line);
         }
     }
 
@@ -188,7 +189,24 @@ public partial class MessageDebugViewModel : ObservableObject
         var str = SendText;
         if (str.IsNullOrEmpty()) return;
 
-        var buf = HexSend ? str.ToHex() : str.GetBytes();
+        Byte[] buf;
+        try
+        {
+            buf = NetDebugFormatter.BuildPayload(str, HexSend);
+        }
+        catch (ArgumentException ex)
+        {
+            AppendLog(ex.Message);
+            return;
+        }
+
+        if (buf.Length == 0)
+        {
+            AppendLog("发送内容为空");
+            return;
+        }
+
+        AppendLog($"发[{buf.Length}] {NetDebugFormatter.ToHexText(buf)}");
         var pk = new ArrayPacket(buf);
 
         if (_client != null)
