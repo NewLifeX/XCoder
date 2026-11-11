@@ -165,6 +165,10 @@ public partial class ShellWindow : Window
         if (!isBrowse)
         {
             HomePanel.Children.Add(BuildSection("快捷入口", "可自定义 · 最多 8 个", QuickTools()));
+
+            var recents = RecentTools();
+            if (recents.Count > 0) HomePanel.Children.Add(BuildSection("最近使用", "按打开顺序排列", recents));
+
             foreach (var category in ToolRegistry.Categories)
             {
                 HomePanel.Children.Add(BuildSection(category.Title, $"{ToolRegistry.GetByCategory(category.Key).Count} 个工具", ToolRegistry.GetByCategory(category.Key)));
@@ -186,6 +190,18 @@ public partial class ShellWindow : Window
         {
             var tool = ToolRegistry.Find(key);
             if (tool != null) list.Add(tool);
+        }
+
+        return list;
+    }
+
+    private static IReadOnlyList<ToolDescriptor> RecentTools()
+    {
+        var list = new List<ToolDescriptor>();
+        foreach (var key in RecentToolsStore.Load())
+        {
+            var tool = ToolRegistry.Find(key);
+            if (tool != null && !list.Contains(tool)) list.Add(tool);
         }
 
         return list;
@@ -216,7 +232,7 @@ public partial class ShellWindow : Window
         });
         text.Children.Add(new TextBlock
         {
-            Text = "数据建模、网络协议、工业设备、文本与媒体小工具，35 个工具开箱即用。矢量图标与逻辑像素布局，高分屏与远程桌面下同样清晰。",
+            Text = "数据建模、网络协议、工业设备、文本与媒体小工具，" + ToolRegistry.Tools.Count + " 个工具开箱即用。矢量图标与逻辑像素布局，高分屏与远程桌面下同样清晰。",
             FontSize = 12,
             Opacity = 0.86,
             MaxWidth = 620,
@@ -449,6 +465,7 @@ public partial class ShellWindow : Window
             var item = new ToolSession(tool, direct, null);
             _sessions.Add(item);
             Activate(item);
+            RecentToolsStore.Push(tool.Key);
             return;
         }
 
@@ -505,6 +522,7 @@ public partial class ShellWindow : Window
         var session = new ToolSession(tool, view, source);
         _sessions.Add(session);
         Activate(session);
+        RecentToolsStore.Push(tool.Key);
     }
 
     private void Activate(ToolSession session)
