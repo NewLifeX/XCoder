@@ -33,6 +33,13 @@ public partial class SettingsToolView : UserControl
             CredentialStore.Instance.Clear();
             RefreshCredentials();
         };
+        SaveQuickButton.Click += (_, _) => SaveQuickTools();
+        ResetQuickButton.Click += (_, _) =>
+        {
+            QuickToolsStore.Reset();
+            RefreshQuickTools();
+            QuickText.Text = "已恢复默认";
+        };
         CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
         OpenDownloadButton.Click += (_, _) => OpenDownload();
         DownloadButton.Click += (_, _) => _ = DownloadAsync();
@@ -63,6 +70,7 @@ public partial class SettingsToolView : UserControl
 
         RefreshTexts();
         RefreshCredentials();
+        RefreshQuickTools();
         PathText.Text = $"配置：{AppPaths.ConfigDirectory}{Environment.NewLine}日志：{AppPaths.LogDirectory}{Environment.NewLine}缓存：{AppPaths.CacheDirectory}";
 
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
@@ -75,6 +83,30 @@ public partial class SettingsToolView : UserControl
         CredentialText.Text = keys.Count == 0
             ? "暂无凭据"
             : $"{keys.Count} 项：{String.Join("、", keys)}";
+    }
+
+    private void RefreshQuickTools()
+    {
+        var keys = QuickToolsStore.Load();
+        QuickBox.Text = String.Join(',', keys);
+        QuickText.Text = $"当前 {keys.Count} 个";
+    }
+
+    private void SaveQuickTools()
+    {
+        var input = QuickBox.Text;
+        var keys = String.IsNullOrWhiteSpace(input) ? [] : QuickToolsStore.Split(input);
+        if (keys.Count == 0)
+        {
+            QuickToolsStore.Reset();
+            RefreshQuickTools();
+            QuickText.Text = "已恢复默认";
+            return;
+        }
+
+        var saved = QuickToolsStore.Save(keys);
+        QuickText.Text = $"已保存 {saved.Count} 个";
+        RefreshQuickTools();
     }
 
     private void SwitchTheme(String mode)

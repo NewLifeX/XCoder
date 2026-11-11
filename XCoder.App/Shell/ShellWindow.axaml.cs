@@ -184,12 +184,11 @@ public partial class ShellWindow : Window
 
     private static IReadOnlyList<ToolDescriptor> QuickTools()
     {
-        String[] keys = ["modeling", "network", "mqtt", "sql", "crypto", "redis", "serial", "folder"];
         var list = new List<ToolDescriptor>();
-        foreach (var key in keys)
+        foreach (var key in QuickToolsStore.Load())
         {
             var tool = ToolRegistry.Find(key);
-            if (tool != null) list.Add(tool);
+            if (tool != null && !list.Contains(tool)) list.Add(tool);
         }
 
         return list;
