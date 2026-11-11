@@ -24,6 +24,11 @@ public partial class PlatformToolView : UserControl
         PlatformText.Text = $"{PlatformCapabilities.PlatformName} · {Environment.OSVersion}";
         CapabilityBox.Text = FormatCapabilities();
 
+        var serial = SerialPermissionProbe.Check();
+        SerialText.Text = (serial.CanOpenSerial ? "串口：✔ " : "串口：✘ ") + serial.Reason;
+        SerialText.Classes.Set("error", !serial.CanOpenSerial);
+        SerialText.Classes.Set("ok", serial.CanOpenSerial);
+
         UsbButton.Click += (_, _) => _ = ListAsync("USB", DeviceProbeService.ListUsbAsync);
         AudioButton.Click += (_, _) => _ = ListAsync("声卡", DeviceProbeService.ListAudioAsync);
         AdapterButton.Click += (_, _) => _ = ListAdaptersAsync();

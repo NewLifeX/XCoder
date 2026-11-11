@@ -10,6 +10,7 @@
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Name="PlatformText" Classes="cardTitle" Text="" />
+                    <TextBlock Name="SerialText" Classes="dim" TextWrapping="Wrap" Text="" />
                     <TextBox Name="CapabilityBox" AcceptsReturn="True" Height="150" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="Wrap" />
                 </StackPanel>
