@@ -14,6 +14,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
 using NewLife.XCoder.Models;
+using NewLife.XCoder.Tools.Image;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -219,6 +220,47 @@ public partial class IconToolViewModel : ObservableObject
         await File.WriteAllBytesAsync(result, ms.ToArray());
 
         Status = $"已保存 ICO 到 {result}";
+    }
+
+    /// <summary>选一个目录批量加当前水印，结果写入其 watermarked 子目录</summary>
+    [RelayCommand]
+    private async Task BatchProcess()
+    {
+        var window = GetParentWindow();
+        if (window == null) return;
+
+        var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "选择要批量处理的图片目录",
+            AllowMultiple = false,
+        });
+        if (folders.Count == 0) return;
+
+        var source = folders[0].TryGetLocalPath();
+        if (source.IsNullOrEmpty()) return;
+
+        var options = new WatermarkOptions
+        {
+            Text = WatermarkText ?? "",
+            FontSize = FontSize,
+            ColorHex = WatermarkColor,
+            Position = "right-bottom",
+        };
+
+        var dest = Path.Combine(source!, "watermarked");
+        Status = "正在批量处理...";
+
+        try
+        {
+            var list = await Task.Run(() => ImageBatch.ProcessDirectory(source!, dest, options));
+            Status = list.Count == 0
+                ? $"目录中没有可处理的图片：{source}"
+                : $"批量完成 {list.Count} 张，输出目录：{dest}";
+        }
+        catch (Exception ex)
+        {
+            Status = $"批量处理失败：{ex.Message}";
+        }
     }
     #endregion
 

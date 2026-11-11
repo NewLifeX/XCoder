@@ -125,6 +125,17 @@
                                 Classes="ActionButton" Margin="4,2"/>
                     </StackPanel>
                 </Border>
+
+                <!-- 批量处理 -->
+                <Border Classes="GroupBorder">
+                    <StackPanel>
+                        <TextBlock Text="批量处理" Classes="SectionTitle"/>
+                        <TextBlock Text="按当前水印文字与字号处理整个目录，结果写入源目录下的 watermarked 子目录"
+                                   TextWrapping="Wrap" FontSize="11" Foreground="#888" Margin="4,0,4,4"/>
+                        <Button Content="选择目录并处理" Command="{Binding BatchProcessCommand}"
+                                Classes="ActionButton" Margin="4,2"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 
