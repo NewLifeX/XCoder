@@ -44,6 +44,18 @@ public enum CryptoCommand
     /// <summary>CRC-16 校验</summary>
     Crc16,
 
+    /// <summary>HMAC-SHA1</summary>
+    HmacSha1,
+
+    /// <summary>HMAC-SHA256</summary>
+    HmacSha256,
+
+    /// <summary>HMAC-SHA384</summary>
+    HmacSha384,
+
+    /// <summary>HMAC-SHA512</summary>
+    HmacSha512,
+
     /// <summary>HEX 编码</summary>
     HexEncode,
 
@@ -117,6 +129,9 @@ public static class CryptoGroups
     /// <summary>摘要</summary>
     public const String Digest = "摘要";
 
+    /// <summary>带密钥摘要</summary>
+    public const String KeyedDigest = "带密钥摘要";
+
     /// <summary>编码与转义</summary>
     public const String Encoding = "编码与转义";
 
@@ -166,6 +181,12 @@ public sealed class CryptoCommandInfo
     /// <summary>是否显示单行参数输入框</summary>
     public Boolean UsesParameter { get; init; }
 
+    /// <summary>参数是否按字符串 / HEX / Base64 解释</summary>
+    public Boolean UsesParameterFormat { get; init; }
+
+    /// <summary>参数用途标识。切换命令时只有用途变化才清空参数</summary>
+    public String ParameterScope { get; init; } = "";
+
     /// <summary>参数标题</summary>
     public String ParameterTitle { get; init; } = "";
 
@@ -192,6 +213,12 @@ public static class CryptoCommands
         new() { Command = CryptoCommand.Crc32, Group = CryptoGroups.Digest, Title = "CRC-32", Description = "CRC-32（IEEE 802.3），输出十进制、十六进制、字节序与 Base64，常用于文件校验。", InputPlaceholder = "输入待校验的内容", UsesInputFormat = true, SearchKeys = "crc32 校验 checksum" },
         new() { Command = CryptoCommand.Crc16, Group = CryptoGroups.Digest, Title = "CRC-16", Description = "CRC-16/CCITT 与 CRC-16/Modbus，后者用于 Modbus RTU 报文。", InputPlaceholder = "输入待校验的内容", UsesInputFormat = true, SearchKeys = "crc16 校验 modbus checksum" },
 
+        // 带密钥摘要
+        new() { Command = CryptoCommand.HmacSha1, Group = CryptoGroups.KeyedDigest, Title = "HMAC-SHA1", Description = "以密码为密钥计算 HMAC-SHA1；密码支持字符串、HEX 与 Base64 三种格式。", InputPlaceholder = "输入待计算摘要的内容", UsesInputFormat = true, UsesOutputFormats = true, UsesParameter = true, UsesParameterFormat = true, ParameterScope = "hmac", ParameterTitle = "密码 / 密钥", ParameterPlaceholder = "留空使用空密钥", SearchKeys = "hmac sha1 密钥 签名" },
+        new() { Command = CryptoCommand.HmacSha256, Group = CryptoGroups.KeyedDigest, Title = "HMAC-SHA256", Description = "以密码为密钥计算 HMAC-SHA256；密码支持字符串、HEX 与 Base64 三种格式。", InputPlaceholder = "输入待计算摘要的内容", UsesInputFormat = true, UsesOutputFormats = true, UsesParameter = true, UsesParameterFormat = true, ParameterScope = "hmac", ParameterTitle = "密码 / 密钥", ParameterPlaceholder = "留空使用空密钥", SearchKeys = "hmac sha256 密钥 签名" },
+        new() { Command = CryptoCommand.HmacSha384, Group = CryptoGroups.KeyedDigest, Title = "HMAC-SHA384", Description = "以密码为密钥计算 HMAC-SHA384；密码支持字符串、HEX 与 Base64 三种格式。", InputPlaceholder = "输入待计算摘要的内容", UsesInputFormat = true, UsesOutputFormats = true, UsesParameter = true, UsesParameterFormat = true, ParameterScope = "hmac", ParameterTitle = "密码 / 密钥", ParameterPlaceholder = "留空使用空密钥", SearchKeys = "hmac sha384 密钥 签名" },
+        new() { Command = CryptoCommand.HmacSha512, Group = CryptoGroups.KeyedDigest, Title = "HMAC-SHA512", Description = "以密码为密钥计算 HMAC-SHA512；密码支持字符串、HEX 与 Base64 三种格式。", InputPlaceholder = "输入待计算摘要的内容", UsesInputFormat = true, UsesOutputFormats = true, UsesParameter = true, UsesParameterFormat = true, ParameterScope = "hmac", ParameterTitle = "密码 / 密钥", ParameterPlaceholder = "留空使用空密钥", SearchKeys = "hmac sha512 密钥 签名" },
+
         // 编码与转义
         new() { Command = CryptoCommand.HexEncode, Group = CryptoGroups.Encoding, Title = "HEX 编码", Description = "字节转十六进制，同时给出大写、小写、短横线与空格分隔四种形式。", InputPlaceholder = "输入待编码的文本", UsesInputFormat = true, SearchKeys = "hex 十六进制 编码" },
         new() { Command = CryptoCommand.HexDecode, Group = CryptoGroups.Encoding, Title = "HEX 解码", Description = "十六进制转文本，自动忽略空格、短横线与 0x 前缀。", InputPlaceholder = "输入十六进制，如 90-01-50 或 0x9001", SearchKeys = "hex 十六进制 解码" },
@@ -214,10 +241,10 @@ public static class CryptoCommands
 
         // 实用工具
         new() { Command = CryptoCommand.Timestamp, Group = CryptoGroups.Utility, Title = "时间戳", Description = "时间与 Unix 时间戳互转，同时给出本地时间、UTC 与 ISO 8601；留空取当前时间。", InputPlaceholder = "输入 2026-11-11 22:47 或 1762872431；留空取当前时间", RequiresInput = false, SearchKeys = "时间戳 unix timestamp 时间 日期" },
-        new() { Command = CryptoCommand.Snowflake, Group = CryptoGroups.Utility, Title = "雪花 Id", Description = "解析雪花 Id 的时间、节点与序号；可在参数区指定基准时间。", InputPlaceholder = "输入雪花 Id，如 18446744073709551615", UsesParameter = true, ParameterTitle = "基准时间（可空，默认 1970-01-01）", ParameterPlaceholder = "如 2010-01-01 或留空", SearchKeys = "雪花 snowflake id 分布式" },
+        new() { Command = CryptoCommand.Snowflake, Group = CryptoGroups.Utility, Title = "雪花 Id", Description = "解析雪花 Id 的时间、节点与序号；可在参数区指定基准时间。", InputPlaceholder = "输入雪花 Id，如 18446744073709551615", UsesParameter = true, ParameterScope = "snowflake-base", ParameterTitle = "时间基准（可空，默认 1970-01-01）", ParameterPlaceholder = "如 2010-01-01 或留空", SearchKeys = "雪花 snowflake id 分布式" },
         new() { Command = CryptoCommand.JwtDecode, Group = CryptoGroups.Utility, Title = "JWT 解码", Description = "解析 JWT 的 Header 与 Payload，显示签发/过期时间；不校验签名。", InputPlaceholder = "粘贴 JWT 或 Bearer 令牌", SearchKeys = "jwt token 令牌 解码" },
         new() { Command = CryptoCommand.NewGuid, Group = CryptoGroups.Utility, Title = "GUID", Description = "生成新 GUID，输出 N / D / B / P / X 五种格式。", UsesInput = false, RequiresInput = false, SearchKeys = "guid uuid 生成" },
-        new() { Command = CryptoCommand.RandomPassword, Group = CryptoGroups.Utility, Title = "随机密码", Description = "生成 5 个随机密码，字符集排除易混淆字符；参数区可改长度。", UsesInput = false, RequiresInput = false, UsesParameter = true, ParameterTitle = "密码长度（4~128）", ParameterPlaceholder = "默认 16", SearchKeys = "密码 password random 随机 生成" },
+        new() { Command = CryptoCommand.RandomPassword, Group = CryptoGroups.Utility, Title = "随机密码", Description = "生成 5 个随机密码，字符集排除易混淆字符；参数区可改长度。", UsesInput = false, RequiresInput = false, UsesParameter = true, ParameterScope = "password-length", ParameterTitle = "密码长度（4~128）", ParameterPlaceholder = "默认 16", SearchKeys = "密码 password random 随机 生成" },
         new() { Command = CryptoCommand.MachineInfo, Group = CryptoGroups.Utility, Title = "机器信息", Description = "系统、处理器、内存与 .NET 运行环境信息。", UsesInput = false, RequiresInput = false, SearchKeys = "机器 系统 环境 machine info 内存 cpu" },
     ];
 

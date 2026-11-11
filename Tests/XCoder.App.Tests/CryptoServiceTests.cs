@@ -245,4 +245,122 @@ public class CryptoServiceTests
         Assert.Equal("验证通过 ✔", verified.Text);
         Assert.False(verified.IsError);
     }
+
+    [Fact]
+    [DisplayName("HMAC-SHA256 符合标准向量")]
+    public void HmacSha256_Matches_KnownValue()
+    {
+        var result = CryptoService.Execute(CryptoCommand.HmacSha256, "The quick brown fox jumps over the lazy dog", new CryptoOptions
+        {
+            Parameter = "key",
+            HexOutput = true,
+            Base64Output = false,
+        });
+
+        Assert.Equal("F7BC83F430538424B13298E6AA6FB143EF4D59A14946175997479DBC2D1A3CD8", result.Text.Split("\r\n")[0]);
+    }
+
+    [Fact]
+    [DisplayName("密码支持字符串、HEX 与 Base64 三种格式且结果一致")]
+    public void Hmac_Key_Format_Equivalence()
+    {
+        var text = CryptoService.Execute(CryptoCommand.HmacSha256, "abc", new CryptoOptions
+        {
+            Parameter = "key",
+            ParameterFormat = CryptoInputFormat.Text,
+            HexOutput = true,
+            Base64Output = false,
+        });
+        var hex = CryptoService.Execute(CryptoCommand.HmacSha256, "abc", new CryptoOptions
+        {
+            Parameter = "6B6579",
+            ParameterFormat = CryptoInputFormat.Hex,
+            HexOutput = true,
+            Base64Output = false,
+        });
+        var base64 = CryptoService.Execute(CryptoCommand.HmacSha256, "abc", new CryptoOptions
+        {
+            Parameter = "a2V5",
+            ParameterFormat = CryptoInputFormat.Base64,
+            HexOutput = true,
+            Base64Output = false,
+        });
+
+        Assert.Equal(text.Text, hex.Text);
+        Assert.Equal(text.Text, base64.Text);
+    }
+
+    [Fact]
+    [DisplayName("结果按字符串、HEX、Base64 分组并带变体")]
+    public void Result_Outputs_Are_Grouped_And_Varianted()
+    {
+        var result = CryptoService.Execute(CryptoCommand.Md5_32, "abc", new CryptoOptions
+        {
+            TextOutput = true,
+            HexOutput = true,
+            Base64Output = true,
+        });
+
+        Assert.Equal(3, result.Outputs.Count);
+        Assert.Equal(["字符串", "HEX", "Base64"], result.Outputs.Select(e => e.Label));
+        Assert.Equal(CryptoInputFormat.Hex, result.Outputs[1].Format);
+        Assert.Equal(4, result.Outputs[1].Variants.Count);
+        Assert.Equal("小写", result.Outputs[1].Variants[1].Label);
+        Assert.Equal(2, result.Outputs[2].Variants.Count);
+        Assert.Equal("URL 安全", result.Outputs[2].Variants[1].Label);
+    }
+
+    [Fact]
+    [DisplayName("输入解析器支持 HEX 与 Base64")]
+    public void ParseInput_Supports_Hex_And_Base64()
+    {
+        var hex = CryptoService.ParseInput("48 65 6C 6C 6F", CryptoInputFormat.Hex);
+        var base64 = CryptoService.ParseInput("SGVsbG8=", CryptoInputFormat.Base64);
+
+        Assert.Equal("Hello", System.Text.Encoding.UTF8.GetString(hex));
+        Assert.Equal(hex, base64);
+    }
+
+    [Fact]
+    [DisplayName("Base64 编码结果可直接作为 CRC-32 的 Base64 输入")]
+    public void Chain_Base64_Then_Crc32()
+    {
+        var encoded = CryptoService.Execute(CryptoCommand.Base64Encode, "123456");
+        var base64 = encoded.Outputs.Single(e => e.Label == "Base64").Value;
+
+        var chained = CryptoService.Execute(CryptoCommand.Crc32, base64, new CryptoOptions { InputFormat = CryptoInputFormat.Base64 });
+        var direct = CryptoService.Execute(CryptoCommand.Crc32, "123456");
+
+        Assert.Equal(direct.Text, chained.Text);
+    }
+
+    [Fact]
+    [DisplayName("MD5 的 Base64 结果可作为 RSA 的 Base64 输入并还原")]
+    public void Chain_Md5_Then_Rsa()
+    {
+        var md5 = CryptoService.Execute(CryptoCommand.Md5_32, "abc", new CryptoOptions { HexOutput = true, Base64Output = true });
+        var base64 = md5.Outputs.Single(e => e.Label == "Base64").Value;
+        var expectedHex = md5.Outputs.Single(e => e.Label == "HEX").Value;
+
+        var keys = CryptoService.GenerateRsaKeyPair(1024);
+        var encrypted = CryptoService.Execute(CryptoCommand.RsaEncrypt, base64, new CryptoOptions
+        {
+            InputFormat = CryptoInputFormat.Base64,
+            Key = keys.PublicKey,
+            HexOutput = false,
+            Base64Output = true,
+        });
+        var cipher = encrypted.Outputs.Single(e => e.Label == "Base64").Value;
+
+        var decrypted = CryptoService.Execute(CryptoCommand.RsaDecrypt, cipher, new CryptoOptions
+        {
+            InputFormat = CryptoInputFormat.Base64,
+            Key = keys.PrivateKey,
+            TextOutput = false,
+            HexOutput = true,
+            Base64Output = true,
+        });
+
+        Assert.Equal(expectedHex, decrypted.Outputs.Single(e => e.Label == "HEX").Value);
+    }
 }

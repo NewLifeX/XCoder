@@ -53,6 +53,9 @@ public sealed class CryptoOptions
     /// <summary>输入格式</summary>
     public CryptoInputFormat InputFormat { get; set; } = CryptoInputFormat.Text;
 
+    /// <summary>参数格式。密码类参数可分别按字符串、HEX 或 Base64 解释</summary>
+    public CryptoInputFormat ParameterFormat { get; set; } = CryptoInputFormat.Text;
+
     /// <summary>输出字符串形式</summary>
     public Boolean TextOutput { get; set; }
 
@@ -78,12 +81,41 @@ public sealed class CryptoResult
     /// <summary>输出文本</summary>
     public String Text { get; init; } = "";
 
+    /// <summary>按字符串 / HEX / Base64 分组的结果条目。为空时界面直接展示 <see cref="Text"/></summary>
+    public IReadOnlyList<CryptoOutput> Outputs { get; init; } = [];
+
     /// <summary>是否为业务失败（如验签不通过），区别于抛出异常</summary>
     public Boolean IsError { get; init; }
 
     /// <summary>字符串隐式转换为结果</summary>
     /// <param name="text">输出文本</param>
     public static implicit operator CryptoResult(String text) => new() { Text = text ?? "" };
+}
+
+/// <summary>结果条目</summary>
+public sealed class CryptoOutput
+{
+    /// <summary>显示名称，如“字符串”“HEX”“Base64”</summary>
+    public String Label { get; init; } = "";
+
+    /// <summary>当前值</summary>
+    public String Value { get; init; } = "";
+
+    /// <summary>回填原文时应采用的格式</summary>
+    public CryptoInputFormat Format { get; init; }
+
+    /// <summary>同一格式下的变体，如 HEX 的大写 / 小写 / 短横线 / 空格</summary>
+    public IReadOnlyList<CryptoOutputVariant> Variants { get; init; } = [];
+}
+
+/// <summary>结果变体</summary>
+public sealed class CryptoOutputVariant
+{
+    /// <summary>显示名称</summary>
+    public String Label { get; init; } = "";
+
+    /// <summary>变体值</summary>
+    public String Value { get; init; } = "";
 }
 
 /// <summary>摘要、编码与转义：纯托管实现，所有操作对异常输入抛明确异常</summary>
@@ -150,6 +182,14 @@ public static class CryptoService
                 return FormatBytes(SHA384.HashData(InputBytes()), options);
             case CryptoCommand.Sha512:
                 return FormatBytes(SHA512.HashData(InputBytes()), options);
+            case CryptoCommand.HmacSha1:
+                return FormatBytes(HMACSHA1.HashData(GetInputBytes(options.Parameter, options.ParameterFormat), InputBytes()), options);
+            case CryptoCommand.HmacSha256:
+                return FormatBytes(HMACSHA256.HashData(GetInputBytes(options.Parameter, options.ParameterFormat), InputBytes()), options);
+            case CryptoCommand.HmacSha384:
+                return FormatBytes(HMACSHA384.HashData(GetInputBytes(options.Parameter, options.ParameterFormat), InputBytes()), options);
+            case CryptoCommand.HmacSha512:
+                return FormatBytes(HMACSHA512.HashData(GetInputBytes(options.Parameter, options.ParameterFormat), InputBytes()), options);
             case CryptoCommand.Crc32:
                 return Crc32Value(InputBytes());
             case CryptoCommand.Crc16:
@@ -158,27 +198,27 @@ public static class CryptoService
             case CryptoCommand.HexEncode:
                 return HexEncodeValue(InputBytes());
             case CryptoCommand.HexDecode:
-                return Encoding.UTF8.GetString(FromHex(input));
+                return TextValue(Encoding.UTF8.GetString(FromHex(input)));
             case CryptoCommand.Base64Encode:
                 return Base64EncodeValue(InputBytes());
             case CryptoCommand.Base64Decode:
                 return Base64DecodeValue(input);
             case CryptoCommand.Base64UrlEncode:
-                return ToBase64Url(InputBytes());
+                return Base64UrlEncodeValue(InputBytes());
             case CryptoCommand.Base64UrlDecode:
-                return Encoding.UTF8.GetString(FromBase64(input));
+                return TextValue(Encoding.UTF8.GetString(FromBase64(input)));
             case CryptoCommand.UrlEncode:
                 return UrlEncodeValue(input);
             case CryptoCommand.UrlDecode:
-                return System.Net.WebUtility.UrlDecode(input);
+                return TextValue(System.Net.WebUtility.UrlDecode(input));
             case CryptoCommand.HtmlEncode:
-                return System.Net.WebUtility.HtmlEncode(input);
+                return TextValue(System.Net.WebUtility.HtmlEncode(input));
             case CryptoCommand.HtmlDecode:
-                return System.Net.WebUtility.HtmlDecode(input);
+                return TextValue(System.Net.WebUtility.HtmlDecode(input));
             case CryptoCommand.UnicodeEncode:
-                return UnicodeEncodeValue(input);
+                return TextValue(UnicodeEncodeValue(input).Text);
             case CryptoCommand.UnicodeDecode:
-                return UnicodeDecodeValue(input);
+                return TextValue(UnicodeDecodeValue(input).Text);
 
             case CryptoCommand.RsaEncrypt:
                 return RsaEncryptValue(InputBytes(), options);
@@ -222,12 +262,24 @@ public static class CryptoService
     {
         var crc = Crc32.Compute(data, 0, data.Length);
         var bytes = BigEndian(crc);
+        var hex = BitConverter.ToString(bytes).Replace("-", " ");
+        var base64 = Convert.ToBase64String(bytes);
 
-        return String.Join(NewLine,
-            $"十进制：{crc}",
-            $"十六进制：0x{crc:X8}",
-            $"字节序：{BitConverter.ToString(bytes).Replace("-", " ")}",
-            $"Base64：{Convert.ToBase64String(bytes)}");
+        return new CryptoResult
+        {
+            Text = String.Join(NewLine,
+                $"十进制：{crc}",
+                $"十六进制：0x{crc:X8}",
+                $"字节序：{hex}",
+                $"Base64：{base64}"),
+            Outputs =
+            [
+                new CryptoOutput { Label = "十进制", Value = crc.ToString(), Format = CryptoInputFormat.Text },
+                new CryptoOutput { Label = "十六进制", Value = $"0x{crc:X8}", Format = CryptoInputFormat.Text },
+                new CryptoOutput { Label = "字节序", Value = hex, Format = CryptoInputFormat.Hex },
+                new CryptoOutput { Label = "Base64", Value = base64, Format = CryptoInputFormat.Base64 },
+            ],
+        };
     }
 
     private static CryptoResult Crc16Value(Byte[] data)
@@ -235,10 +287,19 @@ public static class CryptoService
         var ccitt = Crc16.Compute(data, 0, data.Length);
         var modbus = Crc16.ComputeModbus(data, 0, data.Length);
 
-        return String.Join(NewLine,
-            $"CRC16/CCITT：{ccitt:X4}（十进制 {ccitt}）",
-            $"CRC16/Modbus：{modbus:X4}（十进制 {modbus}）",
-            $"Modbus 报文顺序：{(Byte)modbus:X2} {(Byte)(modbus >> 8):X2}");
+        return new CryptoResult
+        {
+            Text = String.Join(NewLine,
+                $"CRC16/CCITT：{ccitt:X4}（十进制 {ccitt}）",
+                $"CRC16/Modbus：{modbus:X4}（十进制 {modbus}）",
+                $"Modbus 报文顺序：{(Byte)modbus:X2} {(Byte)(modbus >> 8):X2}"),
+            Outputs =
+            [
+                new CryptoOutput { Label = "CCITT", Value = ccitt.ToString("X4"), Format = CryptoInputFormat.Hex },
+                new CryptoOutput { Label = "Modbus", Value = modbus.ToString("X4"), Format = CryptoInputFormat.Hex },
+                new CryptoOutput { Label = "Modbus 报文顺序", Value = $"{(Byte)modbus:X2} {(Byte)(modbus >> 8):X2}", Format = CryptoInputFormat.Hex },
+            ],
+        };
     }
 
     private static Byte[] BigEndian(UInt32 value) => [(Byte)(value >> 24), (Byte)(value >> 16), (Byte)(value >> 8), (Byte)value];
@@ -250,9 +311,30 @@ public static class CryptoService
         if (data.Length == 0) return "";
 
         var hex = Convert.ToHexString(data);
+        var lower = hex.ToLowerInvariant();
         var dashed = BitConverter.ToString(data);
+        var spaced = dashed.Replace('-', ' ');
 
-        return String.Join(NewLine, hex, hex.ToLowerInvariant(), dashed, dashed.Replace('-', ' '));
+        return new CryptoResult
+        {
+            Text = String.Join(NewLine, hex, lower, dashed, spaced),
+            Outputs =
+            [
+                new CryptoOutput
+                {
+                    Label = "HEX",
+                    Value = hex,
+                    Format = CryptoInputFormat.Hex,
+                    Variants =
+                    [
+                        new() { Label = "大写", Value = hex },
+                        new() { Label = "小写", Value = lower },
+                        new() { Label = "短横线", Value = dashed },
+                        new() { Label = "空格", Value = spaced },
+                    ],
+                },
+            ],
+        };
     }
 
     private static CryptoResult Base64EncodeValue(Byte[] data)
@@ -260,23 +342,67 @@ public static class CryptoService
         var standard = Convert.ToBase64String(data);
         var url = ToBase64Url(data);
 
-        return url == standard ? standard : standard + NewLine + url;
+        return new CryptoResult
+        {
+            Text = url == standard ? standard : standard + NewLine + url,
+            Outputs =
+            [
+                new CryptoOutput
+                {
+                    Label = "Base64",
+                    Value = standard,
+                    Format = CryptoInputFormat.Base64,
+                    Variants =
+                    [
+                        new() { Label = "标准", Value = standard },
+                        new() { Label = "URL 安全", Value = url },
+                    ],
+                },
+            ],
+        };
     }
 
     private static CryptoResult Base64DecodeValue(String input)
     {
         var parts = input.Trim().Split('.');
-        if (parts.Length <= 1) return Encoding.UTF8.GetString(FromBase64(input));
+        if (parts.Length <= 1) return TextValue(Encoding.UTF8.GetString(FromBase64(input)));
 
-        return String.Join(NewLine, parts.Select(e => Encoding.UTF8.GetString(FromBase64(e))));
+        return TextValue(String.Join(NewLine, parts.Select(e => Encoding.UTF8.GetString(FromBase64(e)))));
     }
+
+    private static CryptoResult Base64UrlEncodeValue(Byte[] data)
+    {
+        var value = ToBase64Url(data);
+
+        return new CryptoResult
+        {
+            Text = value,
+            Outputs = [new CryptoOutput { Label = "Base64URL", Value = value, Format = CryptoInputFormat.Base64 }],
+        };
+    }
+
+    private static CryptoResult TextValue(String text) => new()
+    {
+        Text = text,
+        Outputs = [new CryptoOutput { Label = "字符串", Value = text, Format = CryptoInputFormat.Text }],
+    };
 
     private static CryptoResult UrlEncodeValue(String input)
     {
         var rfc = Uri.EscapeDataString(input);
         var form = System.Net.WebUtility.UrlEncode(input);
 
-        return rfc == form ? rfc : rfc + NewLine + form;
+        return new CryptoResult
+        {
+            Text = rfc == form ? rfc : rfc + NewLine + form,
+            Outputs = rfc == form
+                ? [new CryptoOutput { Label = "URL 编码", Value = rfc, Format = CryptoInputFormat.Text }]
+                :
+                [
+                    new CryptoOutput { Label = "RFC 3986", Value = rfc, Format = CryptoInputFormat.Text },
+                    new CryptoOutput { Label = "表单", Value = form, Format = CryptoInputFormat.Text },
+                ],
+        };
     }
 
     private static CryptoResult UnicodeEncodeValue(String input)
@@ -616,24 +742,64 @@ public static class CryptoService
     private static CryptoResult FormatBytes(Byte[] data, CryptoOptions options)
     {
         var list = new List<String>();
-        if (options.TextOutput) list.Add(Encoding.UTF8.GetString(data));
+        var outputs = new List<CryptoOutput>();
+        if (options.TextOutput)
+        {
+            var text = Encoding.UTF8.GetString(data);
+            list.Add(text);
+            outputs.Add(new CryptoOutput { Label = "字符串", Value = text, Format = CryptoInputFormat.Text });
+        }
         if (options.HexOutput)
         {
             var hex = Convert.ToHexString(data);
+            var lower = hex.ToLowerInvariant();
             var dashed = BitConverter.ToString(data);
+            var spaced = dashed.Replace('-', ' ');
             list.Add(hex);
-            list.Add(hex.ToLowerInvariant());
+            list.Add(lower);
             list.Add(dashed);
-            list.Add(dashed.Replace('-', ' '));
+            list.Add(spaced);
+            outputs.Add(new CryptoOutput
+            {
+                Label = "HEX",
+                Value = hex,
+                Format = CryptoInputFormat.Hex,
+                Variants =
+                [
+                    new() { Label = "大写", Value = hex },
+                    new() { Label = "小写", Value = lower },
+                    new() { Label = "短横线", Value = dashed },
+                    new() { Label = "空格", Value = spaced },
+                ],
+            });
         }
         if (options.Base64Output)
         {
-            list.Add(Convert.ToBase64String(data));
-            list.Add(ToBase64Url(data));
+            var base64 = Convert.ToBase64String(data);
+            var url = ToBase64Url(data);
+            list.Add(base64);
+            if (url != base64) list.Add(url);
+            outputs.Add(new CryptoOutput
+            {
+                Label = "Base64",
+                Value = base64,
+                Format = CryptoInputFormat.Base64,
+                Variants =
+                [
+                    new() { Label = "标准", Value = base64 },
+                    new() { Label = "URL 安全", Value = url },
+                ],
+            });
         }
 
-        return String.Join(NewLine, list);
+        return new CryptoResult { Text = String.Join(NewLine, list), Outputs = outputs };
     }
+
+    /// <summary>把文本按指定格式解析为字节</summary>
+    /// <param name="text">输入文本</param>
+    /// <param name="format">输入格式</param>
+    /// <returns>字节数组</returns>
+    public static Byte[] ParseInput(String text, CryptoInputFormat format) => GetInputBytes(text ?? "", format);
 
     private static Byte[] GetInputBytes(String input, CryptoInputFormat format) => format switch
     {
