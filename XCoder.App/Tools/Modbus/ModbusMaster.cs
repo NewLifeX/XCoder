@@ -110,8 +110,8 @@ public static class MbFrame
                 break;
 
             case MbFunction.WriteSingle:
-                if (frame.Length < 11) throw new ArgumentException("写响应长度不足", nameof(frame));
-                values.Add((UInt16)((frame[9] << 8) | frame[10]));
+                if (frame.Length < 12) throw new ArgumentException("写响应长度不足", nameof(frame));
+                values.Add((UInt16)((frame[10] << 8) | frame[11]));
                 break;
 
             case MbFunction.WriteMultiple:

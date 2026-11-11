@@ -56,7 +56,7 @@ public static class ToolRegistry
         new("can", "CAN 调试", "CAN 报文收发、周期发送与过滤，需硬件通道", "ind", "🚌", null, ["CAN", "报文"]),
         new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
         new("mbmaster", "Modbus Master", "批量寄存器读写与设备模板", "ind", "🔧", typeof(ModbusMasterToolView), ["Modbus", "主站"]),
-        new("mbslave", "Modbus Slave", "从站模拟，供上位机联调", "ind", "🔧", null, ["Modbus", "从站"]),
+        new("mbslave", "Modbus Slave", "从站模拟，供上位机联调", "ind", "🔧", typeof(ModbusSlaveToolView), ["Modbus", "从站"]),
         new("io", "I/O 控制", "Modbus I/O 模块读写与状态监控", "ind", "⚡", typeof(IoControlWindow), ["IO", "继电器"]),
         new("usb", "USB 设备", "USB 设备与 HUB 拓扑枚举，VID/PID/速率", "ind", "🔌", typeof(UsbDeviceWindow), ["USB", "HUB"]),
         new("audio", "声卡测试", "音频设备枚举、录音与回放测试", "ind", "🎵", typeof(AudioDeviceWindow), ["声卡", "录音"]),
