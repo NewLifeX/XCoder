@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Md5.Md5ToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="MD5 解密" Classes="sectionTitle" />
+            <TextBlock Text="MD5 不可逆：离线只计算摘要；反查请使用在线服务（需联网）。" Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="原文（每行一条，支持批量）" FontWeight="SemiBold" />
+                            <TextBox Name="InputBox" AcceptsReturn="True" Height="200"
+                                     TextWrapping="Wrap" Watermark="一行一个待计算文本" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="结果（原文 / 32 位 / 16 位）" FontWeight="SemiBold" />
+                            <TextBox Name="OutputBox" AcceptsReturn="True" Height="200"
+                                     IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="ComputeButton" Classes="primary" Content="计算" />
+                        <Button Name="QueryButton" Classes="secondary" Content="在线反查（浏览器）" />
+                        <Button Name="ClearButton" Classes="secondary" Content="清空" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
