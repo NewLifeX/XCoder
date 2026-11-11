@@ -29,11 +29,24 @@ public partial class SettingsToolView : UserControl
         CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
         OpenDownloadButton.Click += (_, _) => OpenDownload();
 
-        LanguageBox.ItemsSource = LocalizationService.Languages;
-        LanguageBox.SelectedItem = LocalizationService.Language;
+        var codes = LocalizationService.Languages;
+        var names = new List<String>(codes.Count);
+        foreach (var code in codes) names.Add($"{LocalizationService.Name(code)}（{code}）");
+
+        LanguageBox.ItemsSource = names;
+        var index = -1;
+        for (var i = 0; i < codes.Count; i++)
+        {
+            if (codes[i] == LocalizationService.Language) { index = i; break; }
+        }
+        if (index >= 0) LanguageBox.SelectedIndex = index;
         LanguageBox.SelectionChanged += (_, _) =>
         {
-            if (LanguageBox.SelectedItem is String lang && lang != LocalizationService.Language)
+            var selected = LanguageBox.SelectedIndex;
+            if (selected < 0 || selected >= codes.Count) return;
+
+            var lang = codes[selected];
+            if (lang != LocalizationService.Language)
             {
                 LocalizationService.Apply(lang);
                 RefreshTexts();
@@ -110,7 +123,7 @@ public partial class SettingsToolView : UserControl
     private void RefreshTexts()
     {
         ThemeText.Text = ThemeService.Label;
-        LanguageText.Text = LocalizationService.Language == "en-US" ? "English" : "简体中文";
+        LanguageText.Text = LocalizationService.LanguageName;
 
         switch (ThemeService.Mode)
         {

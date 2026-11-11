@@ -42,7 +42,7 @@ public class LocalizationServiceTests
     {
         try
         {
-            LocalizationService.Apply("fr-FR", false);
+            LocalizationService.Apply("xx-XX", false);
             Assert.Equal("zh-CN", LocalizationService.Language);
             Assert.Equal("no.such.key", LocalizationService.T("no.such.key"));
             Assert.Equal("", LocalizationService.T(""));
@@ -50,6 +50,62 @@ public class LocalizationServiceTests
         finally
         {
             LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("11 种语言词表都能取到全部键，且不返回键名")]
+    public void AllLanguages_HaveAllKeys()
+    {
+        String[] keys =
+        [
+            "app.title", "home", "allTools", "search", "settings", "theme", "theme.auto", "theme.light",
+            "theme.dark", "language", "paths", "open", "version", "refresh", "close", "favorites", "recent",
+        ];
+
+        try
+        {
+            Assert.Equal(11, LocalizationService.Languages.Count);
+
+            foreach (var lang in LocalizationService.Languages)
+            {
+                LocalizationService.Apply(lang, false);
+                Assert.Equal(lang, LocalizationService.Language);
+
+                foreach (var key in keys)
+                {
+                    var text = LocalizationService.T(key);
+                    Assert.False(String.IsNullOrWhiteSpace(text));
+                    Assert.NotEqual(key, text);
+                }
+            }
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("每种语言都有本地名称，未知代码原样返回")]
+    public void Name_Works()
+    {
+        Assert.Equal("简体中文", LocalizationService.Name("zh-CN"));
+        Assert.Equal("繁體中文", LocalizationService.Name("zh-TW"));
+        Assert.Equal("English", LocalizationService.Name("en-US"));
+        Assert.Equal("日本語", LocalizationService.Name("ja-JP"));
+        Assert.Equal("한국어", LocalizationService.Name("ko-KR"));
+        Assert.Equal("Deutsch", LocalizationService.Name("de-DE"));
+        Assert.Equal("Français", LocalizationService.Name("fr-FR"));
+        Assert.Equal("Español", LocalizationService.Name("es-ES"));
+        Assert.Equal("Português", LocalizationService.Name("pt-BR"));
+        Assert.Equal("Русский", LocalizationService.Name("ru-RU"));
+        Assert.Equal("العربية", LocalizationService.Name("ar-SA"));
+        Assert.Equal("xx-XX", LocalizationService.Name("xx-XX"));
+
+        foreach (var code in LocalizationService.Languages)
+        {
+            Assert.NotEqual(code, LocalizationService.Name(code));
         }
     }
 
