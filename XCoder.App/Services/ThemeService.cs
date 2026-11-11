@@ -10,7 +10,8 @@ namespace NewLife.XCoder.Services;
 /// <summary>主题服务：跟随系统 / 浅色 / 深色，偏好写入用户目录</summary>
 public static class ThemeService
 {
-    private static readonly String _File = AppPaths.UiPreferenceFile;
+    /// <summary>主题偏好文件路径（测试可注入临时路径）</summary>
+    public static String FilePath { get; set; } = AppPaths.UiPreferenceFile;
 
     /// <summary>当前模式：auto / light / dark</summary>
     public static String Mode { get; private set; } = "auto";
@@ -32,9 +33,9 @@ public static class ThemeService
         var mode = "auto";
         try
         {
-            if (File.Exists(_File))
+            if (File.Exists(FilePath))
             {
-                var text = File.ReadAllText(_File).Trim();
+                var text = File.ReadAllText(FilePath).Trim();
                 if (text is "auto" or "light" or "dark") mode = text;
             }
         }
@@ -81,9 +82,9 @@ public static class ThemeService
         {
             try
             {
-                var dir = Path.GetDirectoryName(_File);
+                var dir = Path.GetDirectoryName(FilePath);
                 if (!dir.IsNullOrEmpty()) Directory.CreateDirectory(dir);
-                File.WriteAllText(_File, mode);
+                File.WriteAllText(FilePath, mode);
             }
             catch (Exception ex)
             {
