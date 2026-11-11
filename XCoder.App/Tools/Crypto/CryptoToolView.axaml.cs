@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using NewLife;
 
 namespace NewLife.XCoder.Tools.Crypto;
@@ -22,12 +25,22 @@ public partial class CryptoToolView : UserControl
         public List<(CryptoCommandInfo Info, Button Button)> Items { get; } = [];
     }
 
+    private sealed class ResultState
+    {
+        public String Label { get; init; } = "";
+        public String Value { get; set; } = "";
+        public CryptoInputFormat Format { get; init; }
+    }
+
     private readonly List<CommandGroup> _groups = [];
     private readonly Dictionary<CryptoCommand, Button> _buttons = [];
+    private readonly List<ResultState> _results = [];
+    private readonly List<String> _chain = [];
     private CryptoCommandInfo _current = CryptoCommands.All[0];
-    private CryptoCommand? _parameterCommand;
-    private Boolean _multiLineResult;
+    private String _parameterScope = "";
     private Boolean _running;
+    private Boolean _applyingFormats;
+    private Boolean _updatingInput;
 
     /// <summary>实例化</summary>
     public CryptoToolView()
@@ -39,16 +52,35 @@ public partial class CryptoToolView : UserControl
 
         RunButton.Click += (_, _) => Run();
         SwapButton.Click += (_, _) => Swap();
+        SwapTopButton.Click += (_, _) => Swap();
         ClearButton.Click += (_, _) => Clear();
-        CopyButton.Click += (_, _) => _ = CopyAsync();
-        CopyResultButton.Click += (_, _) => _ = CopyAsync();
+        CopyButton.Click += (_, _) => _ = CopyPrimaryAsync();
+        CopyResultButton.Click += (_, _) => _ = CopyPrimaryAsync();
         GenerateKeyButton.Click += OnGenerateKey;
+
+        InputBox.TextChanged += (_, _) =>
+        {
+            UpdateInputInfo();
+            if (!_updatingInput && _chain.Count > 0)
+            {
+                _chain.Clear();
+                ChainText.Text = "尚未执行";
+            }
+        };
+        InputTextRadio.IsCheckedChanged += (_, _) => UpdateInputInfo();
+        InputHexRadio.IsCheckedChanged += (_, _) => UpdateInputInfo();
+        InputBase64Radio.IsCheckedChanged += (_, _) => UpdateInputInfo();
+        OutputTextBox.IsCheckedChanged += (_, _) => OnOutputFormatChanged();
+        OutputHexBox.IsCheckedChanged += (_, _) => OnOutputFormatChanged();
+        OutputBase64Box.IsCheckedChanged += (_, _) => OnOutputFormatChanged();
 
         FilterBox.TextChanged += (_, _) => ApplyFilter();
         FilterBox.KeyDown += OnFilterKeyDown;
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 
+        ClearResults();
+        UpdateInputInfo();
         SetStatus("等待执行", false);
     }
 
@@ -121,9 +153,23 @@ public partial class CryptoToolView : UserControl
     private void OnCommandClick(Object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: CryptoCommand command }) return;
+        if (_running) return;
 
-        SelectCommand(CryptoCommands.Find(command));
-        Run();
+        var info = CryptoCommands.Find(command);
+        SelectCommand(info);
+        RunOrFocus(info);
+    }
+
+    private void RunOrFocus(CryptoCommandInfo info)
+    {
+        if (!info.RequiresInput || (InputBox.Text?.Length ?? 0) > 0)
+        {
+            Run();
+            return;
+        }
+
+        SetStatus($"已选择 {info.Title}，输入内容后按 Ctrl+Enter 执行", false);
+        if (InputPanel.IsVisible) InputBox.Focus();
     }
 
     private void OnFilterKeyDown(Object? sender, KeyEventArgs e)
@@ -137,7 +183,7 @@ public partial class CryptoToolView : UserControl
                 if (!button.IsVisible) continue;
 
                 SelectCommand(info);
-                Run();
+                RunOrFocus(info);
                 e.Handled = true;
                 return;
             }
@@ -153,43 +199,42 @@ public partial class CryptoToolView : UserControl
         InputBox.PlaceholderText = info.InputPlaceholder;
         SetActiveButton(info.Command);
 
-        if (changed)
-        {
-            OutputBox.Text = "";
-            _multiLineResult = false;
-        }
-
         ParamPanel.IsVisible = info.UsesRsaKey || info.UsesSignature || info.UsesParameter;
         RsaPanel.IsVisible = info.UsesRsaKey;
         SignaturePanel.IsVisible = info.UsesSignature;
-        ParamRow.IsVisible = info.UsesParameter;
+        ParamRow.IsVisible = info.UsesParameter && !info.UsesRsaKey;
+        ParamFormatPanel.IsVisible = info.UsesParameterFormat;
+        GenerateKeyButton.IsVisible = info.UsesRsaKey;
+
+        if (info.UsesRsaKey)
+            ParamLabel.Text = info.UsesSignature ? "RSA 密钥与签名" : "RSA 密钥（私钥解密 / 签名，公钥加密 / 验签）";
+        else if (info.UsesParameter)
+            ParamLabel.Text = info.ParameterTitle;
+        else
+            ParamLabel.Text = "";
+
         if (info.UsesParameter)
         {
-            ParamLabel.Text = info.ParameterTitle;
             ParamBox.PlaceholderText = info.ParameterPlaceholder;
-            if (_parameterCommand != info.Command) ParamBox.Text = "";
-            _parameterCommand = info.Command;
+            if (_parameterScope != info.ParameterScope)
+            {
+                ParamBox.Text = "";
+                _parameterScope = info.ParameterScope;
+            }
         }
         else
         {
-            _parameterCommand = null;
+            _parameterScope = "";
         }
 
         InputPanel.IsVisible = info.UsesInput;
-        SwapButton.IsEnabled = info.UsesInput;
+        PipelineGrid.RowDefinitions[0].Height = info.UsesInput
+            ? new GridLength(1, GridUnitType.Star)
+            : new GridLength(0);
         InputFormatPanel.IsVisible = info.UsesInputFormat;
         OutputFormatPanel.IsVisible = info.UsesOutputFormats;
-
-        if (info.UsesInput)
-        {
-            Grid.SetColumn(OutputPanel, 1);
-            Grid.SetColumnSpan(OutputPanel, 1);
-        }
-        else
-        {
-            Grid.SetColumn(OutputPanel, 0);
-            Grid.SetColumnSpan(OutputPanel, 2);
-        }
+        SwapButton.IsEnabled = InputPanel.IsVisible && _results.Count > 0;
+        SwapTopButton.IsEnabled = SwapButton.IsEnabled;
 
         if (info.UsesOutputFormats)
         {
@@ -199,18 +244,22 @@ public partial class CryptoToolView : UserControl
                 CryptoCommand.RsaDecrypt => (true, false, false),
                 _ => (false, true, true),
             };
+            _applyingFormats = true;
             OutputTextBox.IsChecked = text;
             OutputHexBox.IsChecked = hex;
             OutputBase64Box.IsChecked = base64;
+            _applyingFormats = false;
         }
 
-        if (info.UsesInputFormat)
+        if (changed && info.UsesInputFormat)
         {
-            var base64 = info.Command == CryptoCommand.RsaDecrypt;
-            InputTextRadio.IsChecked = !base64;
-            InputBase64Radio.IsChecked = base64;
-            InputHexRadio.IsChecked = false;
+            if (info.Command == CryptoCommand.RsaDecrypt && InputTextRadio.IsChecked == true && InputBox.Text.IsNullOrEmpty())
+                InputBase64Radio.IsChecked = true;
+
+            // 切换算法时保留用户已有的输入格式，便于同一份数据继续处理
         }
+
+        UpdateInputInfo();
     }
 
     private void SetActiveButton(CryptoCommand command)
@@ -231,8 +280,6 @@ public partial class CryptoToolView : UserControl
         var input = InputBox.Text ?? "";
         if (info.UsesInput && info.RequiresInput && input.Length == 0)
         {
-            OutputBox.Text = "";
-            _multiLineResult = false;
             SetStatus("请先输入待处理内容", true);
             InputBox.Focus();
             return;
@@ -260,6 +307,8 @@ public partial class CryptoToolView : UserControl
 
         _running = true;
         RunButton.IsEnabled = false;
+        SwapButton.IsEnabled = false;
+        SwapTopButton.IsEnabled = false;
         SetStatus("执行中…", false);
         var sw = Stopwatch.StartNew();
         try
@@ -268,31 +317,36 @@ public partial class CryptoToolView : UserControl
             sw.Stop();
             if (_current.Command != info.Command) return;
 
-            OutputBox.Text = result.Text;
-            _multiLineResult = info.UsesOutputFormats || info.Command is CryptoCommand.HexEncode or CryptoCommand.Base64Encode or CryptoCommand.UrlEncode;
+            RenderResult(result);
+            OutputInfoText.Text = $"{info.Title} · {sw.ElapsedMilliseconds} ms";
+            AppendChain(info.Title);
 
             if (result.IsError)
                 SetStatus(result.Text, true);
             else
-                SetStatus($"完成 · {sw.ElapsedMilliseconds} ms · 输出 {result.Text.Length} 字符", false);
+                SetStatus($"完成 · {sw.ElapsedMilliseconds} ms · {GetResultSize(result)}", false);
         }
         catch (Exception ex)
         {
-            OutputBox.Text = "";
+            var error = new CryptoResult { Text = "执行失败：" + ex.Message, IsError = true };
+            RenderResult(error);
+            OutputInfoText.Text = $"{info.Title} · 失败";
             SetStatus("执行失败：" + ex.Message, true);
         }
         finally
         {
             _running = false;
             RunButton.IsEnabled = true;
+            UpdateActionState();
         }
     }
 
     private CryptoOptions BuildOptions(CryptoCommandInfo info) => new()
     {
-        InputFormat = InputHexRadio.IsChecked == true
+        InputFormat = GetInputFormat(),
+        ParameterFormat = ParamHexRadio.IsChecked == true
             ? CryptoInputFormat.Hex
-            : InputBase64Radio.IsChecked == true ? CryptoInputFormat.Base64 : CryptoInputFormat.Text,
+            : ParamBase64Radio.IsChecked == true ? CryptoInputFormat.Base64 : CryptoInputFormat.Text,
         TextOutput = OutputTextBox.IsChecked == true,
         HexOutput = OutputHexBox.IsChecked == true,
         Base64Output = OutputBase64Box.IsChecked == true,
@@ -300,6 +354,222 @@ public partial class CryptoToolView : UserControl
         Signature = SignatureBox.Text ?? "",
         Parameter = ParamBox.Text ?? "",
     };
+
+    private CryptoInputFormat GetInputFormat()
+    {
+        if (InputHexRadio.IsChecked == true) return CryptoInputFormat.Hex;
+        if (InputBase64Radio.IsChecked == true) return CryptoInputFormat.Base64;
+
+        return CryptoInputFormat.Text;
+    }
+
+    private void SetInputFormat(CryptoInputFormat format)
+    {
+        InputTextRadio.IsChecked = format == CryptoInputFormat.Text;
+        InputHexRadio.IsChecked = format == CryptoInputFormat.Hex;
+        InputBase64Radio.IsChecked = format == CryptoInputFormat.Base64;
+    }
+
+    private void UpdateInputInfo()
+    {
+        var text = InputBox.Text ?? "";
+        if (text.Length == 0)
+        {
+            InputInfoText.Text = "";
+            InputInfoText.Classes.Set("error", false);
+            return;
+        }
+
+        var format = _current.UsesInputFormat ? GetInputFormat() : CryptoInputFormat.Text;
+        if (format == CryptoInputFormat.Text)
+        {
+            InputInfoText.Text = $"{text.Length} 字符 · {Encoding.UTF8.GetByteCount(text)} 字节";
+            InputInfoText.Classes.Set("error", false);
+            return;
+        }
+
+        var label = format == CryptoInputFormat.Hex ? "HEX" : "Base64";
+        try
+        {
+            var bytes = CryptoService.ParseInput(text, format);
+            InputInfoText.Text = $"{label} · {bytes.Length} 字节";
+            InputInfoText.Classes.Set("error", false);
+        }
+        catch
+        {
+            InputInfoText.Text = $"{label} 格式有误";
+            InputInfoText.Classes.Set("error", true);
+        }
+    }
+
+    private void OnOutputFormatChanged()
+    {
+        if (_applyingFormats || _running || !_current.UsesOutputFormats || _results.Count == 0) return;
+
+        Run();
+    }
+
+    private void RenderResult(CryptoResult result)
+    {
+        ResultPanel.Children.Clear();
+        _results.Clear();
+
+        var outputs = result.Outputs.Count > 0
+            ? result.Outputs
+            : [new CryptoOutput { Label = result.IsError ? "错误" : "结果", Value = result.Text, Format = CryptoInputFormat.Text }];
+
+        foreach (var output in outputs)
+        {
+            if (output.Value.Length == 0) continue;
+
+            var state = new ResultState { Label = output.Label, Value = output.Value, Format = output.Format };
+            _results.Add(state);
+            ResultPanel.Children.Add(CreateResultRow(output, state));
+        }
+
+        EmptyHint.IsVisible = _results.Count == 0;
+        UpdateActionState();
+    }
+
+    private Control CreateResultRow(CryptoOutput output, ResultState state)
+    {
+        var row = new Border();
+        row.Classes.Add("resultRow");
+
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto"),
+            ColumnSpacing = 8,
+        };
+
+        var badge = new Border { VerticalAlignment = VerticalAlignment.Center };
+        badge.Classes.Add("resultBadge");
+        badge.Child = new TextBlock
+        {
+            Text = output.Label,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        badge.Child.Classes.Add("resultBadgeText");
+        grid.Children.Add(badge);
+
+        var valueBox = new TextBox
+        {
+            Text = state.Value,
+            IsReadOnly = true,
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            MaxHeight = 112,
+            MinHeight = 24,
+            VerticalContentAlignment = VerticalAlignment.Top,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        valueBox.Classes.Add("resultValue");
+        grid.Children.Add(valueBox);
+        Grid.SetColumn(valueBox, 1);
+
+        var column = 2;
+        if (output.Variants.Count > 1)
+        {
+            var combo = new ComboBox
+            {
+                Width = 96,
+                FontSize = 11,
+                VerticalAlignment = VerticalAlignment.Center,
+                ItemsSource = output.Variants.Select(e => e.Label).ToList(),
+                SelectedIndex = 0,
+            };
+            combo.SelectionChanged += (_, _) =>
+            {
+                var index = combo.SelectedIndex;
+                if (index < 0 || index >= output.Variants.Count) return;
+
+                state.Value = output.Variants[index].Value;
+                valueBox.Text = state.Value;
+            };
+            grid.Children.Add(combo);
+            Grid.SetColumn(combo, column++);
+        }
+
+        var copy = new Button
+        {
+            Content = "复制",
+            FontSize = 11,
+            Padding = new Thickness(6, 2),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        copy.Classes.Add("ghost");
+        ToolTip.SetTip(copy, "复制此结果");
+        copy.Click += async (_, _) => await CopyTextAsync(valueBox.Text ?? "", output.Label);
+        grid.Children.Add(copy);
+        Grid.SetColumn(copy, column++);
+
+        var toInput = new Button
+        {
+            Content = "↑ 原文",
+            FontSize = 11,
+            Padding = new Thickness(6, 2),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        toInput.Classes.Add("ghost");
+        ToolTip.SetTip(toInput, "回填原文并自动切换为该格式，可继续下一步");
+        toInput.Click += (_, _) => SendToInput(valueBox.Text ?? "", output.Format);
+        grid.Children.Add(toInput);
+        Grid.SetColumn(toInput, column);
+
+        row.Child = grid;
+
+        return row;
+    }
+
+    private void SendToInput(String value, CryptoInputFormat format)
+    {
+        SetInputFormat(format);
+        _updatingInput = true;
+        InputBox.Text = value;
+        _updatingInput = false;
+        UpdateInputInfo();
+        SetStatus($"已回填原文 · {FormatLabel(format)} 格式 · 可继续下一步", false);
+        if (InputPanel.IsVisible) InputBox.Focus();
+    }
+
+    private static String FormatLabel(CryptoInputFormat format) => format switch
+    {
+        CryptoInputFormat.Hex => "HEX",
+        CryptoInputFormat.Base64 => "Base64",
+        _ => "字符串",
+    };
+
+    private static String GetResultSize(CryptoResult result)
+    {
+        var bytes = 0;
+        try
+        {
+            bytes = Encoding.UTF8.GetByteCount(result.Text);
+        }
+        catch
+        {
+            // 极端文本无法计数时忽略
+        }
+
+        return bytes > 0 ? $"输出 {result.Text.Length} 字符 / {bytes} 字节" : $"输出 {result.Text.Length} 字符";
+    }
+
+    private void AppendChain(String title)
+    {
+        _chain.Add(title);
+        if (_chain.Count > 6) _chain.RemoveAt(0);
+
+        ChainText.Text = _chain.Count == 0 ? "尚未执行" : "链路：" + String.Join(" → ", _chain.TakeLast(4));
+    }
+
+    private void UpdateActionState()
+    {
+        var hasResults = _results.Count > 0;
+        SwapButton.IsEnabled = InputPanel.IsVisible && hasResults;
+        SwapTopButton.IsEnabled = SwapButton.IsEnabled;
+        CopyButton.IsEnabled = hasResults;
+        CopyResultButton.IsEnabled = hasResults;
+    }
 
     private String ResolveRsaKey(CryptoCommandInfo info)
     {
@@ -353,45 +623,73 @@ public partial class CryptoToolView : UserControl
     #endregion
 
     #region 辅助
+    /// <summary>把主结果与原文互换，并按结果格式切换输入格式</summary>
     private void Swap()
     {
-        var text = OutputBox.Text ?? "";
-        if (text.Length == 0)
+        if (_results.Count == 0)
         {
             SetStatus("没有可交换的结果", true);
             return;
         }
 
-        if (_multiLineResult)
+        var primary = _results[0];
+        var oldText = InputBox.Text ?? "";
+        var oldFormat = GetInputFormat();
+
+        SetInputFormat(primary.Format);
+        _updatingInput = true;
+        InputBox.Text = primary.Value;
+        _updatingInput = false;
+        UpdateInputInfo();
+
+        ResultPanel.Children.Clear();
+        _results.Clear();
+        if (!oldText.IsNullOrEmpty())
         {
-            foreach (var line in text.Split('\n'))
-            {
-                var item = line.TrimEnd('\r');
-                if (item.Length > 0)
-                {
-                    text = item;
-                    break;
-                }
-            }
+            var output = new CryptoOutput { Label = "互换前原文", Value = oldText, Format = oldFormat };
+            var state = new ResultState { Label = output.Label, Value = output.Value, Format = output.Format };
+            _results.Add(state);
+            ResultPanel.Children.Add(CreateResultRow(output, state));
         }
 
-        var old = InputBox.Text ?? "";
-        InputBox.Text = text;
-        OutputBox.Text = old;
-        SetStatus("已把结果转为输入", false);
+        EmptyHint.IsVisible = _results.Count == 0;
+        OutputInfoText.Text = "已互换";
+        SetStatus($"已互换：结果（{FormatLabel(primary.Format)}）→ 原文，可继续下一步", false);
+        UpdateActionState();
     }
 
     private void Clear()
     {
         InputBox.Text = "";
-        OutputBox.Text = "";
+        _chain.Clear();
+        ChainText.Text = "尚未执行";
+        ClearResults();
         SetStatus("已清空", false);
         if (InputPanel.IsVisible) InputBox.Focus();
     }
 
-    private async Task CopyAsync()
+    private void ClearResults()
     {
-        var text = OutputBox.Text ?? "";
+        ResultPanel.Children.Clear();
+        _results.Clear();
+        EmptyHint.IsVisible = true;
+        OutputInfoText.Text = "";
+        UpdateActionState();
+    }
+
+    private async Task CopyPrimaryAsync()
+    {
+        if (_results.Count == 0)
+        {
+            SetStatus("没有可复制的结果", true);
+            return;
+        }
+
+        await CopyTextAsync(_results[0].Value, _results[0].Label);
+    }
+
+    private async Task CopyTextAsync(String text, String label)
+    {
         if (text.Length == 0)
         {
             SetStatus("没有可复制的结果", true);
@@ -406,14 +704,14 @@ public partial class CryptoToolView : UserControl
         }
 
         await clipboard.SetTextAsync(text);
-        SetStatus("已复制到剪贴板", false);
+        SetStatus($"已复制 {label} 结果", false);
     }
 
     private void SetStatus(String text, Boolean error)
     {
         StatusText.Text = text;
         StatusText.Classes.Set("error", error);
-        StatusText.Classes.Set("ok", !error && (text.StartsWith("完成") || text.StartsWith("已复制") || text.StartsWith("已把") || text.StartsWith("验证通过") || text.StartsWith("密钥对已生成")));
+        StatusText.Classes.Set("ok", !error && (text.StartsWith("完成") || text.StartsWith("已复制") || text.StartsWith("已互换") || text.StartsWith("已回填") || text.StartsWith("验证通过") || text.StartsWith("密钥对已生成")));
     }
     #endregion
 }

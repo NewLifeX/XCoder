@@ -43,7 +43,7 @@ public static class ToolRegistry
         new("discover", "API 发现", "局域网 ApiServer 扫描与接口信息查看", "dev", "🔎", typeof(ApiDiscoverWindow), ["扫描", "服务"]),
         new("redis", "Redis 管理", "连接、键值浏览、值编辑与命令执行", "dev", "🧱", typeof(RedisManagerWindow), ["缓存", "键值"]),
         new("regex", "正则表达式", "匹配、替换、捕获组分析与批量文件替换", "dev", "🔍", typeof(RegexToolView), ["正则", "替换"]),
-        new("crypto", "加密解密", "摘要、Hex/Base64、URL、RSA 等 30+ 安全命令", "dev", "🔒", typeof(CryptoToolView), ["AES", "RSA", "Base64", "摘要"]),
+        new("crypto", "加密解密", "摘要、HMAC、Hex/Base64、URL、RSA 等 34 个安全命令", "dev", "🔒", typeof(CryptoToolView), ["AES", "RSA", "Base64", "摘要"]),
         new("symmetric", "对称加密", "AES/DES 等对称算法加解密与参数配置", "dev", "🔑", typeof(SymmetricToolView), ["AES", "DES"]),
         new("md5", "MD5 解密", "MD5 查询与在线解密，本地优先", "dev", "#️⃣", typeof(Md5ToolView), ["MD5", "哈希"]),
         new("filecode", "文件编码", "文件字符集探测、预览与批量转换", "dev", "📄", typeof(FileEncodingToolView), ["编码", "字符集", "GBK"]),

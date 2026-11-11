@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NewLife.XCoder.Tools.Crypto.CryptoToolView">
-    <Grid ColumnDefinitions="252,*">
+    <Grid Name="PageRoot" ColumnDefinitions="252,*">
         <!-- 左侧命令栏 -->
         <Border Grid.Column="0" Background="{DynamicResource BgSidebar}"
                 BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,0,1,0"
@@ -22,95 +22,133 @@
             </Grid>
         </Border>
 
-        <!-- 右侧工作区 -->
-        <Grid Grid.Column="1" Margin="18,16,18,14" RowDefinitions="Auto,Auto,*,Auto">
-            <StackPanel Spacing="2">
-                <TextBlock Name="TitleText" Classes="sectionTitle" Text="MD5-32" />
-                <TextBlock Name="DescText" Classes="dim" TextWrapping="Wrap" />
-            </StackPanel>
-
-            <Border Grid.Row="1" Name="ParamPanel" Classes="panel" Padding="12,10"
-                    Margin="0,12,0,0" IsVisible="False">
-                <StackPanel Spacing="8">
-                    <Grid Name="RsaPanel" ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="False">
-                        <StackPanel Spacing="4">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Text="私钥（解密 / 签名）" Classes="fieldLabel" VerticalAlignment="Center" />
-                                <Button Grid.Column="2" Name="GenerateKeyButton" Classes="ghost"
-                                        Content="生成密钥对" FontSize="11" Padding="6,2" />
-                            </Grid>
-                            <TextBox Name="PrivateKeyBox" Height="78" AcceptsReturn="True"
-                                     TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
-                                     PlaceholderText="XML / PEM / Base64 私钥；留空可在加密或签名时自动生成" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="公钥（加密 / 验签）" Classes="fieldLabel" />
-                            <TextBox Name="PublicKeyBox" Height="78" AcceptsReturn="True"
-                                     TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
-                                     PlaceholderText="留空则使用私钥中的公钥" />
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Name="ParamRow" ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="False">
-                        <TextBlock Name="ParamLabel" Classes="fieldLabel" VerticalAlignment="Center" />
-                        <TextBox Name="ParamBox" Grid.Column="1" FontSize="12" />
-                    </Grid>
-
-                    <StackPanel Name="SignaturePanel" Spacing="4" IsVisible="False">
-                        <TextBlock Text="签名（Base64 或 HEX）" Classes="fieldLabel" />
-                        <TextBox Name="SignatureBox" Height="52" AcceptsReturn="True" TextWrapping="Wrap"
-                                 FontFamily="Consolas" FontSize="11" PlaceholderText="粘贴签名值" />
-                    </StackPanel>
+        <!-- 右侧工作区：原文 → 密码/参数 → 结果 的纵向流水线 -->
+        <ScrollViewer Grid.Column="1" Name="PageScroll" Padding="18,14,18,12"
+                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid Name="ContentRoot" RowDefinitions="Auto,*,Auto"
+              MinHeight="{Binding #PageScroll.Viewport.Height}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2">
+                    <TextBlock Name="TitleText" Classes="sectionTitle" Text="MD5-32" />
+                    <TextBlock Name="DescText" Classes="dim" TextWrapping="Wrap" />
                 </StackPanel>
-            </Border>
-
-            <Grid Grid.Row="2" Name="EditorsGrid" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
-                <Grid Name="InputPanel" RowDefinitions="Auto,*">
-                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
-                        <TextBlock Text="输入" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
-                        <StackPanel Name="InputFormatPanel" Grid.Column="1" Orientation="Horizontal"
-                                    Spacing="10" HorizontalAlignment="Right" IsVisible="False">
-                            <RadioButton Name="InputTextRadio" Content="字符串" FontSize="11" IsChecked="True" />
-                            <RadioButton Name="InputHexRadio" Content="HEX" FontSize="11" />
-                            <RadioButton Name="InputBase64Radio" Content="Base64" FontSize="11" />
-                        </StackPanel>
-                    </Grid>
-                    <Border Grid.Row="1" Classes="editor">
-                        <TextBox Name="InputBox" AcceptsReturn="True" TextWrapping="Wrap" AcceptsTab="True" />
-                    </Border>
-                </Grid>
-
-                <Grid Grid.Column="1" Name="OutputPanel" RowDefinitions="Auto,*">
-                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,6">
-                        <TextBlock Text="输出" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
-                        <StackPanel Name="OutputFormatPanel" Grid.Column="1" Orientation="Horizontal"
-                                    Spacing="10" HorizontalAlignment="Right" IsVisible="False">
-                            <CheckBox Name="OutputHexBox" Content="HEX" FontSize="11" IsChecked="True" />
-                            <CheckBox Name="OutputBase64Box" Content="Base64" FontSize="11" IsChecked="True" />
-                            <CheckBox Name="OutputTextBox" Content="字符串" FontSize="11" />
-                        </StackPanel>
-                        <Button Grid.Column="2" Name="CopyButton" Classes="ghost" Content="复制"
-                                FontSize="11" Padding="6,2" Margin="8,0,0,0" />
-                    </Grid>
-                    <Border Grid.Row="1" Classes="editor">
-                        <TextBox Name="OutputBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
-                                 PlaceholderText="结果会显示在这里" />
-                    </Border>
-                </Grid>
+                <Border Grid.Column="1" Classes="chip" VerticalAlignment="Center">
+                    <TextBlock Name="ChainText" Classes="chipText" Text="尚未执行" />
+                </Border>
             </Grid>
 
-            <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+            <Grid Grid.Row="1" Name="PipelineGrid" RowDefinitions="*,Auto,*" RowSpacing="10" Margin="0,10,0,0">
+                <Border Name="InputPanel" Classes="panel">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10,12,8" ColumnSpacing="10">
+                            <TextBlock Text="原文" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                            <StackPanel Name="InputFormatPanel" Grid.Column="1" Orientation="Horizontal"
+                                        Spacing="12" HorizontalAlignment="Left" IsVisible="False">
+                                <RadioButton Name="InputTextRadio" GroupName="InputFormat" Content="字符串"
+                                             FontSize="11" IsChecked="True" />
+                                <RadioButton Name="InputHexRadio" GroupName="InputFormat" Content="HEX" FontSize="11" />
+                                <RadioButton Name="InputBase64Radio" GroupName="InputFormat" Content="Base64" FontSize="11" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Name="InputInfoText" Classes="dim" VerticalAlignment="Center" />
+                                <Button Name="SwapTopButton" Classes="ghost" Content="⇅ 上下互换"
+                                        ToolTip.Tip="首条结果与原文互换，自动切换输入格式；也可点结果行的「↑ 原文」选择其他格式"
+                                        FontSize="11" Padding="6,2" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Grid.Row="1" Classes="editor" Margin="10,0,10,10">
+                            <TextBox Name="InputBox" AcceptsReturn="True" TextWrapping="Wrap" AcceptsTab="True"
+                                     VerticalContentAlignment="Top" PlaceholderText="输入待处理内容" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Name="ParamPanel" Classes="panel" Padding="12,10" IsVisible="False">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <TextBlock Name="ParamLabel" Classes="fieldLabel" VerticalAlignment="Center" />
+                            <StackPanel Name="ParamFormatPanel" Grid.Column="1" Orientation="Horizontal"
+                                        Spacing="12" HorizontalAlignment="Right" IsVisible="False">
+                                <RadioButton Name="ParamTextRadio" GroupName="ParamFormat" Content="字符串"
+                                             FontSize="11" IsChecked="True" />
+                                <RadioButton Name="ParamHexRadio" GroupName="ParamFormat" Content="HEX" FontSize="11" />
+                                <RadioButton Name="ParamBase64Radio" GroupName="ParamFormat" Content="Base64" FontSize="11" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Name="GenerateKeyButton" Classes="ghost"
+                                    Content="生成密钥对" FontSize="11" Padding="6,2" IsVisible="False" />
+                        </Grid>
+
+                        <Grid Name="RsaPanel" ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="False">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="私钥（解密 / 签名）" Classes="fieldLabel" />
+                                <TextBox Name="PrivateKeyBox" Height="64" AcceptsReturn="True"
+                                         TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                                         PlaceholderText="XML / PEM / Base64 私钥；留空可在加密或签名时自动生成" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="公钥（加密 / 验签）" Classes="fieldLabel" />
+                                <TextBox Name="PublicKeyBox" Height="64" AcceptsReturn="True"
+                                         TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                                         PlaceholderText="留空则使用私钥中的公钥" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Name="ParamRow" IsVisible="False">
+                            <TextBox Name="ParamBox" FontSize="12" />
+                        </Grid>
+
+                        <StackPanel Name="SignaturePanel" Spacing="4" IsVisible="False">
+                            <TextBlock Text="签名（Base64 或 HEX）" Classes="fieldLabel" />
+                            <TextBox Name="SignatureBox" Height="44" AcceptsReturn="True" TextWrapping="Wrap"
+                                     FontFamily="Consolas" FontSize="11" PlaceholderText="粘贴签名值" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Name="OutputPanel" Classes="panel">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10,12,8" ColumnSpacing="10">
+                            <TextBlock Text="结果" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                            <StackPanel Name="OutputFormatPanel" Grid.Column="1" Orientation="Horizontal"
+                                        Spacing="12" HorizontalAlignment="Left" IsVisible="False">
+                                <CheckBox Name="OutputTextBox" Content="字符串" FontSize="11" />
+                                <CheckBox Name="OutputHexBox" Content="HEX" FontSize="11" IsChecked="True" />
+                                <CheckBox Name="OutputBase64Box" Content="Base64" FontSize="11" IsChecked="True" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Name="OutputInfoText" Classes="dim" VerticalAlignment="Center" />
+                                <Button Name="CopyButton" Classes="ghost" Content="复制主结果"
+                                        ToolTip.Tip="复制首条结果；每行右侧也可单独复制"
+                                        FontSize="11" Padding="6,2" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="10,0,10,10">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Name="ResultPanel" Spacing="6" />
+                            </ScrollViewer>
+                            <TextBlock Name="EmptyHint" Classes="dim" TextWrapping="Wrap"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                       Text="执行后按 字符串 / HEX / Base64 分组显示，可单条复制或回填原文继续下一步" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Name="RunButton" Classes="primary" Content="执行" />
-                    <Button Name="SwapButton" Classes="secondary" Content="上下互换" />
+                    <Button Name="SwapButton" Classes="secondary" Content="⇅ 上下互换"
+                            ToolTip.Tip="首条结果与原文互换，自动切换输入格式；也可点结果行的「↑ 原文」选择其他格式" />
                     <Button Name="ClearButton" Classes="secondary" Content="清空" />
-                    <Button Name="CopyResultButton" Classes="secondary" Content="复制结果" />
+                    <Button Name="CopyResultButton" Classes="secondary" Content="复制结果"
+                            ToolTip.Tip="复制首条结果" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="Ctrl+Enter 执行" Classes="dim"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
                 <TextBlock Grid.Column="2" Name="StatusText" Classes="dim" Text="等待操作"
-                           VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                           VerticalAlignment="Center" MaxWidth="520" TextTrimming="CharacterEllipsis" />
             </Grid>
         </Grid>
+        </ScrollViewer>
     </Grid>
 </UserControl>

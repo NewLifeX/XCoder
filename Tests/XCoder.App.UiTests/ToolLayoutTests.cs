@@ -92,6 +92,22 @@ public class ToolLayoutTests
     }
 
     [Fact]
+    [DisplayName("加密解密纵向流水线铺满窗口且输入框随高度增长")]
+    public async Task CryptoPipeline_Stretches()
+    {
+        await RunOnUi(() =>
+        {
+            var type = typeof(NewLife.XCoder.Tools.Crypto.CryptoToolView);
+            var large = Measure(type, 1600, 1000);
+            var small = Measure(type, 900, 600);
+
+            Assert.True(large.Width > 1500, $"页面宽度未铺满：{large.Width}");
+            Assert.True(large.Height > 900, $"页面高度未铺满：{large.Height}");
+            Assert.True(large.TextHeight > small.TextHeight + 50, $"输入框未随窗口放大：{small.TextHeight} -> {large.TextHeight}");
+        });
+    }
+
+    [Fact]
     [DisplayName("文件夹统计列出驱动器且可直接扫描根目录")]
     public async Task FolderStat_ShowsDrives()
     {
