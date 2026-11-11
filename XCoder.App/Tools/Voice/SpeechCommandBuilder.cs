@@ -17,8 +17,9 @@ public static class SpeechCommandBuilder
     /// <param name="outputFile">导出音频文件路径，可为空</param>
     /// <param name="rate">语速（-10~10，仅 Windows 生效）</param>
     /// <param name="volume">音量（0~100，仅 Windows 生效）</param>
+    /// <param name="voice">音色名，空则用系统默认</param>
     /// <returns>命令行文本（含可执行文件名）</returns>
-    public static String Build(Boolean isWindows, Boolean isMacOS, String text, String? outputFile = null, Int32 rate = 0, Int32 volume = 100)
+    public static String Build(Boolean isWindows, Boolean isMacOS, String text, String? outputFile = null, Int32 rate = 0, Int32 volume = 100, String? voice = null)
     {
         if (String.IsNullOrWhiteSpace(text)) throw new ArgumentException("朗读文本不能为空", nameof(text));
 
@@ -29,6 +30,7 @@ public static class SpeechCommandBuilder
             // Windows 用 PowerShell 调 SAPI，避免额外依赖；有输出文件时写 WAV
             var speak = new StringBuilder();
             speak.Append("Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;");
+            if (!String.IsNullOrWhiteSpace(voice)) speak.Append("$s.SelectVoice('").Append(Escape(voice!.Trim())).Append("');");
             if (rate != 0) speak.Append("$s.Rate=").Append(Math.Clamp(rate, -10, 10)).Append(';');
             if (volume >= 0 && volume <= 100 && volume != 100) speak.Append("$s.Volume=").Append(volume).Append(';');
             if (!String.IsNullOrWhiteSpace(outputFile))
@@ -40,14 +42,16 @@ public static class SpeechCommandBuilder
 
         if (isMacOS)
         {
+            var voiceArg = String.IsNullOrWhiteSpace(voice) ? "" : $" -v \"{Escape(voice!.Trim())}\"";
             var file = String.IsNullOrWhiteSpace(outputFile) ? "" : $" -o \"{outputFile!.Trim()}\"";
 
-            return $"say \"{safe}\"{file}";
+            return $"say{voiceArg} \"{safe}\"{file}";
         }
 
+        var espeakVoice = String.IsNullOrWhiteSpace(voice) ? "zh" : Escape(voice!.Trim());
         var espeakFile = String.IsNullOrWhiteSpace(outputFile) ? "" : $" -w \"{outputFile!.Trim()}\"";
 
-        return $"espeak -v zh \"{safe}\"{espeakFile}";
+        return $"espeak -v {espeakVoice} \"{safe}\"{espeakFile}";
     }
 
     /// <summary>构建可用语音引擎检查命令，用于缺依赖时提示安装</summary>
@@ -56,7 +60,7 @@ public static class SpeechCommandBuilder
     /// <returns>命令行文本</returns>
     public static String BuildProbe(Boolean isWindows, Boolean isMacOS)
     {
-        if (isWindows) return "powershell -NoProfile -Command \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().Count\"";
+        if (isWindows) return "powershell -NoProfile -Command \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name }\"";
 
         return isMacOS ? "say -v ?" : "espeak --voices=zh";
     }

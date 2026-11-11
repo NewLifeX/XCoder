@@ -45,6 +45,19 @@ public class SpeechViewModelTests
     }
 
     [Fact]
+    [DisplayName("指定音色时三平台命令都带上音色参数")]
+    public void Build_WithVoice()
+    {
+        Assert.Contains("$s.SelectVoice('Huihui')", SpeechCommandBuilder.Build(true, false, "测试", null, 0, 100, "Huihui"));
+        Assert.Contains("say -v \"Tingting\"", SpeechCommandBuilder.Build(false, true, "测试", null, 0, 100, "Tingting"));
+        Assert.Contains("espeak -v cmn", SpeechCommandBuilder.Build(false, false, "测试", null, 0, 100, "cmn"));
+
+        // 不指定音色时用平台默认（Windows 不选音色，Linux 默认中文）
+        Assert.DoesNotContain("SelectVoice", SpeechCommandBuilder.Build(true, false, "测试"));
+        Assert.Contains("espeak -v zh", SpeechCommandBuilder.Build(false, false, "测试"));
+    }
+
+    [Fact]
     [DisplayName("输出文件路径中的单引号被转义")]
     public void Build_OutputPathEscaped()
     {

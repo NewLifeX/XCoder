@@ -124,7 +124,7 @@ public partial class SpeechViewModel : ObservableObject
 
         Stop();
 
-        var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, null, Rate, Volume);
+        var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, null, Rate, Volume, CurrentVoice());
 
         IsSpeaking = true;
         Status = "正在朗读...";
@@ -194,7 +194,7 @@ public partial class SpeechViewModel : ObservableObject
             var ext = PlatformCapabilities.IsMacOS ? ".aiff" : ".wav";
             var path = Path.Combine(dir, name + ext);
 
-            var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, path, Rate, Volume);
+            var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, path, Rate, Volume, CurrentVoice());
             LogText = command;
 
             await Task.Run(() => Run(command, 120000));
@@ -211,6 +211,18 @@ public partial class SpeechViewModel : ObservableObject
     #endregion
 
     #region 辅助
+    /// <summary>取当前选中的音色名，占位项或未选中时返回 null</summary>
+    private String? CurrentVoice()
+    {
+        if (!IsTtsAvailable) return null;
+        if (SelectedVoiceIndex < 0 || SelectedVoiceIndex >= Voices.Count) return null;
+
+        var name = Voices[SelectedVoiceIndex];
+        if (name.IsNullOrEmpty() || name.StartsWith("未检测到", StringComparison.Ordinal)) return null;
+
+        return name;
+    }
+
     private static Boolean MissingEngine(Exception ex)
         => ex is System.ComponentModel.Win32Exception || ex.Message.Contains("not", StringComparison.OrdinalIgnoreCase) && ex.Message.Contains("found", StringComparison.OrdinalIgnoreCase);
 
