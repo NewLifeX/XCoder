@@ -66,3 +66,28 @@ jobs:
         dotnet-version: 10.x
     - name: Build
       run: dotnet build -c Release --nologo
+
+  # Linux 侧守护：平台适配（sysfs/ip/arecord/SocketCAN/串口）与 Redis/SSH 回环测试
+  # 与本机 WSL 验证环境一致；缺少虚拟设备时相关测试自动跳过，不会假红
+  test-linux:
+    name: test (linux-x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup dotNET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.x
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libice6 libsm6 libx11-6 libfontconfig1 redis-server socat
+        redis-server --daemonize yes || true
+    - name: Unit and integration tests
+      run: dotnet test Tests/XCoder.App.Tests/XCoder.App.Tests.csproj -c Release --nologo
+    - name: Linux 打包自检（tar.gz + deb）
+      run: |
+        bash tools/pack-linux.sh linux-x64
+        SKIP_PUBLISH=1 bash tools/pack-deb.sh linux-x64
