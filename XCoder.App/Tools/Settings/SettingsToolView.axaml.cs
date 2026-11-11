@@ -138,8 +138,10 @@ public partial class SettingsToolView : UserControl
         }
 
         var saved = QuickToolsStore.Save(keys);
-        QuickText.Text = $"已保存 {saved.Count} 个";
+
+        // 先刷新列表再写提示，否则"已保存"会被 Refresh 的"当前 N 个"覆盖
         RefreshQuickTools();
+        QuickText.Text = $"已保存 {saved.Count} 个";
     }
 
     private void SwitchTheme(String mode)
