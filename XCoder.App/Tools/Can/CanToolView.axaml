@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Can.CanToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="CAN 调试" Classes="sectionTitle" />
+            <TextBlock Text="发送与接收 CAN 报文。无硬件时可用虚拟回环通道验证界面与协议；Linux 会自动探测 SocketCAN 网卡。"
+                       Classes="dim" TextWrapping="Wrap" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="通道" Classes="dim" VerticalAlignment="Center" />
+                        <ComboBox Name="ChannelBox" Width="200" />
+                        <TextBlock Text="波特率" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="BitrateBox" Width="110" Text="500000" />
+                        <Button Name="OpenButton" Classes="primary" Content="打开" />
+                        <Button Name="CloseButton" Classes="secondary" Content="关闭" IsEnabled="False" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="未打开" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="#22808080" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="标识" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="IdBox" Width="130" Text="0x123" />
+                        <CheckBox Name="ExtendedBox" Content="扩展帧" />
+                        <CheckBox Name="RemoteBox" Content="远程帧" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="数据" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="DataBox" Width="320" PlaceholderText="01 02 03 04" FontFamily="Consolas" />
+                        <Button Name="SendButton" Classes="primary" Content="发送" />
+                        <Button Name="ClearButton" Classes="secondary" Content="清空记录" />
+                    </StackPanel>
+
+                    <TextBlock Text="收发记录" Classes="dim" />
+                    <TextBox Name="LogBox" AcceptsReturn="True" Height="320" IsReadOnly="True"
+                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

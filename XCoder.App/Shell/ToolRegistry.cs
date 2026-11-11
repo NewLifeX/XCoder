@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NewLife;
+using NewLife.XCoder.Tools.Can;
 using NewLife.XCoder.Tools.Coord;
 using NewLife.XCoder.Tools.Crypto;
 using NewLife.XCoder.Tools.Dbc;
@@ -57,7 +58,7 @@ public static class ToolRegistry
         new("voicecast", "网络语音播报", "监听 UDP 播报报文，支持纯文本与 devnotify JSON", "net", "🔊", typeof(VoiceNotifyToolView), ["语音", "播报"]),
 
         // 工业与设备
-        new("can", "CAN 调试", "CAN 报文收发、周期发送与过滤，需硬件通道", "ind", "🚌", null, ["CAN", "报文"]),
+        new("can", "CAN 调试", "CAN 报文收发与过滤，虚拟回环可离线联调，Linux 自动探测 SocketCAN", "ind", "🚌", typeof(CanToolView), ["CAN", "报文"]),
         new("settings", "设置中心", "主题、语言、配置与日志目录、外壳行为", "sys", "🛠", typeof(SettingsToolView), ["主题", "语言", "目录"]),        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
         new("mbmaster", "Modbus Master", "批量寄存器读写与设备模板", "ind", "🔧", typeof(ModbusMasterToolView), ["Modbus", "主站"]),
         new("mbslave", "Modbus Slave", "从站模拟，供上位机联调", "ind", "🔧", typeof(ModbusSlaveToolView), ["Modbus", "从站"]),
