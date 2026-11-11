@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using NewLife;
 using NewLife.Log;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Platform;
 
@@ -308,14 +309,11 @@ public static class DeviceProbeService
     private static Task<String?> RunCaptureAsync(String fileName, String arguments, Int32 timeout)
         => Task.Run(() =>
         {
-            var sb = new StringBuilder();
-
+            // 统一走 ProcessRunner：String.Run 在 Linux 上拿不到子进程输出（Linux 设备枚举会全空）
             try
             {
-                var code = fileName.Run(arguments, timeout, line => sb.AppendLine(line));
-                if (code != 0 && sb.Length == 0) return null;
-
-                return sb.ToString();
+                var output = ProcessRunner.TryRun($"{fileName} {arguments}", timeout);
+                return output.IsNullOrEmpty() ? null : output;
             }
             catch (Exception ex)
             {
