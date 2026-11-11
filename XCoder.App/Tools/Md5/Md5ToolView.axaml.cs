@@ -41,12 +41,22 @@ public partial class Md5ToolView : UserControl
         }
 
         var hash = list[0].Hash32;
+        SetStatus("正在反查 " + hash + " …", false);
+
+        var result = await Md5Lookup.LookupAsync(hash);
+        if (result.Found)
+        {
+            SetStatus($"命中（{(result.Source == "local" ? "本地字典" : "在线库")}）：{result.Plain}", false);
+            return;
+        }
+
+        // 本地与在线都没命中，再给浏览器入口
         var top = TopLevel.GetTopLevel(this);
         if (top == null) return;
 
         var uri = new Uri("https://www.bing.com/search?q=" + Uri.EscapeDataString(hash + " md5"));
         var ok = await top.Launcher.LaunchUriAsync(uri);
-        SetStatus(ok ? "已在浏览器打开反查：" + hash : "无法打开浏览器", !ok);
+        SetStatus(ok ? "未命中，已在浏览器打开反查：" + hash : "未命中，且无法打开浏览器", true);
     }
 
     private void SetStatus(String text, Boolean error)
