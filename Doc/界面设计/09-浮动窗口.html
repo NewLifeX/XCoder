@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>09 浮动窗口 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="workspace">
+        <div class="tabs">
+          <div class="tab is-active">
+            <svg class="ico"><use href="#i-db"></use></svg>数据建模
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </div>
+          <div class="tab">
+            <svg class="ico"><use href="#i-network"></use></svg>网络调试
+            <svg class="ico sm" style="color:var(--text-tertiary)" title="已弹出为浮动窗口"><use href="#i-popout"></use></svg>
+          </div>
+          <a class="tab" href="04-工具工作区-网络调试.html?tool=mqtt">
+            <svg class="ico"><use href="#i-mqtt"></use></svg>MQTT 客户端
+          </a>
+          <div class="tab-tools">
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page">
+            <div class="page-head">
+              <div>
+                <div class="page-title">数据建模</div>
+                <div class="page-sub">网络调试已弹出为浮动窗口 —— 两个工具可同时使用，连接与状态不会中断</div>
+              </div>
+              <div class="actions">
+                <span class="chip accent">4 个工具 · 1 个浮动</span>
+                <button class="btn sm"><svg class="ico sm"><use href="#i-popout"></use></svg>弹出当前工具</button>
+              </div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head"><svg class="ico"><use href="#i-db"></use></svg>数据库与表</div>
+                <div class="panel-body">
+                  <div class="tree">
+                    <div class="tree-item"><svg class="ico"><use href="#i-folder"></use></svg>业务表<span class="n">9</span></div>
+                    <div class="tree-item indent-1 is-active"><svg class="ico"><use href="#i-file"></use></svg>Members<span class="n">24</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>Orders<span class="n">31</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>OrderItems<span class="n">18</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>Products<span class="n">22</span></div>
+                    <div class="tree-item"><svg class="ico"><use href="#i-folder"></use></svg>系统表<span class="n">3</span></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-grid"></use></svg>Members 表结构
+                  <span class="spacer"></span>
+                  <span class="chip">24 字段</span>
+                </div>
+                <div class="panel-body flush">
+                  <div class="table-wrap">
+                    <table class="table">
+                      <thead><tr><th>名称</th><th>类型</th><th>可空</th><th>主键</th><th>说明</th></tr></thead>
+                      <tbody>
+                        <tr><td class="key">ID</td><td>Int32</td><td>否</td><td><span class="chip accent">PK</span></td><td>编号</td></tr>
+                        <tr><td class="key">Name</td><td>String(50)</td><td>否</td><td></td><td>名称</td></tr>
+                        <tr><td class="key">DisplayName</td><td>String(50)</td><td>是</td><td></td><td>显示名</td></tr>
+                        <tr><td class="key">Password</td><td>String(32)</td><td>是</td><td></td><td>密码（MD5）</td></tr>
+                        <tr><td class="key">RoleID</td><td>Int32</td><td>否</td><td></td><td>角色</td></tr>
+                        <tr><td class="key">Enable</td><td>Boolean</td><td>否</td><td></td><td>启用</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="panel-foot">
+                  <span class="dim" style="font-size:var(--fs-2xs)">浮动窗口中的网络调试仍在持续收发数据</span>
+                  <span class="spacer"></span>
+                  <button class="btn sm primary">生成实体</button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- 浮动窗口 -->
+          <div class="float" style="right:2rem;bottom:2.5rem">
+            <div class="float-head">
+              <svg class="ico"><use href="#i-network"></use></svg>
+              网络调试
+              <span class="chip ok">已连接</span>
+              <span class="pin">
+                <button class="btn icon ghost sm" title="置顶（当前已置顶）">
+                  <svg class="ico sm" style="color:var(--accent)"><use href="#i-pin"></use></svg>
+                </button>
+                <button class="btn icon ghost sm" title="移回标签">
+                  <svg class="ico sm"><use href="#i-popout"></use></svg>
+                </button>
+                <button class="btn icon ghost sm" title="关闭（保留会话状态）">
+                  <svg class="ico sm"><use href="#i-x"></use></svg>
+                </button>
+              </span>
+            </div>
+            <div class="float-body">
+              <div class="console-head">
+                <span>TCP 127.0.0.1:9000</span>
+                <span class="spacer"></span>
+                <span>自动滚动</span>
+              </div>
+              <div class="console" style="min-height:8.5rem;max-height:11rem">
+                <div class="ln"><span class="ts">10:24:31.208</span><span class="dir">TX</span><span>HELLO 0x01 0x02</span></div>
+                <div class="ln"><span class="ts">10:24:31.246</span><span class="ok">RX</span><span>ACK 3 bytes · 42ms</span></div>
+                <div class="ln"><span class="ts">10:25:02.664</span><span class="dir">TX</span><span>{"cmd":"query","id":7}</span></div>
+                <div class="ln"><span class="ts">10:25:02.701</span><span class="ok">RX</span><span>{"code":0,"data":{"temp":26.4}}</span></div>
+                <div class="ln"><span class="ts">10:26:44.980</span><span class="dir">TX</span><span>AA 55 01 00 00 0D 0A</span></div>
+                <div class="ln"><span class="ts">10:26:45.010</span><span class="ok">RX</span><span>AA 55 01 00 01 3F 0D 0A</span></div>
+              </div>
+              <div class="row" style="margin-top:.625rem">
+                <input class="input" value="PING 0001" />
+                <button class="btn primary sm"><svg class="ico sm"><use href="#i-chevron-right"></use></svg>发送</button>
+              </div>
+            </div>
+          </div>
+          <!-- /浮动窗口 -->
+        </div>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.chrome({
+    nav: "dev",
+    title: "数据建模",
+    sub: "工作区 · 标签 + 浮动窗口",
+    open: ["modeling", "network", "mqtt", "redis"],
+    active: "modeling",
+    statusName: "数据建模",
+    statusText: "已连接 · SQLite local.db · 12 张表",
+    statusDot: "ok",
+    statusRight: "<span>另有 1 个浮动窗口</span>"
+  });
+</script>
+</body>
+</html>

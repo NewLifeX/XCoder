@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>06 响应式小窗口 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  body { overflow: auto; background: var(--bg-subtle); }
+  .doc { max-width: 84rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+  .doc h1 { font-size: 1.5rem; font-weight: 700; }
+  .doc .lead { color: var(--text-secondary); font-size: .9375rem; margin-top: .5rem; max-width: 52rem; line-height: 1.8; }
+  .frames { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.75rem; align-items: flex-start; }
+  .frame-block { display: flex; flex-direction: column; gap: .625rem; }
+  .frame-label { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; color: var(--text-secondary); }
+  .frame-label strong { color: var(--text-primary); font-size: .875rem; }
+  .frame {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--bg-page);
+    box-shadow: var(--shadow-2);
+  }
+  .frame iframe { display: block; border: 0; transform-origin: 0 0; }
+  .bp-table { margin-top: 2rem; width: 100%; border-collapse: collapse; font-size: .8125rem; background: var(--bg-surface); border: 1px solid var(--border); border-radius: .75rem; overflow: hidden; }
+  .bp-table th, .bp-table td { text-align: left; padding: .625rem .75rem; border-bottom: 1px solid var(--border); }
+  .bp-table th { color: var(--text-secondary); font-weight: 600; background: var(--bg-surface-2); }
+  .note { margin-top: 1.5rem; padding: .875rem 1rem; border-left: 3px solid var(--accent); background: var(--bg-surface); border-radius: .5rem; font-size: .8125rem; color: var(--text-secondary); line-height: 1.8; }
+</style>
+</head>
+<body>
+  <div class="doc">
+    <h1>响应式与缩放</h1>
+    <p class="lead">
+      左侧导航固定 216px，工具网格按可用宽度在 4 / 3 / 2 / 1 列之间切换；窗口变窄时侧栏收起为图标栏，工具页自动改为单列。
+      下方为真实页面在 1024×700 与 860×600 两种窗口尺寸下的渲染（等比缩放显示，不是截图）。
+    </p>
+
+    <div class="frames">
+      <div class="frame-block">
+        <div class="frame-label"><strong>1024 × 700</strong><span>小窗口 · 两列工具网格 · 侧栏完整</span></div>
+        <div class="frame" style="width:614px;height:420px">
+          <iframe src="01-工作台首页.html" style="width:1024px;height:700px;transform:scale(.6)"></iframe>
+        </div>
+      </div>
+      <div class="frame-block">
+        <div class="frame-label"><strong>860 × 600</strong><span>更窄 · 单列 · 侧栏仍可读</span></div>
+        <div class="frame" style="width:602px;height:420px">
+          <iframe src="04-工具工作区-网络调试.html" style="width:860px;height:600px;transform:scale(.7)"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <table class="bp-table">
+      <thead><tr><th>可用宽度</th><th>工具网格</th><th>侧栏</th><th>工具页</th></tr></thead>
+      <tbody>
+        <tr><td>≥ 1360</td><td>4 列</td><td>216px 完整</td><td>左右分栏</td></tr>
+        <tr><td>1080 ~ 1360</td><td>3 列</td><td>216px 完整</td><td>左右分栏</td></tr>
+        <tr><td>860 ~ 1080</td><td>2 列</td><td>216px 完整</td><td>上下堆叠</td></tr>
+        <tr><td>720 ~ 860</td><td>2 列</td><td>216px 完整</td><td>单列 · 表单一行一列</td></tr>
+        <tr><td>&lt; 720</td><td>1 列</td><td>72px 图标栏</td><td>单列</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>缩放验证：</strong>所有尺寸以 rem 定义，根字号即缩放基准。右下角工具条可切换 100% / 125% / 150% / 200%，
+      对应 Windows「缩放与布局」与远程桌面会话中的显示比例；矢量图标与文字在任何比例下都保持清晰，不出现位图拉伸与像素错位。
+    </div>
+  </div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.protoBar();
+</script>
+</body>
+</html>

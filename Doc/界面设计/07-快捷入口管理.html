@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>07 快捷入口管理 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content"><div id="homeMount"></div></main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.chrome({
+    nav: "home",
+    title: "工作台",
+    sub: "管理快捷入口",
+    open: ["modeling", "mqtt"],
+    statusName: "快捷入口",
+    statusText: "拖动或使用箭头调整顺序，保存后立即生效",
+    statusDot: "ok"
+  });
+  XCoder.renderHome();
+
+  var picked = ["modeling", "network", "mqtt", "sql", "crypto", "redis", "serial", "folder"];
+  var all = XCoder.TOOLS;
+
+  var orderHtml = picked.map(function (k, i) {
+    var t = XCoder.byKey[k];
+    return '<div class="order-item">' +
+      '<span class="grip"><svg class="ico sm"><use href="#i-arrows"></use></svg></span>' +
+      '<span class="n">' + (i + 1) + '</span>' +
+      '<svg class="ico sm" style="color:var(--accent)"><use href="#' + t.icon + '"></use></svg>' +
+      '<span class="grow">' + t.title + '</span>' +
+      '<button class="btn icon ghost sm" title="上移"><svg class="ico sm"><use href="#i-chevron-left"></use></svg></button>' +
+      '<button class="btn icon ghost sm" title="下移"><svg class="ico sm"><use href="#i-chevron-right"></use></svg></button>' +
+      '<button class="btn icon ghost sm" title="移除"><svg class="ico sm"><use href="#i-x"></use></svg></button>' +
+      '</div>';
+  }).join("");
+
+  var pickerHtml = all.map(function (t) {
+    var on = picked.indexOf(t.key) >= 0;
+    return '<div class="picker-item ' + (on ? "is-checked" : "") + '">' +
+      '<svg class="ico"><use href="#' + t.icon + '"></use></svg>' +
+      '<span class="grow">' + t.title + '</span>' +
+      (on ? '<svg class="ico sm"><use href="#i-check"></use></svg>' : '<span class="dim" style="font-size:var(--fs-2xs)">添加</span>') +
+      '</div>';
+  }).join("");
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="scrim center">
+      <div class="dialog">
+        <div class="dialog-head">
+          <svg class="ico" style="color:var(--accent)"><use href="#i-grid"></use></svg>
+          管理快捷入口
+          <span class="chip">已选 ${picked.length} / 8</span>
+        </div>
+        <div class="dialog-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+            <div>
+              <div class="label" style="margin-bottom:.5rem">当前顺序（首页展示）</div>
+              <div class="order-list">${orderHtml}</div>
+              <div class="dim" style="font-size:var(--fs-2xs);margin-top:.5rem;line-height:1.6">拖动左侧手柄或使用箭头调整；全部移除后首页会显示添加提示。</div>
+            </div>
+            <div>
+              <div class="label" style="margin-bottom:.5rem">全部工具（35）</div>
+              <div class="picker">${pickerHtml}</div>
+            </div>
+          </div>
+        </div>
+        <div class="dialog-foot">
+          <button class="btn ghost">恢复默认入口</button>
+          <span class="spacer"></span>
+          <button class="btn">取消</button>
+          <button class="btn primary">保存设置</button>
+        </div>
+      </div>
+    </div>`);
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>08 设置中心与深色主题 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="workspace">
+        <div class="tabs">
+          <div class="tab is-active">
+            <svg class="ico"><use href="#i-settings"></use></svg>设置
+          </div>
+          <a class="tab" href="03-工具工作区-数据建模.html?tool=modeling">
+            <svg class="ico"><use href="#i-db"></use></svg>数据建模
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <a class="tab" href="04-工具工作区-网络调试.html?tool=network">
+            <svg class="ico"><use href="#i-network"></use></svg>网络调试
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab-tools">
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page">
+            <div class="page-head">
+              <div>
+                <div class="page-title">设置</div>
+                <div class="page-sub">外观、语言、窗口行为、目录与更新 · 深色主题已启用</div>
+              </div>
+              <div class="actions">
+                <span class="chip accent">版本 0.5.0（预览）</span>
+              </div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-sun"></use></svg>外观
+                </div>
+                <div class="panel-body">
+                  <div class="field">
+                    <label class="label">主题</label>
+                    <div class="segmented" style="width:100%">
+                      <button data-theme-choice="auto" style="flex:1">跟随系统</button>
+                      <button data-theme-choice="light" style="flex:1">浅色</button>
+                      <button data-theme-choice="dark" style="flex:1">深色</button>
+                    </div>
+                    <div class="dim" style="font-size:var(--fs-2xs);line-height:1.7">当前：<span data-theme-label>深色</span>。跟随系统时，切换系统主题立即生效，无需重启。</div>
+                  </div>
+                  <div class="field">
+                    <label class="label">界面密度</label>
+                    <div class="segmented" style="width:100%">
+                      <button class="is-active" style="flex:1">标准</button>
+                      <button style="flex:1">紧凑</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">日志与控制台</label>
+                    <select class="select">
+                      <option>始终使用深色底（推荐）</option>
+                      <option>跟随主题</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+              <div class="col" style="gap:1rem">
+                <section class="panel">
+                  <div class="panel-head">
+                    <svg class="ico"><use href="#i-globe"></use></svg>语言与区域
+                  </div>
+                  <div class="panel-body">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label class="label">界面语言</label>
+                        <select class="select">
+                          <option>简体中文（zh-Hans）</option>
+                          <option>繁體中文（zh-Hant）</option>
+                          <option>English（en）</option>
+                          <option>日本語（ja）</option>
+                          <option>한국어（ko）</option>
+                          <option>Deutsch / Français / Español / Português / Русский / العربية</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="label">日期与数字格式</label>
+                        <select class="select">
+                          <option>跟随系统</option>
+                          <option>ISO 8601</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="panel">
+                  <div class="panel-head">
+                    <svg class="ico"><use href="#i-popout"></use></svg>启动与窗口
+                  </div>
+                  <div class="panel-body">
+                    <label class="check" style="margin-bottom:.625rem"><input type="checkbox" checked /> 单实例运行（重复启动激活已有窗口）</label>
+                    <label class="check" style="margin-bottom:.625rem"><input type="checkbox" checked /> 关闭窗口时保留到托盘</label>
+                    <label class="check" style="margin-bottom:.625rem"><input type="checkbox" checked /> 启动时恢复上次打开的工具</label>
+                    <label class="check" style="margin-bottom:.625rem"><input type="checkbox" /> 浮动窗口默认置顶</label>
+                    <label class="check"><input type="checkbox" checked /> 浮动窗口关闭后保留会话状态</label>
+                    <div class="field" style="margin-top:.875rem">
+                      <label class="label">命令面板快捷键</label>
+                      <input class="input" value="Ctrl + K" style="max-width:14rem" />
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-folder"></use></svg>目录与日志
+                </div>
+                <div class="panel-body">
+                  <div class="field">
+                    <label class="label">配置目录</label>
+                    <div class="row"><input class="input" readonly value="%AppData%\NewLife\XCoder" /><button class="btn sm">打开</button></div>
+                  </div>
+                  <div class="field">
+                    <label class="label">日志目录</label>
+                    <div class="row"><input class="input" readonly value="%AppData%\NewLife\XCoder\Log" /><button class="btn sm">打开</button></div>
+                  </div>
+                  <div class="field">
+                    <label class="label">敏感信息</label>
+                    <div class="dim" style="font-size:var(--fs-2xs);line-height:1.7">连接串密码与密钥保存在系统凭据存储（Windows DPAPI / macOS Keychain / Linux Secret Service），配置文件中只保留引用。</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-bolt"></use></svg>更新
+                  <span class="spacer"></span>
+                  <span class="chip ok">已是最新</span>
+                </div>
+                <div class="panel-body">
+                  <div class="row" style="margin-bottom:.75rem">
+                    <div>
+                      <div style="font-weight:600">码神工具 0.5.0</div>
+                      <div class="dim" style="font-size:var(--fs-2xs)">更新通道：稳定版 · 上次检查 2 分钟前</div>
+                    </div>
+                    <span class="spacer"></span>
+                    <button class="btn sm">检查更新</button>
+                  </div>
+                  <div class="console-head" style="border-radius:.5rem .5rem 0 0">
+                    <span>更新日志</span>
+                    <span class="spacer"></span>
+                    <span>0.5.0</span>
+                  </div>
+                  <div class="console" style="min-height:6rem">
+                    <div class="ln"><span class="ok">+</span><span>全新工作台：快捷入口与工具网格</span></div>
+                    <div class="ln"><span class="ok">+</span><span>标签与浮动窗口，可在两者间迁移</span></div>
+                    <div class="ln"><span class="ok">+</span><span>深色主题，默认跟随系统</span></div>
+                    <div class="ln"><span class="warn">*</span><span>最低系统要求：Windows 10 1607 / macOS 13 / Ubuntu 22.04</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.chrome({
+    nav: "home",
+    title: "设置",
+    sub: "外观 · 语言 · 窗口 · 目录 · 更新",
+    open: ["modeling", "network"],
+    active: null,
+    statusName: "设置",
+    statusText: "深色主题 · 跟随系统可切换",
+    statusDot: "ok"
+  });
+  XCoder.previewTheme("dark");
+  window.addEventListener("DOMContentLoaded", function () {
+    XCoder.previewTheme("dark");
+    document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
+      b.onclick = function () { XCoder.previewTheme(b.dataset.themeChoice); };
+    });
+  });
+</script>
+</body>
+</html>
