@@ -19,8 +19,8 @@
   <!-- 复用现有 Avalonia 工具实现，不复制或修改 XCoderAv 源码。 -->
   <ItemGroup>
     <ProjectReference Include="../XCoderAv/XCoderAv.csproj" />
-    <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
   </ItemGroup>
 </Project>
