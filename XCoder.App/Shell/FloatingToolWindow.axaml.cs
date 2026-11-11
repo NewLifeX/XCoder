@@ -27,6 +27,11 @@ public partial class FloatingToolWindow : Window
         Host.Content = view;
 
         PinBox.IsCheckedChanged += (_, _) => Topmost = PinBox.IsChecked == true;
+
+        // 默认置顶取自外壳偏好，用户仍可用图钉随时切换
+        var onTop = ShellPreferenceStore.Load().FloatOnTop;
+        PinBox.IsChecked = onTop;
+        Topmost = onTop;
         ReturnButton.Click += (_, _) =>
         {
             Host.Content = null;

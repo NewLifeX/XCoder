@@ -82,8 +82,10 @@
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Text="外壳行为" Classes="cardTitle" />
+                    <CheckBox Name="CloseToTrayBox" Content="关闭主窗口时收进托盘（取消勾选则直接退出）" />
+                    <CheckBox Name="FloatOnTopBox" Content="浮动窗口默认置顶" />
+                    <TextBlock Name="ShellHintText" Classes="dim" Text="" />
                     <TextBlock Text="• 单实例：重复启动会激活已有窗口" Classes="dim" />
-                    <TextBlock Text="• 托盘常驻：关闭窗口收进托盘，托盘菜单可退出" Classes="dim" />
                     <TextBlock Name="VersionText" Classes="dim" />
                 </StackPanel>
             </Border>

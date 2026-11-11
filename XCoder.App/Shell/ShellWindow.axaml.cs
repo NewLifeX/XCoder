@@ -36,10 +36,11 @@ public partial class ShellWindow : Window
         UpdateThemeUi();
         ThemeService.Changed += _ => UpdateThemeUi();
 
-        // 托盘常驻：左上角关闭只隐藏，真正退出走托盘菜单
+        // 托盘常驻：可在设置中心关闭（关闭后点 X 直接退出）
         Closing += (_, e) =>
         {
             if (App.IsExiting) return;
+            if (!ShellPreferenceStore.Load().CloseToTray) return;
 
             e.Cancel = true;
             Hide();

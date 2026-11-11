@@ -15,6 +15,7 @@ namespace NewLife.XCoder.Tools.Settings;
 public partial class SettingsToolView : UserControl
 {
     private UpdateManifest? _update;
+    private Boolean _loadingShell;
 
     /// <summary>实例化</summary>
     public SettingsToolView()
@@ -71,6 +72,10 @@ public partial class SettingsToolView : UserControl
         RefreshTexts();
         RefreshCredentials();
         RefreshQuickTools();
+        RefreshShellPreference();
+
+        CloseToTrayBox.IsCheckedChanged += SaveShellPreference;
+        FloatOnTopBox.IsCheckedChanged += SaveShellPreference;
         PathText.Text = $"配置：{AppPaths.ConfigDirectory}{Environment.NewLine}日志：{AppPaths.LogDirectory}{Environment.NewLine}缓存：{AppPaths.CacheDirectory}";
 
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
@@ -83,6 +88,32 @@ public partial class SettingsToolView : UserControl
         CredentialText.Text = keys.Count == 0
             ? "暂无凭据"
             : $"{keys.Count} 项：{String.Join("、", keys)}";
+    }
+
+    private void RefreshShellPreference()
+    {
+        _loadingShell = true;
+        try
+        {
+            var preference = ShellPreferenceStore.Load();
+            CloseToTrayBox.IsChecked = preference.CloseToTray;
+            FloatOnTopBox.IsChecked = preference.FloatOnTop;
+            ShellHintText.Text = preference.CloseToTray
+                ? "当前：关闭后仍在托盘运行，从托盘菜单退出"
+                : "当前：关闭即退出程序";
+        }
+        finally
+        {
+            _loadingShell = false;
+        }
+    }
+
+    private void SaveShellPreference(Object? sender, RoutedEventArgs e)
+    {
+        if (_loadingShell) return;
+
+        ShellPreferenceStore.Save(new ShellPreference(CloseToTrayBox.IsChecked == true, FloatOnTopBox.IsChecked == true));
+        RefreshShellPreference();
     }
 
     private void RefreshQuickTools()
