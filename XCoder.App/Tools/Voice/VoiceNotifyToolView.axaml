@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Voice.VoiceNotifyToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="网络语音播报" Classes="sectionTitle" />
+            <TextBlock Text="监听 UDP 组播/广播的播报文本，也支持 JSON 与 devnotify 设备上报格式。"
+                       Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="组播地址" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="GroupBox" Width="200" Text="239.255.42.99" />
+                        <TextBlock Text="端口" Classes="dim" VerticalAlignment="Center" />
+                        <TextBox Name="PortBox" Width="100" Text="0" />
+                        <Button Name="StartButton" Classes="primary" Content="开始监听" />
+                        <Button Name="StopButton" Classes="secondary" Content="停止" IsEnabled="False" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="未监听" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="#22808080" />
+
+                    <TextBlock Text="自测发送（发到上方的组播地址与本机端口）" Classes="dim" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Name="SendBox" Width="420" PlaceholderText="A2-4B003A 自检通过，可以换下一台了" />
+                        <Button Name="SendButton" Classes="secondary" Content="发送" />
+                    </StackPanel>
+
+                    <TextBlock Text="接收记录" Classes="dim" />
+                    <TextBox Name="LogBox" AcceptsReturn="True" Height="300" IsReadOnly="True"
+                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Name="ClearButton" Classes="secondary" Content="清空记录" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

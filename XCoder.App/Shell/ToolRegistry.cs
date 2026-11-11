@@ -11,6 +11,7 @@ using NewLife.XCoder.Tools.Modbus;
 using NewLife.XCoder.Tools.Regex;
 using NewLife.XCoder.Tools.Sql;
 using NewLife.XCoder.Tools.Symmetric;
+using NewLife.XCoder.Tools.Voice;
 using NewLife.XCoder.Views;
 
 namespace NewLife.XCoder.Shell;
@@ -51,7 +52,7 @@ public static class ToolRegistry
         new("modbustcp", "Modbus TCP", "主站读写、寄存器表与周期轮询", "net", "🔀", typeof(ModbusTcpWindow), ["Modbus", "寄存器"]),
         new("modbusrtu", "Modbus RTU", "串口主站读写、CRC 校验与报文日志", "net", "🔀", typeof(ModbusRtuWindow), ["Modbus", "串口"]),
         new("serial", "串口调试", "串口枚举、参数配置、收发与 HEX 视图", "net", "🔌", typeof(SerialPortWindow), ["串口", "COM", "波特率"]),
-        new("voicecast", "网络语音播报", "向指定终端下发语音播报消息", "net", "🔊", null, ["语音", "播报"]),
+        new("voicecast", "网络语音播报", "监听 UDP 播报报文，支持纯文本与 devnotify JSON", "net", "🔊", typeof(VoiceNotifyToolView), ["语音", "播报"]),
 
         // 工业与设备
         new("can", "CAN 调试", "CAN 报文收发、周期发送与过滤，需硬件通道", "ind", "🚌", null, ["CAN", "报文"]),
