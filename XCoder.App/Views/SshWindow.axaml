@@ -40,6 +40,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -51,7 +52,8 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="地址" VerticalAlignment="Center" Margin="4,2"/>
-                <TextBox Grid.Column="1" Text="{Binding RemoteAddress}" Classes="ConfigTextBox"/>
+                <TextBox Grid.Column="1" Text="{Binding RemoteAddress}" Classes="ConfigTextBox"
+                         PlaceholderText="192.168.1.10 或 user@host:22"/>
                 <TextBlock Grid.Column="2" Text="端口" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="3" Text="{Binding Port}" Classes="ConfigTextBox"/>
                 <TextBlock Grid.Column="4" Text="用户名" VerticalAlignment="Center" Margin="4,2"/>
@@ -60,6 +62,13 @@
                 <TextBlock Grid.Row="1" Text="密码" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Password}" Classes="ConfigTextBox"/>
                 <Button Grid.Row="1" Grid.Column="3" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
+
+                <TextBlock Grid.Row="2" Text="私钥" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding PrivateKeyPath}" Classes="ConfigTextBox"
+                         PlaceholderText="可选：id_rsa 路径，填了优先用密钥登录"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" VerticalAlignment="Center"
+                           Margin="6,0" FontSize="11" Foreground="#888"
+                           Text="密码与私钥二选一，填私钥时密码可留空"/>
             </Grid>
         </Border>
 

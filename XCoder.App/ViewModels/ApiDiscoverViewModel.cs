@@ -8,6 +8,7 @@ using NewLife.Net;
 using NewLife.Remoting;
 using NewLife.Serialization;
 using NewLife.XCoder.Models;
+using NewLife.XCoder.Tools.Net;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -37,6 +38,12 @@ public partial class ApiDiscoverViewModel : ObservableObject
     private async void Scan()
     {
         if (IsScanning) return;
+
+        if (!EndpointParser.IsValidPort(Port))
+        {
+            AppendLog($"端口无效：{Port}（应为 1~65535）");
+            return;
+        }
 
         IsScanning = true;
         Services.Clear();

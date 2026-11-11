@@ -1,7 +1,10 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
-using NewLife.Net;
+using NewLife.XCoder.Tools.Net;
 using Renci.SshNet;
 
 namespace NewLife.XCoder.ViewModels;
@@ -27,6 +30,10 @@ public partial class SshViewModel : ObservableObject
     /// <summary>端口</summary>
     [ObservableProperty]
     private Int32 _port = 22;
+
+    /// <summary>私钥文件路径（填了就优先用密钥登录，密码可为空）</summary>
+    [ObservableProperty]
+    private String _privateKeyPath = "";
 
     /// <summary>是否已连接</summary>
     [ObservableProperty]
@@ -62,27 +69,63 @@ public partial class SshViewModel : ObservableObject
         _client = null;
 
         var remote = RemoteAddress;
-        if (remote.IsNullOrEmpty()) return;
+        if (remote.IsNullOrEmpty())
+        {
+            AppendLog("请输入地址，如 192.168.1.10:22 或 user@host");
+            return;
+        }
 
-        var uri = new NetUri(remote);
-        if (uri.Type == NetType.Unknown) uri.Type = NetType.Tcp;
-        if (uri.Port == 0) uri.Port = Port;
+        ServerEndpoint endpoint;
+        try
+        {
+            endpoint = EndpointParser.Parse(remote, Port, "ssh");
+        }
+        catch (ArgumentException ex)
+        {
+            AppendLog($"地址无效：{ex.Message}");
+            return;
+        }
+
+        // 地址里带了 user@ 时优先使用它
+        var user = endpoint.User.IsNullOrEmpty() ? UserName : endpoint.User;
 
         try
         {
-            var client = new SshClient(uri.Host ?? (uri.Address + ""), uri.Port, UserName, Password);
+            var connection = BuildConnectionInfo(endpoint.Host, endpoint.Port, user);
+            var client = new SshClient(connection);
             client.ErrorOccurred += (_, e) => AppendLog($"错误: {e.Exception.Message}");
             client.Connect();
 
             _client = client;
             IsConnected = true;
             ConnectButtonText = "关闭";
-            AppendLog($"已连接到 {uri.Host}:{uri.Port}");
+            AppendLog($"已连接到 {user}@{endpoint.Host}:{endpoint.Port}");
         }
         catch (Exception ex)
         {
             AppendLog($"连接失败: {ex.Message}");
         }
+    }
+
+    /// <summary>按密码或私钥构造连接信息</summary>
+    private ConnectionInfo BuildConnectionInfo(String host, Int32 port, String user)
+    {
+        var keyPath = PrivateKeyPath?.Trim();
+        if (!keyPath.IsNullOrEmpty())
+        {
+            if (!File.Exists(keyPath))
+                throw new FileNotFoundException($"私钥文件不存在：{keyPath}");
+
+            var key = new PrivateKeyFile(keyPath!);
+            var methods = new List<AuthenticationMethod> { new PrivateKeyAuthenticationMethod(user, key) };
+
+            // 同时带上密码，兼容“密钥+口令短语”或密钥失败回退密码的情况
+            if (!Password.IsNullOrEmpty()) methods.Add(new PasswordAuthenticationMethod(user, Password));
+
+            return new ConnectionInfo(host, port, user, [.. methods]);
+        }
+
+        return new ConnectionInfo(host, port, user, new PasswordAuthenticationMethod(user, Password ?? ""));
     }
 
     private void Disconnect()

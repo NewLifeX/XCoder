@@ -7,6 +7,7 @@ using NewLife.Log;
 using NewLife.Net;
 using NewLife.Remoting;
 using NewLife.Threading;
+using NewLife.XCoder.Tools.Net;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -216,15 +217,20 @@ public partial class ApiDebugViewModel : ObservableObject
         }
 
         var act = SelectedAction;
-        if (act.IsNullOrEmpty()) return;
+        var error = ApiRequestParser.ValidateAction(act);
+        if (error != null)
+        {
+            AppendLog(error);
+            return;
+        }
 
         try
         {
             AppendLog($"> {act}: {str}");
 
-            Object args = str;
+            var args = ApiRequestParser.ParseArguments(str);
             var result = await _client.InvokeAsync<Object>(act, args);
-            AppendLog($"< {result}");
+            AppendLog(ApiRequestParser.FormatResult(result));
         }
         catch (Exception ex)
         {

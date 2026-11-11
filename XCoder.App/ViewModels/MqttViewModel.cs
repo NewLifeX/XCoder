@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,6 +8,8 @@ using NewLife.Log;
 using NewLife.MQTT;
 using NewLife.MQTT.Messaging;
 using NewLife.Net;
+using NewLife.XCoder.Tools.Mqtt;
+using NewLife.XCoder.Tools.Net;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -105,14 +108,21 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         _client = null;
 
         var remote = Server;
-        var uri = new NetUri(remote);
-        if (uri.Type == NetType.Unknown) uri.Type = NetType.Tcp;
-        if (uri.Port == 0) uri.Port = 1883;
+        ServerEndpoint endpoint;
+        try
+        {
+            endpoint = EndpointParser.Parse(remote, 1883, "tcp");
+        }
+        catch (ArgumentException ex)
+        {
+            WriteLog($"服务器地址无效：{ex.Message}");
+            return;
+        }
 
         var client = new MqttClient
         {
-            Server = $"{uri}",
-            ClientId = ClientId,
+            Server = endpoint.ToString(),
+            ClientId = MqttTopicValidator.EnsureClientId(ClientId),
             UserName = UserName,
             Password = Password,
             Log = _log,
@@ -176,13 +186,14 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         if (_client == null) return;
 
         var topic = SubscribeTopic;
-        if (topic.IsNullOrEmpty())
+        var error = MqttTopicValidator.Validate(topic, true);
+        if (error != null)
         {
-            WriteLog("请输入订阅主题！");
+            WriteLog($"订阅主题无效：{error}");
             return;
         }
 
-        var qos = (QualityOfService)SubscribeQos;
+        var qos = (QualityOfService)MqttTopicValidator.NormalizeQos(SubscribeQos);
 
         try
         {
@@ -204,9 +215,10 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         var topic = PublishTopic;
         var str = PublishText;
 
-        if (topic.IsNullOrEmpty())
+        var error = MqttTopicValidator.Validate(topic, false);
+        if (error != null)
         {
-            WriteLog("请输入发布主题！");
+            WriteLog($"发布主题无效：{error}");
             return;
         }
         if (str.IsNullOrEmpty())
@@ -215,7 +227,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var qos = (QualityOfService)PublishQos;
+        var qos = (QualityOfService)MqttTopicValidator.NormalizeQos(PublishQos);
 
         try
         {
