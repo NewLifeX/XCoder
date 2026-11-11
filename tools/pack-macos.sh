@@ -68,3 +68,18 @@ ARCHIVE="$RELEASE_DIR/XCoder-$VERSION-$RID.app.zip"
 rm -f "$ARCHIVE"
 ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$ARCHIVE"
 echo "打包完成：$ARCHIVE（$(du -h "$ARCHIVE" | cut -f1)）"
+
+if [ -n "${MAKE_DMG:-}" ]; then
+  # DMG：hdiutil 系统自带；分发前还需 codesign + notarytool 公证
+  DMG="$RELEASE_DIR/XCoder-$VERSION-$RID.dmg"
+  rm -f "$DMG"
+  echo "生成 DMG…"
+  hdiutil create -volname "XCoder" -srcfolder "$APP_DIR" -ov -format UDZO "$DMG"
+  echo "DMG 完成：$DMG（$(du -h "$DMG" | cut -f1)）"
+
+  if [ -n "${CODESIGN_ID:-}" ]; then
+    codesign --force --sign "$CODESIGN_ID" "$DMG"
+    echo "DMG 已签名；公证需执行：xcrun notarytool submit \"$DMG\" --keychain-profile <profile> --wait"
+  fi
+fi
+

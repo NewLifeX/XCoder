@@ -9,7 +9,8 @@
 
 param(
     [string]$Runtime = "win-x64",
-    [switch]$SkipPublish
+    [switch]$SkipPublish,
+    [switch]$Installer
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,4 +69,27 @@ Compress-Archive -Path (Join-Path $publishDir "*") -DestinationPath $zip -Compre
 
 $size = (Get-Item $zip).Length / 1MB
 Write-Host ("打包完成：{0}（{1:N1} MB）" -f $zip, $size)
+
+if ($Installer) {
+    # 安装包依赖 Inno Setup 6（iscc），缺失时只提示不失败
+    $iscc = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+    if (-not $iscc) {
+        foreach ($candidate in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe")) {
+            if (Test-Path $candidate) { $iscc = $candidate; break }
+        }
+    }
+
+    if (-not $iscc) {
+        Write-Host "未找到 Inno Setup（iscc），跳过安装包。安装后执行：iscc tools/installer-xcoder.iss"
+    }
+    else {
+        $iss = Join-Path $PSScriptRoot "installer-xcoder.iss"
+        Write-Host "生成安装包…"
+        & $iscc $iss "/DAppVersion=$version"
+
+        if ($LASTEXITCODE -ne 0) { Write-Host "安装包生成失败，退出码 $LASTEXITCODE（压缩包已就绪）" }
+        else { Write-Host "安装包完成：$releaseDir\XCoder-Setup-$version-$Runtime.exe" }
+    }
+}
+
 exit 0

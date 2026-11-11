@@ -52,5 +52,32 @@ tar -czf "$ARCHIVE" -C "$PUBLISH_DIR" .
 echo "打包完成：$ARCHIVE（$(du -h "$ARCHIVE" | cut -f1)）"
 
 if [ -n "${MAKE_APPIMAGE:-}" ]; then
-  echo "提示：AppImage/deb/rpm 需要在 CI 中借助 linuxdeploy 与 fpm，本脚本只产出通用 tar.gz。"
+  # AppImage：依赖 linuxdeploy（https://github.com/linuxdeploy/linuxdeploy）
+  if command -v linuxdeploy >/dev/null 2>&1; then
+    echo "生成 AppImage…"
+    linuxdeploy --appdir "$PUBLISH_DIR/AppDir" --executable "$PUBLISH_DIR/XCoder" \
+      --desktop-file "$ROOT/tools/xcoder.desktop" --icon-file "$ROOT/XCoder.App/Assets/leaf.png" \
+      --output appimage
+    mv ./*.AppImage "$RELEASE_DIR/" 2>/dev/null || true
+    echo "AppImage 完成：$(ls "$RELEASE_DIR"/*.AppImage 2>/dev/null || echo '未生成')"
+  else
+    echo "提示：未找到 linuxdeploy，跳过 AppImage。"
+  fi
 fi
+
+if [ -n "${MAKE_PACKAGES:-}" ]; then
+  # deb/rpm：依赖 fpm（gem install fpm）
+  if command -v fpm >/dev/null 2>&1; then
+    echo "生成 deb/rpm…"
+    fpm -s dir -t deb -n xcoder -v "$VERSION" --prefix /opt/xcoder \
+      -d libx11-6 -d libice6 -d libsm6 -d libfontconfig1 \
+      --description "码神工具（NewLife.XCoder）" "$PUBLISH_DIR"
+    fpm -s dir -t rpm -n xcoder -v "$VERSION" --prefix /opt/xcoder \
+      --description "码神工具（NewLife.XCoder）" "$PUBLISH_DIR"
+    mv ./*.deb ./*.rpm "$RELEASE_DIR/" 2>/dev/null || true
+    echo "deb/rpm 完成：$(ls "$RELEASE_DIR"/*.deb "$RELEASE_DIR"/*.rpm 2>/dev/null | wc -l) 个文件"
+  else
+    echo "提示：未找到 fpm，跳过 deb/rpm。安装：gem install fpm"
+  fi
+fi
+

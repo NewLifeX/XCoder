@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=码神工具
+Name[en]=XCoder
+Comment=NewLife developer toolbox
+Comment[zh_CN]=码神工具：开发、网络、工业与效率工具合集
+Exec=XCoder
+Icon=xcoder
+Terminal=false
+Categories=Development;Utility;
+StartupWMClass=XCoder
