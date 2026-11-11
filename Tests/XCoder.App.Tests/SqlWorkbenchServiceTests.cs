@@ -63,4 +63,62 @@ public class SqlWorkbenchServiceTests
     [DisplayName("空 SQL 抛 ArgumentException")]
     public void Empty_Sql_Throws()
         => Assert.Throws<ArgumentException>(() => SqlWorkbenchService.Execute("Data Source=:memory:", "  "));
+
+    [Fact]
+    [DisplayName("建表后可列出架构对象（表与视图）")]
+    public void ListObjects_SQLite()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "xcoder-sql-" + Guid.NewGuid().ToString("N") + ".db");
+        var conn = "Data Source=" + path;
+        try
+        {
+            SqlWorkbenchService.Execute(conn, "Create Table Members(ID Integer Primary Key, Name Text)");
+            SqlWorkbenchService.Execute(conn, "Create View VMembers As Select * From Members");
+
+            var list = SqlWorkbenchService.ListObjects(conn);
+
+            Assert.Contains("Members", list);
+            Assert.Contains("VMembers", list);
+            Assert.DoesNotContain(list, e => e.StartsWith("sqlite_"));
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
+    [DisplayName("架构查询空连接串抛异常")]
+    public void ListObjects_Empty_Throws()
+        => Assert.Throws<ArgumentException>(() => SqlWorkbenchService.ListObjects("  "));
+
+    [Fact]
+    [DisplayName("结果集导出 CSV 带表头并转义特殊字符")]
+    public void ToCsv_Works()
+    {
+        using var table = new DataTable();
+        table.Columns.Add("ID", typeof(Int32));
+        table.Columns.Add("Name", typeof(String));
+        table.Rows.Add(1, "张三");
+        table.Rows.Add(2, "李,四");
+        table.Rows.Add(3, DBNull.Value);
+
+        var csv = SqlWorkbenchService.ToCsv(table);
+        var lines = csv.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal("ID,Name", lines[0]);
+        Assert.Equal("1,张三", lines[1]);
+        Assert.Equal("2,\"李,四\"", lines[2]);
+        Assert.Equal("3,", lines[3]);
+    }
+
+    [Fact]
+    [DisplayName("空结果集导出为空文本")]
+    public void ToCsv_Empty()
+    {
+        Assert.Equal("", SqlWorkbenchService.ToCsv(null));
+
+        using var table = new DataTable();
+        Assert.Equal("", SqlWorkbenchService.ToCsv(table));
+    }
 }

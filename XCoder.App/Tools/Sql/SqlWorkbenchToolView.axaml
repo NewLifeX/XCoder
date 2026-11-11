@@ -11,8 +11,14 @@
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="连接串" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Name="ConnBox" Width="560" PlaceholderText="Data Source=xcoder.db" />
+                        <TextBox Name="ConnBox" Width="520" PlaceholderText="Data Source=xcoder.db" />
                         <Button Name="SampleButton" Classes="secondary" Content="填入示例" />
+                        <Button Name="SchemaButton" Classes="secondary" Content="刷新架构" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="架构" Classes="dim" VerticalAlignment="Center" />
+                        <ComboBox Name="ObjectBox" Width="420" PlaceholderText="连接后点击「刷新架构」列出表与视图" />
                     </StackPanel>
 
                     <TextBlock Text="SQL" Classes="dim" />
@@ -22,6 +28,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Name="RunButton" Classes="primary" Content="执行" />
                         <Button Name="ClearButton" Classes="secondary" Content="清空结果" />
+                        <Button Name="ExportButton" Classes="secondary" Content="导出 CSV" />
                         <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
                     </StackPanel>
 
