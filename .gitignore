@@ -43,3 +43,6 @@ bld/
 /lib
 .DS_Store
 .vscode/settings.json
+
+# 会话临时目录（截图、方案草稿等）
+.tmp/

@@ -19,11 +19,12 @@
     <LangVersion>latest</LangVersion>
     <OutputPath>..\Bin\XCoder</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ApplicationIcon>Assets\leaf.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\XCoder.png" />
-    <AvaloniaResource Include="Assets\XCoder.ico" />
+    <AvaloniaResource Include="Assets\leaf.png" />
+    <AvaloniaResource Include="Assets\leaf.ico" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.1" />

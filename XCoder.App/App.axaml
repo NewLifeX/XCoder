@@ -15,7 +15,7 @@
     </Application.Styles>
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon Icon="/Assets/XCoder.ico" ToolTipText="码神工具">
+            <TrayIcon Icon="/Assets/leaf.ico" ToolTipText="码神工具">
                 <TrayIcon.Menu>
                     <NativeMenu>
                         <NativeMenuItem Header="显示主窗口" Click="OnTrayShow" />

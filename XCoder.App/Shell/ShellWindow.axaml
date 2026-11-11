@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="NewLife.XCoder.Shell.ShellWindow"
         Title="码神工具"
-        Icon="avares://XCoder/Assets/XCoder.png"
+        Icon="avares://XCoder/Assets/leaf.png"
         Width="1100" Height="620"
         MinWidth="860" MinHeight="560"
         WindowStartupLocation="CenterScreen"
@@ -27,10 +27,8 @@
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,0"
                             VerticalAlignment="Center" Spacing="10">
-                    <Border Width="36" Height="36" CornerRadius="12" Background="{DynamicResource Accent}">
-                        <TextBlock Text="X" Foreground="White" FontWeight="Bold" FontSize="17"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Image Width="34" Height="34" Source="avares://XCoder/Assets/leaf.png"
+                           VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="码神工具" FontSize="14" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" />
