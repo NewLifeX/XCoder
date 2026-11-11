@@ -28,6 +28,9 @@ public partial class App : Application
 
             desktop.MainWindow = new ShellWindow();
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+
+            // 重复启动时把已有窗口拎到最前
+            if (Program.Single != null) Program.Single.ActivateRequested += () => Dispatcher.UIThread.Post(ShowMainWindow);
         }
 
         base.OnFrameworkInitializationCompleted();

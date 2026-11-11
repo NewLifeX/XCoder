@@ -1,24 +1,34 @@
 ﻿using System.Text;
-using System.Threading;
 using Avalonia;
 using NewLife;
 using NewLife.Log;
+using NewLife.XCoder.Services;
 using Stardust;
 
 namespace NewLife.XCoder;
 
 class Program
 {
-    /// <summary>单实例互斥体。进程退出时由系统回收，不需要手工释放</summary>
-    private static Mutex? _mutex;
+    /// <summary>单实例服务。首实例监听管道，后启动的实例唤醒首实例后退出</summary>
+    private static SingleInstanceService? _single;
+
+    /// <summary>单实例服务（供外壳订阅激活请求）</summary>
+    internal static SingleInstanceService? Single => _single;
 
     public static void Main(String[] args)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-        // 单实例：已有实例在运行则直接退出，避免托盘里出现多个图标
-        _mutex = new Mutex(true, "NewLife.XCoder.SingleInstance", out var createdNew);
-        if (!createdNew) return;
+        // 单实例：已有实例在运行则唤醒它并退出，避免托盘里出现多个图标
+        _single = new SingleInstanceService();
+        if (!_single.IsFirst)
+        {
+            _single.NotifyExisting();
+            _single.Dispose();
+            return;
+        }
+
+        _single.StartServer();
 
         MachineInfo.RegisterAsync();
 
