@@ -35,34 +35,26 @@ public partial class CoordToolView : UserControl
 
     private void OnBatch(Object? sender, RoutedEventArgs e)
     {
-        var text = BatchInput.Text ?? "";
-        var lines = text.Replace("\r\n", "\n").Split('\n');
-        var sb = new StringBuilder();
-        var ok = 0;
-        var fail = 0;
+        CoordBatch.Parse(BatchInput.Text, out var points, out var failedLines);
 
-        foreach (var line in lines)
+        if (points.Count == 0)
         {
-            var item = line.Trim();
-            if (item.Length == 0) continue;
-
-            var parts = item.Split([',', '，', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 2 || !TryParse(parts[0], out var lng) || !TryParse(parts[1], out var lat))
-            {
-                sb.AppendLine("解析失败：" + item);
-                fail++;
-                continue;
-            }
-
-            var (x, y) = CoordConverter.Convert(lng, lat, From, To);
-            sb.AppendLine($"{x:F6},{y:F6}");
-            ok++;
+            BatchOutput.Text = "";
+            BatchStatus.Text = failedLines.Count == 0 ? "请输入坐标" : $"全部解析失败（{failedLines.Count} 行）";
+            BatchStatus.Classes.Set("error", true);
+            BatchStatus.Classes.Set("ok", false);
+            return;
         }
 
-        BatchOutput.Text = sb.ToString().TrimEnd();
-        BatchStatus.Text = $"成功 {ok} 条，失败 {fail} 条";
-        BatchStatus.Classes.Set("error", fail > 0);
-        BatchStatus.Classes.Set("ok", fail == 0 && ok > 0);
+        var rows = CoordBatch.Convert(points, From, To);
+        BatchOutput.Text = CoordBatch.ToCsv(rows, CoordConverter.Normalize(From), CoordConverter.Normalize(To)).TrimEnd();
+
+        var text = failedLines.Count == 0
+            ? $"成功 {rows.Count} 条"
+            : $"成功 {rows.Count} 条，失败 {failedLines.Count} 行（行号 {String.Join('、', failedLines)}）";
+        BatchStatus.Text = text;
+        BatchStatus.Classes.Set("error", failedLines.Count > 0);
+        BatchStatus.Classes.Set("ok", failedLines.Count == 0);
     }
 
     private void SetResult(String text, Boolean error)
