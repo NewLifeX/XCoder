@@ -3,91 +3,157 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        xmlns:models="clr-namespace:NewLife.XCoder.Models"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.ApiDiscoverWindow"
         x:DataType="vm:ApiDiscoverViewModel"
-        Title="API 服务发现" Width="800" Height="600"
+        Title="API 服务发现" Width="1280" Height="820"
         WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <!-- 单元格左右内边距，行内不再加 padding，避免列宽计算与表头错位 -->
+        <Thickness x:Key="TableViewCellPadding">10,0</Thickness>
+    </Window.Resources>
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
-            <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
         </Style>
-        <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="Margin" Value="2"/>
+
+        <!-- 表格按设计稿样式：表头 bg-surface-2 + text-secondary，行悬停 bg-hover，选中 accent-soft -->
+        <Style Selector="TableView">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
         </Style>
-        <Style Selector="Border.GroupBorder">
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+        <Style Selector="TableView /template/ ScrollViewer#PART_ScrollViewer /template/ DockPanel#ContentPanel > Border">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="TableViewColumnHeader">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+        </Style>
+        <Style Selector="TableViewRow">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
+        </Style>
+        <Style Selector="TableViewRow /template/ Border#Border">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="TableViewRow:pointerover /template/ Border#Border">
+            <Setter Property="Background" Value="{DynamicResource BgHover}"/>
+        </Style>
+        <Style Selector="TableViewRow:selected /template/ Border#Border">
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Accent}"/>
+        </Style>
+        <Style Selector="TableViewCell">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="2*"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid x:Name="RootPanel" Margin="12" RowDefinitions="Auto,Auto,2*,*" RowSpacing="8">
+        <!-- 标题 -->
+        <StackPanel Grid.Row="0" Spacing="2">
+            <TextBlock Text="API 服务发现" Classes="sectionTitle" />
+            <TextBlock Text="向局域网广播，或按目标地址探测 NewLife ApiServer；表格列出设备全部接口信息，选中行可查看原始应答、复制地址或转到 API 调试。"
+                       Classes="dim" TextWrapping="Wrap" />
+        </StackPanel>
 
         <!-- 配置 -->
-        <Border Grid.Row="0" Classes="GroupBorder">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="80"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="160"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Text="端口" VerticalAlignment="Center" Margin="4,2"/>
-                <TextBox Grid.Column="1" Text="{Binding Port}" Classes="ConfigTextBox"/>
-                <TextBlock Grid.Column="2" Text="目标 IP" VerticalAlignment="Center" Margin="8,2,4,2"/>
+        <Border Grid.Row="1" Classes="panel" Padding="10,8">
+            <Grid ColumnDefinitions="Auto,72,Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Text="端口" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Text="{Binding Port}" Classes="ConfigTextBox" />
+                <TextBlock Grid.Column="2" Text="目标 IP" Classes="fieldLabel" />
                 <TextBox Grid.Column="3" Text="{Binding TargetIp}" Classes="ConfigTextBox"
-                         PlaceholderText="留空则局域网广播"/>
-                <Button Grid.Column="4" Content="扫描" Command="{Binding ScanCommand}" Classes="ActionButton" Width="80" Margin="4,0"/>
-                <StackPanel Grid.Column="5" Orientation="Horizontal">
-                    <Button Content="清空服务" Command="{Binding ClearServicesCommand}" Classes="ActionButton" Width="80"/>
-                    <Button Content="清空日志" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80"/>
-                </StackPanel>
+                         PlaceholderText="留空=局域网广播；可填 192.168.1.5、192.168.1.0/24、10.0.0.1-10.0.0.20，多项用逗号分隔" />
+                <Button Grid.Column="4" Content="扫描" Command="{Binding ScanCommand}" IsEnabled="{Binding !IsScanning}" Classes="primary" />
+                <Button Grid.Column="5" Content="停止" Command="{Binding CancelCommand}" IsEnabled="{Binding IsScanning}" Classes="secondary" />
+                <Button Grid.Column="6" Content="清空服务" Command="{Binding ClearServicesCommand}" Classes="secondary" />
+                <Button Grid.Column="7" Content="清空日志" Command="{Binding ClearLogCommand}" Classes="secondary" />
+                <Button Grid.Column="8" Name="ExportButton" Content="导出 CSV" Classes="secondary" />
             </Grid>
         </Border>
 
-        <!-- 服务列表 -->
-        <Grid Grid.Row="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <TextBlock Text="发现的服务" FontWeight="Bold" Margin="4,2"/>
-            <ListBox Grid.Row="1" ItemsSource="{Binding Services}" Margin="0,4"
-                     BorderThickness="1" BorderBrush="#D0D0D0">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="120"/>
-                                <ColumnDefinition Width="80"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Name}" Margin="4,2"/>
-                            <TextBlock Grid.Column="1" Text="{Binding RemoteIP}" Margin="4,2"/>
-                            <TextBlock Grid.Column="2" Text="{Binding Port}" Margin="4,2"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </Grid>
+        <!-- 服务表：卡片式，表体贴边，表头与面板头分层 -->
+        <Border Grid.Row="2" Classes="panel" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="12,10,12,9">
+                    <TextBlock Text="信息" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Classes="chip" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Services.Count, StringFormat='{}{0} 个服务'}" Classes="chipText" />
+                    </Border>
+                    <TextBlock Grid.Column="3" Text="{Binding Status}" Classes="dim" VerticalAlignment="Center" />
+                </Grid>
+                <Border Grid.Row="1" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0">
+                    <Panel>
+                        <TableView Name="ServiceGrid" ItemsSource="{Binding Services}"
+                                   SelectedItem="{Binding SelectedService, Mode=TwoWay}"
+                                   CanUserResizeColumns="True" Background="Transparent" BorderThickness="0">
+                            <TableView.Columns>
+                                <TableViewColumn Header="Id" Binding="{Binding Id}" Width="80" />
+                                <TableViewColumn Header="Name" Width="110">
+                                    <TableViewColumn.CellTemplate>
+                                        <DataTemplate x:DataType="models:ApiServiceInfo">
+                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
+                                <TableViewColumn Header="LocalIP" Binding="{Binding LocalIP}" Width="170" />
+                                <TableViewColumn Header="MachineName" Binding="{Binding MachineName}" Width="110" />
+                                <TableViewColumn Header="FileVersion" Binding="{Binding FileVersion}" Width="100" />
+                                <TableViewColumn Header="OS" Binding="{Binding OS}" Width="190" />
+                                <TableViewColumn Header="RemoteIP" Binding="{Binding RemoteIP}" Width="100" />
+                                <TableViewColumn Header="Time" Binding="{Binding TimeText}" Width="140" />
+                                <TableViewColumn Header="Code" Binding="{Binding Code}" Width="90" />
+                                <TableViewColumn Header="Address" Binding="{Binding ServerAddress}" Width="*" MinWidth="160" />
+                            </TableView.Columns>
+                        </TableView>
+                        <StackPanel IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" Spacing="4"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="🔎" FontSize="26" HorizontalAlignment="Center" />
+                            <TextBlock Text="尚未发现服务" Classes="dim" HorizontalAlignment="Center" />
+                            <TextBlock Text="点击上方「扫描」探测局域网中的 ApiServer" Classes="dim" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Panel>
+                </Border>
+            </Grid>
+        </Border>
 
-        <!-- 日志 -->
-        <TextBox Grid.Row="2" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True"
-                 FontFamily="Consolas" FontSize="12" MinHeight="100" Margin="0,4"
-                 BorderThickness="1" BorderBrush="#D0D0D0"/>
+        <!-- 原始应答与日志 -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Border Classes="panel" Padding="10,8">
+                <Grid RowDefinitions="Auto,*" RowSpacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="原始应答" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Name="CopyAddressButton" Content="复制地址" Classes="secondary" Padding="10,4" FontSize="12" />
+                            <Button Name="CopyJsonButton" Content="复制 JSON" Classes="secondary" Padding="10,4" FontSize="12" />
+                            <Button Name="OpenApiDebugButton" Content="API 调试" Classes="primary" Padding="10,4" FontSize="12" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Row="1" Classes="editor" MinHeight="0">
+                        <TextBox Name="RawJsonBox" Text="{Binding SelectedService.RawJson}" IsReadOnly="True" AcceptsReturn="True"
+                                 TextWrapping="NoWrap" PlaceholderText="选中上方服务后显示 Api/Info 原始应答" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel" Padding="10,8">
+                <Grid RowDefinitions="Auto,*" RowSpacing="4">
+                    <TextBlock Text="扫描日志" FontWeight="SemiBold" />
+                    <Border Grid.Row="1" Classes="editor" MinHeight="0">
+                        <TextBox Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

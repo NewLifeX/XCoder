@@ -7,6 +7,7 @@ using NewLife.Log;
 using NewLife.Net;
 using NewLife.Remoting;
 using NewLife.Threading;
+using NewLife.XCoder.Services;
 using NewLife.XCoder.Tools.Net;
 
 namespace NewLife.XCoder.ViewModels;
@@ -14,6 +15,25 @@ namespace NewLife.XCoder.ViewModels;
 /// <summary>API 调试工具 ViewModel</summary>
 public partial class ApiDebugViewModel : ObservableObject
 {
+    #region 构造
+    /// <summary>实例化 API 调试 ViewModel</summary>
+    public ApiDebugViewModel()
+    {
+        // 从 API 发现跳转过来时，带上目标地址并切到客户端模式
+        if (ApiDebugLaunch.Attach(this) is { } request) Apply(request);
+    }
+
+    /// <summary>应用外部传入的启动请求</summary>
+    /// <param name="request">启动请求</param>
+    public void Apply(ApiDebugRequest request)
+    {
+        if (request == null || request.Address.IsNullOrEmpty()) return;
+
+        Address = request.Address;
+        if (request.ClientMode) SelectedModeIndex = 1;
+    }
+    #endregion
+
     #region 属性
     private ApiServer? _server;
     private ApiClient? _client;
