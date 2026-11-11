@@ -88,13 +88,19 @@
                       <div class="field">
                         <label class="label">界面语言</label>
                         <select class="select">
-                          <option>简体中文（zh-Hans）</option>
-                          <option>繁體中文（zh-Hant）</option>
-                          <option>English（en）</option>
-                          <option>日本語（ja）</option>
-                          <option>한국어（ko）</option>
-                          <option>Deutsch / Français / Español / Português / Русский / العربية</option>
+                          <option>简体中文（zh-CN）</option>
+                          <option>繁體中文（zh-TW）</option>
+                          <option>English（en-US）</option>
+                          <option>日本語（ja-JP）</option>
+                          <option>한국어（ko-KR）</option>
+                          <option>Deutsch（de-DE）</option>
+                          <option>Français（fr-FR）</option>
+                          <option>Español（es-ES）</option>
+                          <option>Português（pt-BR）</option>
+                          <option>Русский（ru-RU）</option>
+                          <option>العربية（ar-SA）</option>
                         </select>
+                        <div class="dim" style="font-size:var(--fs-2xs);margin-top:.35rem">11 种语言词表驱动，键缺失时回退简体中文；语言偏好写入配置目录。</div>
                       </div>
                       <div class="field">
                         <label class="label">日期与数字格式</label>
@@ -142,7 +148,15 @@
                   </div>
                   <div class="field">
                     <label class="label">敏感信息</label>
-                    <div class="dim" style="font-size:var(--fs-2xs);line-height:1.7">连接串密码与密钥保存在系统凭据存储（Windows DPAPI / macOS Keychain / Linux Secret Service），配置文件中只保留引用。</div>
+                    <div class="dim" style="font-size:var(--fs-2xs);line-height:1.7">连接串密码与密钥经 AES-256 本机绑定加密后存入 credentials.dat（Windows 后续接 DPAPI，Linux/macOS 后续接钥匙串）；界面只展示键名，不回显明文。</div>
+                  </div>
+                  <div class="field">
+                    <label class="label">本地凭据</label>
+                    <div class="row">
+                      <span class="chip">3 项：mysql.prod、redis、ssh.dev</span>
+                      <button class="btn sm">刷新列表</button>
+                      <button class="btn sm">清空凭据</button>
+                    </div>
                   </div>
                 </div>
               </section>
