@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Dbc.DbcToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="1100" HorizontalAlignment="Left">
+            <TextBlock Text="CAN DBC 查看器" Classes="sectionTitle" />
+            <TextBlock Text="解析 DBC 报文与信号定义，并按十六进制报文解码物理值（支持 Intel / Motorola 与有符号信号）。"
+                       Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Name="PathBox" Width="560" Watermark="选择 .dbc 文件" />
+                        <Button Name="BrowseButton" Classes="secondary" Content="选择文件" />
+                        <Button Name="ParseButton" Classes="primary" Content="解析" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="260,*" ColumnSpacing="12" Height="420">
+                        <Border Classes="panel">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="36" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="报文" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center" />
+                                <ListBox Name="MessageList" Grid.Row="1" />
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+                            <TextBlock Name="MessageTitle" Text="选择左侧报文查看信号" FontWeight="SemiBold" />
+                            <TextBox Name="SignalBox" Grid.Row="1" AcceptsReturn="True" IsReadOnly="True"
+                                     FontFamily="Consolas" TextWrapping="NoWrap" />
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="报文数据（HEX）" Classes="dim" VerticalAlignment="Center" />
+                                <TextBox Name="PayloadBox" Width="360" Watermark="如 01 A2 3F 00 00 00 00 00" />
+                                <Button Name="DecodeButton" Classes="primary" Content="解码" />
+                            </StackPanel>
+                            <TextBox Name="DecodeBox" Grid.Row="3" Height="120" AcceptsReturn="True"
+                                     IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

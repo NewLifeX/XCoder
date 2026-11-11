@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NewLife;
 using NewLife.XCoder.Tools.Coord;
 using NewLife.XCoder.Tools.Crypto;
+using NewLife.XCoder.Tools.Dbc;
 using NewLife.XCoder.Tools.FileEncoding;
 using NewLife.XCoder.Tools.Folder;
 using NewLife.XCoder.Tools.Md5;
@@ -52,7 +53,7 @@ public static class ToolRegistry
 
         // 工业与设备
         new("can", "CAN 调试", "CAN 报文收发、周期发送与过滤，需硬件通道", "ind", "🚌", null, ["CAN", "报文"]),
-        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", null, ["DBC", "J1939"]),
+        new("dbc", "CAN DBC 查看器", "DBC 解析、信号解码与 J1939 支持", "ind", "📄", typeof(DbcToolView), ["DBC", "J1939"]),
         new("mbmaster", "Modbus Master", "批量寄存器读写与设备模板", "ind", "🔧", null, ["Modbus", "主站"]),
         new("mbslave", "Modbus Slave", "从站模拟，供上位机联调", "ind", "🔧", null, ["Modbus", "从站"]),
         new("io", "I/O 控制", "Modbus I/O 模块读写与状态监控", "ind", "⚡", typeof(IoControlWindow), ["IO", "继电器"]),
