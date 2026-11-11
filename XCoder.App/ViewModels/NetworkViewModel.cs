@@ -12,6 +12,7 @@ using NewLife.Data;
 using NewLife.Log;
 using NewLife.Net;
 using NewLife.Threading;
+using NewLife.XCoder.Tools.Net;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -294,8 +295,8 @@ public partial class NetworkViewModel : ObservableObject
 
         if (ShowReceiveString)
         {
-            var line = e.Packet.ToStr();
-            WriteLog(line);
+            var line = NetDebugFormatter.FormatReceive(e.Packet.ToArray(), true, true);
+            if (!line.IsNullOrEmpty()) WriteLog(line);
         }
 
         ReceivedBytes += e.Packet.Total;
@@ -319,8 +320,24 @@ public partial class NetworkViewModel : ObservableObject
         if (sleep <= 0) sleep = 1;
 
         // 处理换行
-        str = str.Replace("\n", "\r\n");
-        var buf = HexSend ? str.ToHex() : str.GetBytes();
+        Byte[] buf;
+        try
+        {
+            buf = NetDebugFormatter.BuildPayload(str, HexSend);
+        }
+        catch (ArgumentException ex)
+        {
+            WriteLog(ex.Message);
+            return;
+        }
+
+        if (buf.Length == 0)
+        {
+            WriteLog("发送内容为空");
+            return;
+        }
+
+        WriteLog($"发[{buf.Length}] {NetDebugFormatter.ToHexText(buf)}");
         var pk = new ArrayPacket(buf);
 
         if (_client != null)
