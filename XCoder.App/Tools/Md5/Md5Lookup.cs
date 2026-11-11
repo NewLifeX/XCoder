@@ -74,7 +74,7 @@ public static class Md5Lookup
         if (html.IsNullOrWhiteSpace()) return null;
 
         // 在线库把结果放在 <em class="long-content string">明文</em>
-        var match = Regex.Match(html!, "class=\"long-content string\"[^>]*>(?<v>[^<]+)</", RegexOptions.IgnoreCase);
+        var match = System.Text.RegularExpressions.Regex.Match(html!, "class=\"long-content string\"[^>]*>(?<v>[^<]+)</", RegexOptions.IgnoreCase);
         if (match.Success)
         {
             var value = match.Groups["v"].Value.Trim();

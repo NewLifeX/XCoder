@@ -45,12 +45,15 @@ public class PlatformCapabilitiesTests
     }
 
     [Fact]
-    [DisplayName("凭据保存在非 Windows 平台声明为不可用")]
+    [DisplayName("凭据保存在三平台均可用（本机绑定加密兜底）")]
     public void Build_Credential_PerPlatform()
     {
         Assert.True(PlatformCapabilities.Build(true, false, false).First(e => e.Key == "credential").Supported);
-        Assert.False(PlatformCapabilities.Build(false, true, false).First(e => e.Key == "credential").Supported);
-        Assert.False(PlatformCapabilities.Build(false, false, true).First(e => e.Key == "credential").Supported);
+        Assert.True(PlatformCapabilities.Build(false, true, false).First(e => e.Key == "credential").Supported);
+        Assert.True(PlatformCapabilities.Build(false, false, true).First(e => e.Key == "credential").Supported);
+
+        // 不支持系统钥匙串的平台要说清楚当前用的是什么
+        Assert.Contains("AES", PlatformCapabilities.Build(false, true, false).First(e => e.Key == "credential").Reason);
     }
 
     [Fact]

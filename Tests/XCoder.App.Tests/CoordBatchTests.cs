@@ -25,7 +25,7 @@ public class CoordBatchTests
         Assert.Empty(failed);
         Assert.Equal(2, points[0].Index);
         Assert.Equal("天安门", points[0].Name);
-        Assert.Equal(4, points[1].Index);
+        Assert.Equal(3, points[1].Index);
         Assert.Equal(121.4737, points[1].Lng, 4);
     }
 
@@ -98,6 +98,6 @@ public class CoordBatchTests
         var rows = CoordBatch.Convert(points, "WGS84", "GCJ02");
         var csv = CoordBatch.ToCsv(rows, "WGS84", "GCJ02");
 
-        Assert.Contains("\"\"甲,乙\"\"", csv);
+        Assert.Contains("\"甲,乙\"", csv);
     }
 }

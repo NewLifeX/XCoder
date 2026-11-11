@@ -39,7 +39,7 @@ public static class CoordBatch
             var line = lines[i].Trim().Trim('\r');
             if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
 
-            var parts = line.Split(',', StringSplitOptions.None);
+            var parts = SplitFields(line);
             if (parts.Length < 2)
             {
                 failed.Add(i + 1);
@@ -56,6 +56,59 @@ public static class CoordBatch
             var name = parts.Length > 2 ? parts[2].Trim() : "";
             list.Add(new CoordPoint(i + 1, lng, lat, name));
         }
+    }
+
+    /// <summary>按逗号拆分字段，支持双引号包裹（名称里带逗号时必用）</summary>
+    /// <param name="line">一整行</param>
+    /// <returns>字段数组</returns>
+    public static String[] SplitFields(String? line)
+    {
+        var list = new List<String>();
+        if (line == null) return [];
+
+        var sb = new StringBuilder();
+        var inQuotes = false;
+        for (var i = 0; i < line.Length; i++)
+        {
+            var ch = line[i];
+            if (inQuotes)
+            {
+                if (ch == '"')
+                {
+                    // 连续两个引号表示一个转义引号
+                    if (i + 1 < line.Length && line[i + 1] == '"')
+                    {
+                        sb.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        inQuotes = false;
+                    }
+                }
+                else
+                {
+                    sb.Append(ch);
+                }
+            }
+            else if (ch == '"')
+            {
+                inQuotes = true;
+            }
+            else if (ch == ',')
+            {
+                list.Add(sb.ToString());
+                sb.Clear();
+            }
+            else
+            {
+                sb.Append(ch);
+            }
+        }
+
+        list.Add(sb.ToString());
+
+        return [.. list];
     }
 
     /// <summary>批量转换</summary>
