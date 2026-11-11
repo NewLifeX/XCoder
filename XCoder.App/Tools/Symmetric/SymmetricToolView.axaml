@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NewLife.XCoder.Tools.Symmetric.SymmetricToolView">
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="12" MaxWidth="920" HorizontalAlignment="Left">
+            <TextBlock Text="对称加密" Classes="sectionTitle" />
+            <TextBlock Text="AES-256 / DES，CBC 模式 + PKCS7 填充；密钥与向量不足自动补零。"
+                       Classes="dim" />
+
+            <Border Classes="panel" Padding="16">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="算法" Classes="dim" VerticalAlignment="Center" />
+                        <ComboBox Name="AlgorithmBox" Width="120" SelectedIndex="0">
+                            <ComboBoxItem Content="AES" />
+                            <ComboBoxItem Content="DES" />
+                        </ComboBox>
+                        <CheckBox Name="HexBox" Content="使用十六进制" FontSize="12" />
+                        <Button Name="EncryptButton" Classes="primary" Content="加密" Margin="12,0,0,0" />
+                        <Button Name="DecryptButton" Classes="secondary" Content="解密" />
+                        <Button Name="ClearButton" Classes="secondary" Content="清空" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="密钥" Classes="dim" />
+                            <TextBox Name="KeyBox" Watermark="AES 建议 32 字节，DES 建议 8 字节" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="向量 IV" Classes="dim" />
+                            <TextBox Name="IvBox" Watermark="AES 16 字节，DES 8 字节" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Classes="panel" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="输入" FontWeight="SemiBold" />
+                        <TextBox Name="InputBox" AcceptsReturn="True" Height="220"
+                                 TextWrapping="Wrap" Watermark="明文或密文" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="panel" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="输出" FontWeight="SemiBold" />
+                        <TextBox Name="OutputBox" AcceptsReturn="True" Height="220"
+                                 TextWrapping="Wrap" IsReadOnly="True" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Name="StatusText" Classes="dim" Text="等待操作" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

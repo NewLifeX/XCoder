@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:NewLife.XCoder.Shell"
+        x:Class="NewLife.XCoder.Shell.CommandPaletteWindow"
+        Title="命令面板"
+        Width="640" Height="460"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BgSurface}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,0,0,1"
+                Padding="14,8">
+            <TextBox Name="Input" Watermark="搜索工具或输入命令…"
+                     FontSize="16" BorderThickness="0" Background="Transparent" />
+        </Border>
+
+        <ListBox Name="List" Grid.Row="1" Margin="8">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="shell:ToolDescriptor">
+                    <StackPanel Spacing="2" Margin="4,4">
+                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Description}" FontSize="10"
+                                   Foreground="{DynamicResource TextTertiary}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Grid.Row="2" Margin="16,6" FontSize="10"
+                   Foreground="{DynamicResource TextTertiary}"
+                   Text="↑↓ 选择 · Enter 打开 · Esc 关闭" />
+    </Grid>
+</Window>

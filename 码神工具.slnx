@@ -16,9 +16,9 @@
   <Project Path="A2Lib/A2Lib.csproj" />
   <Project Path="CrazyCoder/CoderWpf.csproj" />
   <Project Path="XCoder/CrazyCoder.csproj" />
-  <Project Path="XCoderAv/XCoderAv.csproj" />
+  <Project Path="XCoder.App/XCoder.App.csproj" />
   <Project Path="XCoderLinux/XCoderLinux.csproj" />
-  <Project Path="XCoderMac/XCoderMac.csproj" />
   <Project Path="Tests/XCoder.Tests/XCoder.Tests.csproj" />
+  <Project Path="Tests/XCoder.App.Tests/XCoder.App.Tests.csproj" />
   <Project Path="xDesktopInfo/xDesktopInfo.csproj" />
 </Solution>

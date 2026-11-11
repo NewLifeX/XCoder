@@ -1,0 +1,730 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using NewLife;
+using NewLife.Log;
+using NewLife.XCoder.Services;
+
+namespace NewLife.XCoder.Shell;
+
+/// <summary>统一工作台外壳：导航、工作台首页、标签与浮动窗口、状态栏</summary>
+public partial class ShellWindow : Window
+{
+    private readonly List<ToolSession> _sessions = [];
+    private readonly Dictionary<String, Button> _categoryButtons = [];
+    private ToolSession? _active;
+    private String _view = "home";
+    private String _category = "";
+    private String _keyword = "";
+    private Boolean _returning;
+    private Boolean _initialized;
+
+    /// <summary>实例化外壳</summary>
+    public ShellWindow()
+    {
+        InitializeComponent();
+
+        KeyDown += OnWindowKeyDown;
+        BuildCategories();
+        UpdateNav();
+        UpdateThemeUi();
+        ThemeService.Changed += _ => UpdateThemeUi();
+
+        // 主题资源需在窗口挂载后才能解析，工作台内容延迟到 Opened 构建
+        Opened += (_, _) =>
+        {
+            if (_initialized) return;
+            _initialized = true;
+            BuildHome();
+            UpdateOpenPanel();
+            ShowHome("工作台", "全部工具 · 35 个");
+
+            // 冒烟：dotnet run -- --smoke-open 打开数据建模，验证标签宿主
+            var args = Environment.GetCommandLineArgs();
+            if (args.Contains("--smoke-open")) OpenTool(ToolRegistry.Tools[0]);
+            if (args.Contains("--smoke-dark")) ThemeService.Apply("dark", false);
+            foreach (var arg in args)
+            {
+                if (!arg.StartsWith("--open=", StringComparison.OrdinalIgnoreCase)) continue;
+                var tool = ToolRegistry.Find(arg[7..]);
+                if (tool != null) OpenTool(tool);
+            }
+        };
+    }
+
+    #region 导航
+    private void BuildCategories()
+    {
+        foreach (var category in ToolRegistry.Categories)
+        {
+            var count = ToolRegistry.GetByCategory(category.Key).Count;
+            var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            panel.Children.Add(new TextBlock { Text = category.Icon, FontSize = 14 });
+            panel.Children.Add(new TextBlock { Text = category.Title, VerticalAlignment = VerticalAlignment.Center });
+            panel.Children.Add(new TextBlock
+            {
+                Text = count.ToString(),
+                FontSize = 10,
+                Opacity = 0.6,
+                Margin = new Thickness(10, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+
+            var button = new Button { Content = panel, Classes = { "nav" } };
+            button.Click += (_, _) =>
+            {
+                _category = category.Key;
+                _view = "home";
+                _keyword = "";
+                SearchBox.Text = "";
+                BuildHome();
+                UpdateNav();
+            };
+
+            _categoryButtons[category.Key] = button;
+            CategoryPanel.Children.Add(button);
+        }
+    }
+
+    private void UpdateNav()
+    {
+        NavHome.Classes.Set("active", _view == "home" && _category == "" && _keyword == "");
+        NavAll.Classes.Set("active", _view == "all");
+        foreach (var item in _categoryButtons)
+        {
+            item.Value.Classes.Set("active", _view == "home" && _category == item.Key && _keyword == "");
+        }
+    }
+
+    private void OnNavHome(Object? sender, RoutedEventArgs e)
+    {
+        _view = "home";
+        _category = "";
+        _keyword = "";
+        SearchBox.Text = "";
+        ShowHome("工作台", "全部工具 · 35 个");
+        BuildHome();
+        UpdateNav();
+    }
+
+    private void OnNavAll(Object? sender, RoutedEventArgs e)
+    {
+        _view = "all";
+        _category = "";
+        _keyword = "";
+        SearchBox.Text = "";
+        ShowHome("全部工具", "35 个工具 · 按分类浏览或直接搜索");
+        BuildHome();
+        UpdateNav();
+    }
+
+    private void ShowHome(String title, String sub)
+    {
+        WorkspacePanel.IsVisible = false;
+        HomeScroll.IsVisible = true;
+        PageTitle.Text = title;
+        PageSub.Text = sub;
+        SetStatus("工作台", "就绪 · 35 个工具可用");
+    }
+
+    private void ShowWorkspace()
+    {
+        WorkspacePanel.IsVisible = true;
+        HomeScroll.IsVisible = false;
+    }
+    #endregion
+
+    #region 工作台首页
+    private void BuildHome()
+    {
+        HomePanel.Children.Clear();
+
+        var isBrowse = !_keyword.IsNullOrEmpty() || _view == "all" || !_category.IsNullOrEmpty();
+        var tools = ToolRegistry.Tools
+            .Where(e => (_category.IsNullOrEmpty() || e.Category == _category) && ToolRegistry.Match(e, _keyword))
+            .ToList();
+
+        if (!isBrowse) HomePanel.Children.Add(BuildHero());
+
+        if (!isBrowse)
+        {
+            HomePanel.Children.Add(BuildSection("快捷入口", "可自定义 · 最多 8 个", QuickTools()));
+            foreach (var category in ToolRegistry.Categories)
+            {
+                HomePanel.Children.Add(BuildSection(category.Title, $"{ToolRegistry.GetByCategory(category.Key).Count} 个工具", ToolRegistry.GetByCategory(category.Key)));
+            }
+        }
+        else
+        {
+            var title = _keyword.IsNullOrEmpty() ? "全部工具" : $"搜索 “{_keyword}”";
+            HomePanel.Children.Add(BuildSection(title, $"{tools.Count} 个结果", tools));
+            if (tools.Count == 0) HomePanel.Children.Add(BuildEmpty());
+        }
+    }
+
+    private static IReadOnlyList<ToolDescriptor> QuickTools()
+    {
+        String[] keys = ["modeling", "network", "mqtt", "sql", "crypto", "redis", "serial", "folder"];
+        var list = new List<ToolDescriptor>();
+        foreach (var key in keys)
+        {
+            var tool = ToolRegistry.Find(key);
+            if (tool != null) list.Add(tool);
+        }
+
+        return list;
+    }
+
+    private Control BuildHero()
+    {
+        var text = new StackPanel
+        {
+            Orientation = Orientation.Vertical,
+            Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        text.Children.Add(new TextBlock
+        {
+            Text = "DEVELOPER TOOLBOX · 三平台统一",
+            FontSize = 10,
+            Opacity = 0.72,
+            Foreground = Brushes.White,
+        });
+        text.Children.Add(new TextBlock
+        {
+            Text = "开发者工具，一个入口就够了",
+            FontSize = 26,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White,
+        });
+        text.Children.Add(new TextBlock
+        {
+            Text = "数据建模、网络协议、工业设备、文本与媒体小工具，35 个工具开箱即用。矢量图标与逻辑像素布局，高分屏与远程桌面下同样清晰。",
+            FontSize = 12,
+            Opacity = 0.86,
+            MaxWidth = 620,
+            TextWrapping = TextWrapping.Wrap,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Foreground = Brushes.White,
+        });
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
+        var browse = new Button { Content = "🗂  浏览全部工具", Classes = { "secondary" } };
+        browse.Click += (_, _) =>
+        {
+            _view = "all";
+            BuildHome();
+            UpdateNav();
+        };
+        var palette = new Button { Content = "⌘  命令面板  Ctrl K", Classes = { "ghost" }, Foreground = Brushes.White };
+        palette.Click += (_, _) => OpenPalette();
+        actions.Children.Add(browse);
+        actions.Children.Add(palette);
+        text.Children.Add(actions);
+
+        var stats = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
+        foreach (var item in new (String Value, String Key)[] { ("35", "工具"), ("4", "分类"), ("3", "平台"), ("11", "语言") })
+        {
+            var box = new Border
+            {
+                Background = new SolidColorBrush(Color.Parse("#1AFFFFFF")),
+                BorderBrush = new SolidColorBrush(Color.Parse("#26FFFFFF")),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(14, 8),
+                Margin = new Thickness(0, 0, 8, 8),
+                MinWidth = 84,
+            };
+            var stack = new StackPanel { Spacing = 0 };
+            stack.Children.Add(new TextBlock { Text = item.Value, FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Brushes.White });
+            stack.Children.Add(new TextBlock { Text = item.Key, FontSize = 10, Opacity = 0.78, Foreground = Brushes.White });
+            box.Child = stack;
+            stats.Children.Add(box);
+        }
+        text.Children.Add(stats);
+
+        return new Border
+        {
+            CornerRadius = new CornerRadius(18),
+            Padding = new Thickness(26, 22),
+            Margin = new Thickness(0, 0, 0, 2),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.Parse("#17325C"), 0),
+                    new GradientStop(Color.Parse("#235F9E"), 1),
+                },
+            },
+            Child = text,
+        };
+    }
+
+    private Control BuildSection(String title, String sub, IReadOnlyList<ToolDescriptor> tools)
+    {
+        var panel = new StackPanel { Spacing = 10 };
+
+        var header = new Grid();
+        header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+
+        var headText = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
+        headText.Children.Add(new TextBlock { Text = title, Classes = { "sectionTitle" } });
+        headText.Children.Add(new TextBlock { Text = sub, Classes = { "dim" }, VerticalAlignment = VerticalAlignment.Center });
+        header.Children.Add(headText);
+
+        panel.Children.Add(header);
+
+        var wrap = new WrapPanel();
+        foreach (var tool in tools)
+        {
+            wrap.Children.Add(BuildCard(tool));
+        }
+        panel.Children.Add(wrap);
+
+        return panel;
+    }
+
+    private Control BuildCard(ToolDescriptor tool)
+    {
+        var migrated = tool.ViewType != null;
+        var card = new Border
+        {
+            Classes = { "card" },
+            Width = 240,
+            Height = 132,
+            Margin = new Thickness(0, 0, 12, 12),
+            Opacity = migrated ? 1 : 0.55,
+        };
+        if (migrated) card.Cursor = new Cursor(StandardCursorType.Hand);
+
+        var stack = new StackPanel { Spacing = 6 };
+
+        var iconBorder = new Border
+        {
+            Width = 42,
+            Height = 42,
+            Classes = { "tile" },
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        iconBorder.Child = new TextBlock
+        {
+            Text = tool.Icon,
+            FontSize = 19,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        stack.Children.Add(iconBorder);
+
+        stack.Children.Add(new TextBlock
+        {
+            Text = tool.Title,
+            Classes = { "cardTitle" },
+        });
+        stack.Children.Add(new TextBlock
+        {
+            Text = tool.Description,
+            Classes = { "cardDesc" },
+            MaxLines = 2,
+            TextWrapping = TextWrapping.Wrap,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        });
+
+        var chips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        chips.Children.Add(BuildChip(CategoryName(tool.Category), false));
+        if (!migrated) chips.Children.Add(BuildChip("待迁移", true));
+        stack.Children.Add(chips);
+
+        card.Child = stack;
+        if (migrated) card.PointerPressed += (_, _) => OpenTool(tool);
+        else card.PointerPressed += (_, _) => SetStatus(tool.Title, "尚未迁移，详见 Doc/功能清单.md");
+
+        return card;
+    }
+
+    private Control BuildChip(String text, Boolean warn)
+    {
+        return new Border
+        {
+            Classes = { "chip" },
+            Child = new TextBlock { Text = text, Classes = { warn ? "chipWarn" : "chipText" } },
+        };
+    }
+
+    private Control BuildEmpty()
+    {
+        var stack = new StackPanel { Spacing = 8, Margin = new Thickness(0, 40, 0, 0) };
+        stack.Children.Add(new TextBlock
+        {
+            Text = "没有找到匹配的工具",
+            FontSize = 16,
+            FontWeight = FontWeight.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        });
+        stack.Children.Add(new TextBlock
+        {
+            Text = "换个关键字试试，或按 Ctrl+K 用命令面板直接搜索。",
+            Classes = { "dim" },
+            HorizontalAlignment = HorizontalAlignment.Center,
+        });
+        return stack;
+    }
+
+    private static String CategoryName(String key)
+    {
+        foreach (var item in ToolRegistry.Categories)
+        {
+            if (item.Key == key) return item.Title;
+        }
+
+        return key;
+    }
+    #endregion
+
+    #region 打开与关闭
+    private void OpenTool(ToolDescriptor tool)
+    {
+        if (tool.ViewType == null)
+        {
+            SetStatus(tool.Title, "尚未迁移，详见 Doc/功能清单.md");
+            return;
+        }
+
+        var existing = _sessions.FirstOrDefault(e => e.Descriptor.Key == tool.Key);
+        if (existing != null)
+        {
+            if (existing.FloatingWindow != null)
+            {
+                existing.FloatingWindow.Activate();
+                SetStatus(tool.Title, "已在浮动窗口中");
+                return;
+            }
+
+            Activate(existing);
+            return;
+        }
+
+        Object? instance;
+        try
+        {
+            instance = Activator.CreateInstance(tool.ViewType);
+        }
+        catch (Exception ex)
+        {
+            XTrace.WriteException(ex);
+            SetStatus(tool.Title, "打开失败：" + ex.Message);
+            return;
+        }
+
+        // 新式工具：本身就是 UserControl，直接放进标签
+        if (instance is Control direct && instance is not Window)
+        {
+            var item = new ToolSession(tool, direct, null);
+            _sessions.Add(item);
+            Activate(item);
+            return;
+        }
+
+        if (instance is not Window source)
+        {
+            SetStatus(tool.Title, "工具类型不支持：" + tool.ViewType.FullName);
+            return;
+        }
+
+        Control? view = null;
+        try
+        {
+            view = source.Content as Control;
+            if (view != null)
+            {
+                source.Content = null;
+                var dc = source.DataContext;
+                if (dc != null && (view.DataContext == null || ReferenceEquals(view.DataContext, dc))) view.DataContext = dc;
+                source.DataContext = null;
+
+                // 窗口级样式必须先脱离原窗口，才能挂到新的可视树
+                var styles = source.Styles.ToArray();
+                if (styles.Length > 0)
+                {
+                    source.Styles.Clear();
+                    foreach (var style in styles) view.Styles.Add(style);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            XTrace.WriteException(ex);
+            SetStatus(tool.Title, "打开失败：" + ex.Message);
+            try { source?.Close(); } catch { }
+            return;
+        }
+
+        if (view == null)
+        {
+            // 工具没有可搬运的内容，退化为独立窗口
+            try
+            {
+                source?.Show(this);
+                SetStatus(tool.Title, "已打开为独立窗口");
+            }
+            catch (Exception ex)
+            {
+                XTrace.WriteException(ex);
+                SetStatus(tool.Title, "打开失败：" + ex.Message);
+            }
+            return;
+        }
+
+        var session = new ToolSession(tool, view, source);
+        _sessions.Add(session);
+        Activate(session);
+    }
+
+    private void Activate(ToolSession session)
+    {
+        _active = session;
+        ToolContent.Content = session.View;
+        ShowWorkspace();
+        Title = "码神工具 · " + session.Descriptor.Title;
+        PageTitle.Text = session.Descriptor.Title;
+        PageSub.Text = "工作区 · 单实例标签";
+        BuildTabs();
+        UpdateOpenPanel();
+        SetStatus(session.Descriptor.Title, "已打开 · 会话保持");
+    }
+
+    private void CloseSession(ToolSession session)
+    {
+        var wasActive = session == _active;
+        _sessions.Remove(session);
+
+        if (session.FloatingWindow != null)
+        {
+            var win = session.FloatingWindow;
+            session.FloatingWindow = null;
+            try { win.Close(); } catch { }
+        }
+
+        if (ToolContent.Content == session.View) ToolContent.Content = null;
+        try { session.SourceWindow?.Close(); } catch { }
+
+        if (wasActive)
+        {
+            if (_sessions.Count > 0) Activate(_sessions[^1]);
+            else
+            {
+                _active = null;
+                ShowHome("工作台", "全部工具 · 35 个");
+                BuildHome();
+                UpdateNav();
+            }
+        }
+        else
+        {
+            BuildTabs();
+            UpdateOpenPanel();
+        }
+    }
+
+    private void BuildTabs()
+    {
+        TabsPanel.Children.Clear();
+
+        foreach (var session in _sessions)
+        {
+            var button = new Button
+            {
+                Content = session.Descriptor.Icon + "  " + session.Descriptor.Title,
+                Classes = { "tab" },
+            };
+            if (session == _active) button.Classes.Add("active");
+            button.Click += (_, _) => Activate(session);
+
+            var close = new Button
+            {
+                Content = "✕",
+                Classes = { "ghost" },
+                FontSize = 11,
+                Padding = new Thickness(4, 2),
+            };
+            close.Click += (_, _) => CloseSession(session);
+
+            TabsPanel.Children.Add(button);
+            TabsPanel.Children.Add(close);
+        }
+
+        if (_active != null)
+        {
+            var pop = new Button
+            {
+                Content = "⧉ 弹出为浮动窗口",
+                Classes = { "ghost" },
+                FontSize = 11,
+                Margin = new Thickness(8, 0, 0, 0),
+            };
+            pop.Click += (_, _) => PopoutActive();
+            TabsPanel.Children.Add(pop);
+        }
+    }
+
+    private void UpdateOpenPanel()
+    {
+        OpenPanel.Children.Clear();
+        OpenHeader.Text = _sessions.Count > 0 ? $"已打开工具 · {_sessions.Count}" : "已打开工具";
+
+        if (_sessions.Count == 0)
+        {
+            OpenPanel.Children.Add(new TextBlock
+            {
+                Text = "暂无打开的工具",
+                Classes = { "dim" },
+                Margin = new Thickness(10, 4),
+            });
+            return;
+        }
+
+        foreach (var session in _sessions)
+        {
+            var text = session.Descriptor.Icon + "  " + session.Descriptor.Title;
+            if (session.FloatingWindow != null) text += "  ⧉";
+
+            var button = new Button { Content = text, Classes = { "nav" }, FontSize = 12 };
+            if (session == _active) button.Classes.Add("active");
+            button.Click += (_, _) =>
+            {
+                if (session.FloatingWindow != null) session.FloatingWindow.Activate();
+                else Activate(session);
+            };
+            OpenPanel.Children.Add(button);
+        }
+    }
+
+    private void PopoutActive()
+    {
+        if (_active == null) return;
+
+        var session = _active;
+        ToolContent.Content = null;
+
+        var win = new FloatingToolWindow(session.Descriptor, session.View, () => ReturnToTab(session));
+        session.FloatingWindow = win;
+        win.Closed += (_, _) =>
+        {
+            if (session.FloatingWindow == win) session.FloatingWindow = null;
+            if (win.HostControl.Content != null)
+            {
+                win.HostControl.Content = null;
+                ReturnToTab(session);
+            }
+        };
+        win.Show(this);
+
+        BuildTabs();
+        SetStatus(session.Descriptor.Title, "已弹出为浮动窗口 · 会话保持");
+    }
+
+    private void ReturnToTab(ToolSession session)
+    {
+        if (_returning || !_sessions.Contains(session)) return;
+
+        _returning = true;
+        try
+        {
+            if (session.FloatingWindow != null)
+            {
+                var win = session.FloatingWindow;
+                session.FloatingWindow = null;
+                try { win.Close(); } catch { }
+            }
+
+            if (session.View.Parent is ContentControl host) host.Content = null;
+            Activate(session);
+        }
+        finally
+        {
+            _returning = false;
+        }
+    }
+    #endregion
+
+    #region 搜索与命令
+    private void OnSearchChanged(Object? sender, TextChangedEventArgs e)
+    {
+        _keyword = SearchBox.Text?.Trim() ?? "";
+        if (_keyword.Length == 0) return;
+
+        _view = "home";
+        _category = "";
+        ShowHome("搜索", $"关键字 “{_keyword}”");
+        BuildHome();
+        UpdateNav();
+    }
+
+    private void OnSearchKeyDown(Object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+
+        var first = ToolRegistry.Tools.FirstOrDefault(t => ToolRegistry.Match(t, _keyword));
+        if (first != null)
+        {
+            OpenTool(first);
+            e.Handled = true;
+        }
+    }
+
+    private async void OnPaletteClick(Object? sender, RoutedEventArgs e) => await OpenPaletteAsync();
+
+    private void OpenPalette() => _ = OpenPaletteAsync();
+
+    private async System.Threading.Tasks.Task OpenPaletteAsync()
+    {
+        var dialog = new CommandPaletteWindow();
+        var tool = await dialog.ShowDialog<ToolDescriptor?>(this);
+        if (tool != null) OpenTool(tool);
+    }
+
+    private void OnWindowKeyDown(Object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.K)
+        {
+            OpenPalette();
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.W && _active != null)
+        {
+            CloseSession(_active);
+            e.Handled = true;
+        }
+    }
+    #endregion
+
+    #region 主题与状态
+    private void OnThemeClick(Object? sender, RoutedEventArgs e) => ThemeService.Cycle();
+
+    private void UpdateThemeUi()
+    {
+        ThemeButton.Content = ThemeService.Mode switch
+        {
+            "light" => "☀",
+            "dark" => "🌙",
+            _ => "🌓",
+        };
+        StatusRight.Text = $"35 个工具 · 主题：{ThemeService.Label}";
+    }
+
+    private void SetStatus(String name, String text)
+    {
+        StatusName.Text = name;
+        StatusText.Text = text;
+    }
+    #endregion
+}

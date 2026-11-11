@@ -1,0 +1,67 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 语义颜色令牌：浅色/深色两套值，界面只允许引用键名 -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="BgPage" Color="#F4F7FB" />
+            <SolidColorBrush x:Key="BgSurface" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="BgSurface2" Color="#F8FAFD" />
+            <SolidColorBrush x:Key="BgSubtle" Color="#EDF2F9" />
+            <SolidColorBrush x:Key="BgSidebar" Color="#F0F3F8" />
+            <SolidColorBrush x:Key="BgSidebarActive" Color="#E5EFFD" />
+            <SolidColorBrush x:Key="BgHover" Color="#EEF4FC" />
+            <SolidColorBrush x:Key="BgPressed" Color="#E2ECFA" />
+            <SolidColorBrush x:Key="BorderDefault" Color="#E1E9F4" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#CFDCEC" />
+            <SolidColorBrush x:Key="TextPrimary" Color="#16283F" />
+            <SolidColorBrush x:Key="TextSecondary" Color="#5A6E86" />
+            <SolidColorBrush x:Key="TextTertiary" Color="#8294A8" />
+            <SolidColorBrush x:Key="Accent" Color="#0B72D9" />
+            <SolidColorBrush x:Key="AccentHover" Color="#0964BE" />
+            <SolidColorBrush x:Key="AccentSoft" Color="#E5F0FC" />
+            <SolidColorBrush x:Key="HeroFrom" Color="#17325C" />
+            <SolidColorBrush x:Key="HeroTo" Color="#235F9E" />
+            <SolidColorBrush x:Key="Success" Color="#1F9D63" />
+            <SolidColorBrush x:Key="Warning" Color="#B97407" />
+            <SolidColorBrush x:Key="Danger" Color="#D64545" />
+            <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="HeroText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Scrim" Color="#61202F45" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="BgPage" Color="#0E1520" />
+            <SolidColorBrush x:Key="BgSurface" Color="#151E2B" />
+            <SolidColorBrush x:Key="BgSurface2" Color="#121A26" />
+            <SolidColorBrush x:Key="BgSubtle" Color="#1B2636" />
+            <SolidColorBrush x:Key="BgSidebar" Color="#0B1119" />
+            <SolidColorBrush x:Key="BgSidebarActive" Color="#16304C" />
+            <SolidColorBrush x:Key="BgHover" Color="#1A2637" />
+            <SolidColorBrush x:Key="BgPressed" Color="#223148" />
+            <SolidColorBrush x:Key="BorderDefault" Color="#243244" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#33455C" />
+            <SolidColorBrush x:Key="TextPrimary" Color="#E6EDF7" />
+            <SolidColorBrush x:Key="TextSecondary" Color="#9FB0C4" />
+            <SolidColorBrush x:Key="TextTertiary" Color="#6E8098" />
+            <SolidColorBrush x:Key="Accent" Color="#3D9BF0" />
+            <SolidColorBrush x:Key="AccentHover" Color="#5AACF4" />
+            <SolidColorBrush x:Key="AccentSoft" Color="#16304C" />
+            <SolidColorBrush x:Key="HeroFrom" Color="#122340" />
+            <SolidColorBrush x:Key="HeroTo" Color="#1B3A63" />
+            <SolidColorBrush x:Key="Success" Color="#3FC984" />
+            <SolidColorBrush x:Key="Warning" Color="#E0A13A" />
+            <SolidColorBrush x:Key="Danger" Color="#EF6B6B" />
+            <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="HeroText" Color="#EAF2FF" />
+            <SolidColorBrush x:Key="Scrim" Color="#99000000" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- 尺寸令牌（与主题无关） -->
+    <x:Double x:Key="SidebarWidth">216</x:Double>
+    <x:Double x:Key="TopbarHeight">72</x:Double>
+    <x:Double x:Key="StatusHeight">32</x:Double>
+    <CornerRadius x:Key="RadiusSm">8</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">10</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">14</CornerRadius>
+    <CornerRadius x:Key="RadiusXl">18</CornerRadius>
+</ResourceDictionary>

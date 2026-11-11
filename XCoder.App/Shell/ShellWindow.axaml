@@ -1,0 +1,171 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NewLife.XCoder.Shell.ShellWindow"
+        Title="码神工具"
+        Icon="avares://XCoder/Assets/XCoder.png"
+        Width="1100" Height="620"
+        MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgPage}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="216" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧导航 -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource BgSidebar}"
+                BorderBrush="{DynamicResource BorderDefault}"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="72" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,0"
+                            VerticalAlignment="Center" Spacing="10">
+                    <Border Width="36" Height="36" CornerRadius="12" Background="{DynamicResource Accent}">
+                        <TextBlock Text="X" Foreground="White" FontWeight="Bold" FontSize="17"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="码神工具" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Text="NEWLIFE.XCODER" FontSize="9"
+                                   Foreground="{DynamicResource TextTertiary}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Margin="10,4,10,10" Spacing="2">
+                        <TextBlock Classes="sideLabel" Text="导航" />
+                        <Button Name="NavHome" Classes="nav" Click="OnNavHome">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="🏠" FontSize="14" />
+                                <TextBlock Text="工作台" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Name="NavAll" Classes="nav" Click="OnNavAll">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="🗂" FontSize="14" />
+                                <TextBlock Text="全部工具" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Classes="sideLabel" Text="工具分类" />
+                        <StackPanel Name="CategoryPanel" Spacing="2" />
+
+                        <TextBlock Classes="sideLabel" Name="OpenHeader" Text="已打开工具" />
+                        <StackPanel Name="OpenPanel" Spacing="2" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}"
+                        BorderThickness="0,1,0,0" Padding="14,10">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="dim" Text="版本 0.5 预览版" />
+                        <TextBlock Classes="dim" Text="Windows · Linux · macOS" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 右侧主区 -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="72" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="32" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="PageTitle" Text="工作台" FontSize="18" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Name="PageSub" Text="全部工具 · 35 个" FontSize="10"
+                               Foreground="{DynamicResource TextTertiary}" />
+                </StackPanel>
+
+                <Border Grid.Column="1" Margin="24,0" MaxWidth="380" Height="40"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        CornerRadius="10" Padding="10,0"
+                        Background="{DynamicResource BgSurface}"
+                        BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="🔍" FontSize="13" VerticalAlignment="Center" Opacity="0.7" />
+                        <TextBox Name="SearchBox" Grid.Column="1" Classes="search"
+                                 Watermark="搜索工具、功能或关键字…"
+                                 TextChanged="OnSearchChanged" KeyDown="OnSearchKeyDown" />
+                        <Border Grid.Column="2" Background="{DynamicResource BgSubtle}"
+                                CornerRadius="6" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock Text="Ctrl K" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Button Grid.Column="2" Name="ThemeButton" Classes="ghost" Content="🌓"
+                        Click="OnThemeClick" ToolTip.Tip="切换主题（跟随系统 / 浅色 / 深色）" />
+                <Button Grid.Column="3" Classes="ghost" Content="⌘"
+                        Click="OnPaletteClick" ToolTip.Tip="命令面板（Ctrl+K）" />
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <ScrollViewer Name="HomeScroll">
+                    <StackPanel Name="HomePanel" Margin="20,4,20,24" Spacing="18" />
+                </ScrollViewer>
+
+                <Grid Name="WorkspacePanel" IsVisible="False">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="44" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer Grid.Row="0" Margin="12,0"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Name="TabsPanel" Orientation="Horizontal" Spacing="4"
+                                    VerticalAlignment="Center" />
+                    </ScrollViewer>
+                    <Border Grid.Row="1" Margin="16,0,16,16" Classes="panel">
+                        <ContentControl Name="ToolContent" />
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Border Grid.Row="2" Background="{DynamicResource BgSurface}"
+                    BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0"
+                    Padding="14,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Name="StatusName" Text="工作台" FontSize="11" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Name="StatusText" Grid.Column="1" Text="就绪" FontSize="11"
+                               Margin="10,0,0,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Grid.Column="3" Name="StatusRight" Text="35 个工具 · 本地离线"
+                               FontSize="10" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextTertiary}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
