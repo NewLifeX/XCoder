@@ -97,6 +97,10 @@
 
                 <Button Grid.Row="1" Content="执行" Command="{Binding ExecuteCommand}" Classes="ActionButton" Width="80"/>
                 <Button Grid.Row="1" Grid.Column="1" Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="间隔(ms)" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding PollInterval}" Classes="ConfigTextBox"/>
+                <Button Grid.Row="1" Grid.Column="4" Content="{Binding PollButtonText}" Command="{Binding TogglePollCommand}" Classes="ActionButton" Width="100"/>
+                <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding PollCount, StringFormat='轮询 {0} 次'}" VerticalAlignment="Center" Margin="4,2"/>
             </Grid>
         </Border>
 
