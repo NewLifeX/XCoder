@@ -1,10 +1,14 @@
+using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.IO.Ports;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
 using NewLife.Threading;
+using NewLife.XCoder.Tools.Net;
+using NewLife.XCoder.Tools.Platform;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -158,6 +162,14 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             WriteLog($"打开失败：{ex.Message}");
+
+            // Linux 上被拒几乎都是没进 dialout 组，直接给出可执行的修复命令
+            if (PlatformCapabilities.IsLinux && ex is UnauthorizedAccessException or IOException)
+            {
+                var check = SerialPermissionProbe.Check();
+                WriteLog($"权限提示：{check.Reason}");
+                WriteLog($"也可临时授权：sudo chmod 666 {PortName}");
+            }
         }
     }
 
@@ -259,14 +271,22 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         {
             if (HexSend)
             {
-                var hex = str.Replace(" ", "").Replace("-", "");
-                if (hex.Length % 2 != 0) hex = "0" + hex;
-                var buf = hex.ToHex();
+                Byte[] buf;
+                try
+                {
+                    buf = NetDebugFormatter.ParseHex(str);
+                }
+                catch (ArgumentException ex)
+                {
+                    WriteLog(ex.Message);
+                    return;
+                }
+
                 if (buf.Length > 0)
                 {
                     port.Write(buf, 0, buf.Length);
                     BytesSent += buf.Length;
-                    WriteLog($"[发送] [{buf.Length}字节] {buf.ToHex(" ", 0, buf.Length)}");
+                    WriteLog($"[发送] [{buf.Length}字节] {NetDebugFormatter.ToHexText(buf)}");
                 }
             }
             else

@@ -15,8 +15,10 @@ public static class SpeechCommandBuilder
     /// <param name="isMacOS">是否 macOS</param>
     /// <param name="text">要朗读的文本</param>
     /// <param name="outputFile">导出音频文件路径，可为空</param>
+    /// <param name="rate">语速（-10~10，仅 Windows 生效）</param>
+    /// <param name="volume">音量（0~100，仅 Windows 生效）</param>
     /// <returns>命令行文本（含可执行文件名）</returns>
-    public static String Build(Boolean isWindows, Boolean isMacOS, String text, String? outputFile = null)
+    public static String Build(Boolean isWindows, Boolean isMacOS, String text, String? outputFile = null, Int32 rate = 0, Int32 volume = 100)
     {
         if (String.IsNullOrWhiteSpace(text)) throw new ArgumentException("朗读文本不能为空", nameof(text));
 
@@ -24,8 +26,14 @@ public static class SpeechCommandBuilder
 
         if (isWindows)
         {
-            // Windows 用 PowerShell 调 SAPI，避免额外依赖
-            var speak = $"Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;$s.Speak('{safe}')";
+            // Windows 用 PowerShell 调 SAPI，避免额外依赖；有输出文件时写 WAV
+            var speak = new StringBuilder();
+            speak.Append("Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;");
+            if (rate != 0) speak.Append("$s.Rate=").Append(Math.Clamp(rate, -10, 10)).Append(';');
+            if (volume >= 0 && volume <= 100 && volume != 100) speak.Append("$s.Volume=").Append(volume).Append(';');
+            if (!String.IsNullOrWhiteSpace(outputFile))
+                speak.Append("$s.SetOutputToWaveFile('" + outputFile!.Trim().Replace("'", "''") + "');");
+            speak.Append("$s.Speak('" + safe + "');$s.Dispose()");
 
             return $"powershell -NoProfile -Command \"{speak}\"";
         }

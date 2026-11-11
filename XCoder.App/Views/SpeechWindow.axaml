@@ -103,7 +103,7 @@
                     VerticalAlignment="Center" Spacing="10">
             <Button Content="朗读" Command="{Binding SpeakCommand}" Classes="ActionButton" Width="100"/>
             <Button Content="停止" Command="{Binding StopCommand}" Classes="ActionButton" Width="100"/>
-            <Button Content="保存 WAV" Command="{Binding SaveWavCommand}" Classes="ActionButton" Width="100"/>
+            <Button Content="导出音频" Command="{Binding SaveWavCommand}" Classes="ActionButton" Width="100"/>
         </StackPanel>
 
         <!-- 状态栏 -->

@@ -1,27 +1,38 @@
+using System;
 using System.Collections.ObjectModel;
-using System.Linq;
+using System.Diagnostics;
+using System.IO;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
+using NewLife.XCoder.Services;
+using NewLife.XCoder.Tools.Platform;
+using NewLife.XCoder.Tools.Voice;
 
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>语音助手 (TTS) ViewModel（跨平台版）</summary>
+/// <remarks>
+/// 统一走 <see cref="SpeechCommandBuilder"/> 生成命令并执行外部程序：
+/// Windows 用 PowerShell + SAPI，Linux 用 espeak，macOS 用 say。
+/// 缺少语音引擎时给出安装提示，而不是笼统说“不支持”。
+/// </remarks>
 public partial class SpeechViewModel : ObservableObject
 {
     #region 属性
-    /// <summary>可用语音列表</summary>
+    /// <summary>可选音色列表（由系统探测得到，取不到时给出占位项）</summary>
     public ObservableCollection<String> Voices { get; } = [];
 
     /// <summary>选中语音索引</summary>
     [ObservableProperty]
     private Int32 _selectedVoiceIndex;
 
-    /// <summary>音量 (0-100)</summary>
+    /// <summary>音量 (0-100，仅 Windows 生效)</summary>
     [ObservableProperty]
     private Int32 _volume = 100;
 
-    /// <summary>语速 (-10 到 10)</summary>
+    /// <summary>语速 (-10 到 10，仅 Windows 生效)</summary>
     [ObservableProperty]
     private Int32 _rate;
 
@@ -44,6 +55,8 @@ public partial class SpeechViewModel : ObservableObject
     /// <summary>日志文本</summary>
     [ObservableProperty]
     private String _logText = "";
+
+    private Process? _process;
     #endregion
 
     #region 构造
@@ -53,77 +66,46 @@ public partial class SpeechViewModel : ObservableObject
         LoadVoices();
     }
 
+    /// <summary>探测平台语音引擎</summary>
     private void LoadVoices()
     {
-        // 跨平台 TTS 支持：Windows 使用 System.Speech，其他平台暂不支持
-        // 可通过条件编译或运行时检测扩展
-        var available = false;
-        var voices = new List<String>();
+        Voices.Clear();
 
-#if NETFRAMEWORK || WINDOWS
+        var isWindows = PlatformCapabilities.IsWindows;
+        var isMac = PlatformCapabilities.IsMacOS;
+
         try
         {
-            using var synth = new System.Speech.Synthesis.SpeechSynthesizer();
-            foreach (var vi in synth.GetInstalledVoices().Select(e => e.VoiceInfo))
+            var probe = SpeechCommandBuilder.BuildProbe(isWindows, isMac);
+            var output = Run(probe, 8000);
+
+            var lines = output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines)
             {
-                voices.Add($"{vi.Name}[{vi.Culture}]");
+                var text = line.Trim();
+                if (text.Length > 0) Voices.Add(text);
             }
-            available = voices.Count > 0;
         }
         catch (Exception ex)
         {
-            voices.Add($"TTS 不可用：{ex.Message}");
+            LogText = $"探测语音引擎失败：{ex.Message}";
         }
-#else
-        // 跨平台 TTS 可通过 System.Speech 在 Windows 上工作
-        // Linux/macOS 需要额外库
-        try
-        {
-            // 尝试加载 System.Speech (仅 Windows)
-            var asm = System.Reflection.Assembly.Load("System.Speech");
-            if (asm != null)
-            {
-                var type = asm.GetType("System.Speech.Synthesis.SpeechSynthesizer");
-                if (type != null)
-                {
-                    using var synth = (IDisposable)Activator.CreateInstance(type)!;
-                    var getVoices = type.GetMethod("GetInstalledVoices");
-                    if (getVoices != null)
-                    {
-                        var installedVoices = (System.Collections.IList)getVoices.Invoke(synth, null)!;
-                        foreach (var iv in installedVoices)
-                        {
-                            var viProp = iv.GetType().GetProperty("VoiceInfo");
-                            if (viProp?.GetValue(iv) is Object vi)
-                            {
-                                var name = vi.GetType().GetProperty("Name")?.GetValue(vi)?.ToString() ?? "";
-                                var culture = vi.GetType().GetProperty("Culture")?.GetValue(vi)?.ToString() ?? "";
-                                voices.Add($"{name}[{culture}]");
-                            }
-                        }
-                        available = voices.Count > 0;
-                    }
-                }
-            }
-        }
-        catch
-        {
-            // TTS 不可用
-        }
-#endif
 
-        IsTtsAvailable = available;
+        IsTtsAvailable = Voices.Count > 0;
 
-        Voices.Clear();
-        if (voices.Count > 0)
+        if (!IsTtsAvailable)
         {
-            foreach (var v in voices)
-                Voices.Add(v);
+            Voices.Add("未检测到语音引擎");
+
+            Status = isWindows
+                ? "未检测到语音引擎（需要系统语音组件 System.Speech）"
+                : isMac
+                    ? "未检测到语音引擎（say 为系统自带，请检查系统)"
+                    : "未检测到语音引擎，可安装：sudo apt install espeak-ng（或 dnf install espeak-ng）";
         }
         else
         {
-            Voices.Add("TTS 引擎不可用（仅支持 Windows）");
-            Status = "TTS 引擎不可用，当前平台不支持语音合成";
+            Status = $"已检测到 {Voices.Count} 项语音资源";
         }
     }
     #endregion
@@ -131,80 +113,70 @@ public partial class SpeechViewModel : ObservableObject
     #region 命令
     /// <summary>朗读</summary>
     [RelayCommand]
-    private void Speak()
+    private async Task SpeakAsync()
     {
         var txt = SpeakText;
-        if (txt.IsNullOrEmpty()) return;
+        if (txt.IsNullOrEmpty())
+        {
+            Status = "请输入要朗读的文本";
+            return;
+        }
 
         Stop();
 
-#if NETFRAMEWORK || WINDOWS
+        var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, null, Rate, Volume);
+
+        IsSpeaking = true;
+        Status = "正在朗读...";
+        LogText = command;
+
         try
         {
-            var synth = new System.Speech.Synthesis.SpeechSynthesizer
+            await Task.Run(() =>
             {
-                Volume = Volume,
-                Rate = Rate
-            };
+                var output = Run(command, 120000);
+                if (!output.IsNullOrEmpty()) LogText = output;
+            });
 
-            if (SelectedVoiceIndex >= 0 && SelectedVoiceIndex < Voices.Count)
-            {
-                // 获取实际语音名称
-                var voiceName = Voices[SelectedVoiceIndex];
-                if (voiceName.Contains('['))
-                    voiceName = voiceName[..voiceName.IndexOf('[')];
-                synth.SelectVoice(voiceName);
-            }
-
-            IsSpeaking = true;
-            Status = "正在朗读...";
-            synth.SpeakCompleted += (s, e) =>
-            {
-                IsSpeaking = false;
-                Status = "朗读完成";
-                synth.Dispose();
-            };
-            synth.SpeakAsync(txt);
+            Status = "朗读完成";
         }
         catch (Exception ex)
         {
-            Status = $"朗读失败：{ex.Message}";
+            Status = MissingEngine(ex) ? $"{ex.Message}（请先安装语音引擎）" : $"朗读失败：{ex.Message}";
+        }
+        finally
+        {
             IsSpeaking = false;
         }
-#else
-        Status = "当前平台不支持语音合成";
-#endif
     }
 
     /// <summary>停止朗读</summary>
     [RelayCommand]
     private void Stop()
     {
-#if NETFRAMEWORK || WINDOWS
-        try
+        var process = _process;
+        if (process != null)
         {
-            // 通过反射停止所有正在进行的朗读
-            var asm = System.Reflection.Assembly.Load("System.Speech");
-            var synthType = asm.GetType("System.Speech.Synthesis.SpeechSynthesizer");
-            if (synthType != null)
+            try
             {
-                // 创建新实例来取消
-                using var synth = (IDisposable)Activator.CreateInstance(synthType)!;
-                var speakAsyncCancelAll = synthType.GetMethod("SpeakAsyncCancelAll");
-                speakAsyncCancelAll?.Invoke(synth, null);
+                if (!process.HasExited) process.Kill(true);
             }
+            catch (Exception)
+            {
+                // 进程已退出时忽略
+            }
+
+            process.TryDispose();
+            _process = null;
         }
-        catch
-        {
-        }
-#endif
+
         IsSpeaking = false;
         Status = "已停止";
     }
 
-    /// <summary>保存为 WAV 文件</summary>
+    /// <summary>保存为音频文件</summary>
     [RelayCommand]
-    private void SaveWav()
+    private async Task SaveWavAsync()
     {
         var txt = SpeakText;
         if (txt.IsNullOrEmpty())
@@ -213,7 +185,88 @@ public partial class SpeechViewModel : ObservableObject
             return;
         }
 
-        Status = "当前平台不支持保存为 WAV 文件";
+        try
+        {
+            var dir = Path.Combine(AppPaths.CacheDirectory, "speech");
+            Directory.CreateDirectory(dir);
+
+            var name = $"speech-{DateTime.Now:yyyyMMdd-HHmmss}";
+            var ext = PlatformCapabilities.IsMacOS ? ".aiff" : ".wav";
+            var path = Path.Combine(dir, name + ext);
+
+            var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, path, Rate, Volume);
+            LogText = command;
+
+            await Task.Run(() => Run(command, 120000));
+
+            Status = File.Exists(path) ? $"已保存：{path}" : "命令已执行，但未检测到音频文件";
+
+            if (File.Exists(path)) TextLogExporter.Reveal(path);
+        }
+        catch (Exception ex)
+        {
+            Status = MissingEngine(ex) ? $"{ex.Message}（请先安装语音引擎）" : $"保存失败：{ex.Message}";
+        }
+    }
+    #endregion
+
+    #region 辅助
+    private static Boolean MissingEngine(Exception ex)
+        => ex is System.ComponentModel.Win32Exception || ex.Message.Contains("not", StringComparison.OrdinalIgnoreCase) && ex.Message.Contains("found", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>执行命令行并返回标准输出（同时记录错误输出）</summary>
+    private static String Run(String command, Int32 timeoutMs)
+    {
+        var (fileName, args) = SplitCommand(command);
+
+        var info = new ProcessStartInfo(fileName)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+
+        if (!args.IsNullOrEmpty()) info.Arguments = args;
+
+        using var process = Process.Start(info) ?? throw new InvalidOperationException($"无法启动：{fileName}");
+
+        var output = process.StandardOutput.ReadToEnd();
+        var error = process.StandardError.ReadToEnd();
+
+        if (!process.WaitForExit(timeoutMs))
+        {
+            try { process.Kill(true); } catch { }
+
+            throw new TimeoutException($"{fileName} 执行超时（{timeoutMs}ms）");
+        }
+
+        if (process.ExitCode != 0) throw new InvalidOperationException(error.IsNullOrEmpty() ? $"退出码 {process.ExitCode}" : error.Trim());
+
+        return error.IsNullOrEmpty() ? output : output + error;
+    }
+
+    /// <summary>把「可执行文件 + 参数」拆开（首个空格为界，取出带引号的路径）</summary>
+    /// <param name="command">命令行文本</param>
+    /// <returns>可执行文件名与参数</returns>
+    public static (String fileName, String args) SplitCommand(String command)
+    {
+        if (command.IsNullOrWhiteSpace()) throw new ArgumentException("命令为空", nameof(command));
+
+        var text = command.Trim();
+
+        if (text[0] == '"')
+        {
+            var end = text.IndexOf('"', 1);
+            if (end < 0) return (text.Trim('"'), "");
+
+            return (text[1..end], text[(end + 1)..].Trim());
+        }
+
+        var index = text.IndexOf(' ');
+        if (index < 0) return (text, "");
+
+        return (text[..index], text[(index + 1)..].Trim());
     }
     #endregion
 }
