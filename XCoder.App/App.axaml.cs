@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using NewLife.Log;
 using NewLife.XCoder.Services;
 using NewLife.XCoder.Shell;
 
@@ -13,6 +14,8 @@ public partial class App : Application
 {
     /// <summary>是否正在退出。托盘常驻模式下关闭窗口只隐藏，只有退出才真正结束进程</summary>
     public static Boolean IsExiting { get; private set; }
+
+    private GlobalHotkeyService? _hotkey;
 
     /// <summary>加载应用级样式与主题资源</summary>
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -31,9 +34,37 @@ public partial class App : Application
 
             // 重复启动时把已有窗口拎到最前
             if (Program.Single != null) Program.Single.ActivateRequested += () => Dispatcher.UIThread.Post(ShowMainWindow);
+
+            StartGlobalHotkey();
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>按外壳偏好注册全局唤醒热键；失败只记日志，不影响使用</summary>
+    private void StartGlobalHotkey()
+    {
+        var gesture = ShellPreferenceStore.Load().Hotkey;
+        if (gesture.IsNullOrWhiteSpace()) return;
+
+        try
+        {
+            _hotkey = new GlobalHotkeyService();
+            if (_hotkey.Register(gesture, () => Dispatcher.UIThread.Post(ShowMainWindow)))
+                XTrace.WriteLine($"全局热键已注册：{gesture}");
+            else
+            {
+                XTrace.WriteLine($"全局热键注册失败（可能被其他程序占用）：{gesture}");
+                _hotkey.Dispose();
+                _hotkey = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            XTrace.WriteException(ex);
+            _hotkey.TryDispose();
+            _hotkey = null;
+        }
     }
 
     /// <summary>请求退出应用</summary>

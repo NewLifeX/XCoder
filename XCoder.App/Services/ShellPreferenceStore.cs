@@ -10,7 +10,8 @@ namespace NewLife.XCoder.Services;
 /// <summary>外壳行为偏好</summary>
 /// <param name="CloseToTray">关闭主窗口时收进托盘而不是退出</param>
 /// <param name="FloatOnTop">浮动窗口默认置顶</param>
-public sealed record ShellPreference(Boolean CloseToTray = true, Boolean FloatOnTop = true)
+/// <param name="Hotkey">全局唤醒热键，如 Ctrl+Alt+Shift+X；空表示不注册</param>
+public sealed record ShellPreference(Boolean CloseToTray = true, Boolean FloatOnTop = true, String Hotkey = "Ctrl+Alt+Shift+X")
 {
     /// <summary>默认偏好</summary>
     public static ShellPreference Default { get; } = new();
@@ -57,6 +58,8 @@ public static class ShellPreferenceStore
                 "floatOnTop=" + (preference.FloatOnTop ? "true" : "false"),
             };
 
+            if (!preference.Hotkey.IsNullOrWhiteSpace()) lines.Add("hotkey=" + preference.Hotkey.Trim());
+
             File.WriteAllLines(FilePath, lines, new UTF8Encoding(false));
         }
         catch (Exception ex)
@@ -75,6 +78,7 @@ public static class ShellPreferenceStore
 
         var closeToTray = result.CloseToTray;
         var floatOnTop = result.FloatOnTop;
+        var hotkey = result.Hotkey;
 
         foreach (var raw in text!.Split('\n'))
         {
@@ -91,9 +95,11 @@ public static class ShellPreferenceStore
                 closeToTray = ToBool(value, closeToTray);
             else if (key.Equals("floatOnTop", StringComparison.OrdinalIgnoreCase))
                 floatOnTop = ToBool(value, floatOnTop);
+            else if (key.Equals("hotkey", StringComparison.OrdinalIgnoreCase))
+                hotkey = value;
         }
 
-        return new ShellPreference(closeToTray, floatOnTop);
+        return new ShellPreference(closeToTray, floatOnTop, hotkey);
     }
 
     private static Boolean ToBool(String value, Boolean fallback)

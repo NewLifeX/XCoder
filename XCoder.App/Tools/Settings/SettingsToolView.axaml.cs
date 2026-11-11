@@ -78,6 +78,11 @@ public partial class SettingsToolView : UserControl
 
         CloseToTrayBox.IsCheckedChanged += SaveShellPreference;
         FloatOnTopBox.IsCheckedChanged += SaveShellPreference;
+        HotkeyBox.LostFocus += SaveHotkey;
+        HotkeyBox.KeyDown += (s, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.Enter) SaveHotkey(s, e);
+        };
         PathText.Text = $"配置：{AppPaths.ConfigDirectory}{Environment.NewLine}日志：{AppPaths.LogDirectory}{Environment.NewLine}缓存：{AppPaths.CacheDirectory}";
 
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
@@ -100,6 +105,7 @@ public partial class SettingsToolView : UserControl
             var preference = ShellPreferenceStore.Load();
             CloseToTrayBox.IsChecked = preference.CloseToTray;
             FloatOnTopBox.IsChecked = preference.FloatOnTop;
+            HotkeyBox.Text = preference.Hotkey;
             ShellHintText.Text = preference.CloseToTray
                 ? "当前：关闭后仍在托盘运行，从托盘菜单退出"
                 : "当前：关闭即退出程序";
@@ -114,8 +120,37 @@ public partial class SettingsToolView : UserControl
     {
         if (_loadingShell) return;
 
-        ShellPreferenceStore.Save(new ShellPreference(CloseToTrayBox.IsChecked == true, FloatOnTopBox.IsChecked == true));
+        SaveCurrentShellPreference();
         RefreshShellPreference();
+    }
+
+    private void SaveCurrentShellPreference()
+    {
+        var hotkey = HotkeyBox.Text?.Trim() ?? "";
+
+        // 热键文本非法时不落盘，保留旧值并提示，避免下次启动静默失效
+        if (!hotkey.IsNullOrEmpty())
+        {
+            try
+            {
+                GlobalHotkeyService.Parse(hotkey);
+            }
+            catch (ArgumentException ex)
+            {
+                ShellHintText.Text = $"热键格式无效：{ex.Message}";
+                return;
+            }
+        }
+
+        ShellPreferenceStore.Save(new ShellPreference(CloseToTrayBox.IsChecked == true, FloatOnTopBox.IsChecked == true, hotkey));
+    }
+
+    private void SaveHotkey(Object? sender, RoutedEventArgs e)
+    {
+        if (_loadingShell) return;
+
+        SaveCurrentShellPreference();
+        ShellHintText.Text = "热键已保存，重启应用后生效";
     }
 
     private void RefreshQuickTools()

@@ -10,13 +10,16 @@ namespace NewLife.XCoder.Services;
 
 /// <summary>本地凭据存储：把连接串密码、密钥等敏感值加密后存到配置目录</summary>
 /// <remarks>
-/// Windows 优先用系统 DPAPI（当前未接入包时退化为 AES）；其它平台统一用 AES-256-CBC，
-/// 密钥由「机器名 + 用户名 + 固定盐」派生，配置文件里只保存密文，不落明文。
-/// 说明：这是**本机绑定**加密，换机器或换用户后无法解密，符合「凭据不出本机」的预期；
-/// 若要跨设备同步，应由系统钥匙串/凭据管理器承担。
+/// Windows 优先用系统 DPAPI（当前用户绑定，密钥由系统保管），DPAPI 不可用时回退 AES-256-CBC；
+/// 其它平台统一用 AES-256-CBC，密钥由「机器名 + 用户名 + 固定盐」派生。
+/// 文件里带算法前缀（<c>dpapi:</c> / <c>aes:</c>），旧版无前缀数据仍按 AES 读取。
+/// 两者都是**本机绑定**加密，换机器或换用户后无法解密，符合「凭据不出本机」的预期。
 /// </remarks>
 public class CredentialStore
 {
+    private const String _PrefixDpapi = "dpapi:";
+    private const String _PrefixAes = "aes:";
+
     private static readonly String _DefaultFile = Path.Combine(AppPaths.ConfigDirectory, "credentials.dat");
     private readonly Dictionary<String, String> _items = new(StringComparer.Ordinal);
     private readonly Object _lock = new();
@@ -171,19 +174,65 @@ public class CredentialStore
         return SHA256.HashData(Encoding.UTF8.GetBytes(seed));
     }
 
-    /// <summary>加密明文，返回 Base64(iv + 密文)</summary>
+    /// <summary>加密明文，返回带算法前缀的密文（dpapi: / aes:，均为 Base64）</summary>
     /// <param name="plain">明文</param>
-    /// <returns>Base64 文本</returns>
+    /// <returns>密文文本</returns>
     public static String Encrypt(String plain)
     {
         if (plain == null) return "";
 
+        var raw = Encoding.UTF8.GetBytes(plain);
+
+        // Windows 优先交给系统 DPAPI；失败（极少数策略禁用场景）回退 AES
+        if (DpapiProtector.IsSupported)
+        {
+            var protectedData = DpapiProtector.Protect(raw);
+            if (protectedData != null && protectedData.Length > 0) return _PrefixDpapi + Convert.ToBase64String(protectedData);
+        }
+
+        return _PrefixAes + EncryptAes(raw);
+    }
+
+    /// <summary>解密带前缀的密文，也兼容旧版无前缀（纯 AES）数据</summary>
+    /// <param name="cipher">密文文本</param>
+    /// <returns>明文；格式或密钥不匹配返回 null</returns>
+    public static String? Decrypt(String? cipher)
+    {
+        if (cipher.IsNullOrEmpty()) return null;
+
+        var text = cipher!;
+
+        if (text.StartsWith(_PrefixDpapi, StringComparison.Ordinal))
+        {
+            if (!DpapiProtector.IsSupported) return null;
+
+            try
+            {
+                var data = DpapiProtector.Unprotect(Convert.FromBase64String(text[_PrefixDpapi.Length..]));
+
+                return data == null ? null : Encoding.UTF8.GetString(data);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+
+        if (text.StartsWith(_PrefixAes, StringComparison.Ordinal)) text = text[_PrefixAes.Length..];
+
+        return DecryptAes(text);
+    }
+
+    /// <summary>纯 AES 加密（供旧数据与测试对比使用）</summary>
+    /// <param name="data">明文字节</param>
+    /// <returns>Base64(iv + 密文)</returns>
+    public static String EncryptAes(Byte[] data)
+    {
         using var aes = Aes.Create();
         aes.Key = DeriveKey();
         aes.GenerateIV();
 
         using var encryptor = aes.CreateEncryptor();
-        var data = Encoding.UTF8.GetBytes(plain);
         var cipher = encryptor.TransformFinalBlock(data, 0, data.Length);
 
         var buffer = new Byte[aes.IV.Length + cipher.Length];
@@ -196,7 +245,7 @@ public class CredentialStore
     /// <summary>解密 Base64(iv + 密文)</summary>
     /// <param name="cipher">Base64 文本</param>
     /// <returns>明文；格式或密钥不匹配返回 null</returns>
-    public static String? Decrypt(String? cipher)
+    public static String? DecryptAes(String? cipher)
     {
         if (cipher.IsNullOrEmpty()) return null;
 
