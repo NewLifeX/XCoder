@@ -21,15 +21,49 @@ public static class SqlWorkbenchService
 
     /// <summary>判断是否查询语句</summary>
     /// <param name="sql">SQL 文本</param>
+    /// <remarks>会先跳过前导的空白与注释（<c>--</c>、<c>/* */</c>），否则带注释的查询会被误判成写操作。</remarks>
     public static Boolean IsQuery(String sql)
     {
-        var text = (sql ?? "").TrimStart();
+        var text = StripLeadingComments(sql).TrimStart();
         foreach (var prefix in new[] { "select", "with", "pragma", "explain", "show", "desc" })
         {
             if (text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return true;
         }
 
         return false;
+    }
+
+    /// <summary>去掉语句开头的空白与注释</summary>
+    /// <param name="sql">SQL 文本</param>
+    /// <returns>第一个真正的语句关键字起始的文本</returns>
+    public static String StripLeadingComments(String? sql)
+    {
+        var text = sql ?? "";
+        while (true)
+        {
+            text = text.TrimStart();
+            if (text.Length == 0) return text;
+
+            if (text.StartsWith("--", StringComparison.Ordinal))
+            {
+                var index = text.IndexOf('\n');
+                if (index < 0) return "";
+
+                text = text[(index + 1)..];
+                continue;
+            }
+
+            if (text.StartsWith("/*", StringComparison.Ordinal))
+            {
+                var index = text.IndexOf("*/", StringComparison.Ordinal);
+                if (index < 0) return "";
+
+                text = text[(index + 2)..];
+                continue;
+            }
+
+            return text;
+        }
     }
 
     /// <summary>执行 SQL</summary>

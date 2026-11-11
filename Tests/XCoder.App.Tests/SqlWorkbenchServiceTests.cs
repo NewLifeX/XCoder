@@ -51,8 +51,20 @@ public class SqlWorkbenchServiceTests
     [InlineData("pragma table_info(x)", true)]
     [InlineData("insert into t values(1)", false)]
     [InlineData("update t set a=1", false)]
+    [InlineData("-- 统计\nselect count(*) from t", true)]
+    [InlineData("/* 说明 */ delete from t", false)]
+    [InlineData("-- 只有注释", false)]
+    [InlineData("/* 未闭合", false)]
     public void IsQuery_Works(String sql, Boolean expected)
         => Assert.Equal(expected, SqlWorkbenchService.IsQuery(sql));
+
+    [Theory]
+    [DisplayName("去注释保留真正的语句")]
+    [InlineData("  -- a\n-- b\nselect 1", "select 1")]
+    [InlineData("/* a */ /* b */ insert into t values(1)", "insert into t values(1)")]
+    [InlineData("", "")]
+    public void StripLeadingComments_Works(String sql, String expected)
+        => Assert.Equal(expected, SqlWorkbenchService.StripLeadingComments(sql));
 
     [Fact]
     [DisplayName("空连接串抛 ArgumentException")]
