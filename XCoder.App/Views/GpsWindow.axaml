@@ -35,7 +35,7 @@
         </Style>
         <Style Selector="TextBox.ResultText">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="MinHeight" Value="30"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="14"/>
@@ -169,15 +169,15 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" Text="{Binding NmeaText}" Classes="ConfigTextBox" Height="Auto"
-                             MinHeight="58" AcceptsReturn="True" TextWrapping="NoWrap"
+                    <TextBox Grid.Column="0" Text="{Binding NmeaText}" Classes="ConfigTextBox"
+                             MinHeight="58" MaxHeight="120" AcceptsReturn="True" TextWrapping="NoWrap"
                              PlaceholderText="$GPRMC,083559.00,A,3112.3456,N,12130.6789,E,0.004,77.52,091202,,,A*57"/>
                     <Button Grid.Column="1" Content="解析" Command="{Binding ParseNmeaCommand}"
                             Classes="ActionButton" Margin="4,2" Width="80" VerticalAlignment="Top"/>
                 </Grid>
 
                 <TextBlock Grid.Row="2" Text="解析摘要" Classes="SectionTitle"/>
-                <TextBox Grid.Row="3" Text="{Binding NmeaResult}" Classes="ResultText" Height="Auto"
+                <TextBox Grid.Row="3" Text="{Binding NmeaResult}" Classes="ResultText"
                          IsReadOnly="True" AcceptsReturn="True" FontWeight="Normal"
                          TextWrapping="Wrap" Margin="4,0,4,4" MinHeight="80"/>
             </Grid>
