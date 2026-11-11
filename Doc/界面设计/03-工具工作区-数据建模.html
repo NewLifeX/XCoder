@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>03 工具工作区 · 数据建模 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="workspace">
+        <div class="tabs">
+          <div class="tab is-active" id="tabMain">
+            <svg class="ico"><use href="#i-db"></use></svg>
+            <span id="tabMainTitle">数据建模</span>
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </div>
+          <a class="tab" href="04-工具工作区-网络调试.html?tool=network">
+            <svg class="ico"><use href="#i-network"></use></svg>网络调试
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <a class="tab" href="04-工具工作区-网络调试.html?tool=mqtt">
+            <svg class="ico"><use href="#i-mqtt"></use></svg>MQTT 客户端
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab-tools">
+            <button class="btn icon ghost sm" title="弹出为浮动窗口">
+              <svg class="ico sm"><use href="#i-popout"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page">
+            <div class="page-head">
+              <div>
+                <div class="page-title" id="pageTitle">数据建模</div>
+                <div class="page-sub" id="pageSub">连接数据库或导入 XML 模型，浏览表结构并生成实体代码与建表 SQL</div>
+              </div>
+              <div class="actions">
+                <span class="chip ok">已连接 · SQLite local.db</span>
+                <button class="btn sm"><svg class="ico sm"><use href="#i-sync"></use></svg>重新加载</button>
+                <button class="btn primary sm"><svg class="ico sm"><use href="#i-bolt"></use></svg>生成实体</button>
+              </div>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi"><div class="k">表</div><div class="v">12</div></div>
+              <div class="kpi"><div class="k">字段</div><div class="v">186</div></div>
+              <div class="kpi"><div class="k">索引</div><div class="v">23</div></div>
+              <div class="kpi"><div class="k">待生成</div><div class="v">3 <small>张表有变更</small></div></div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-db"></use></svg>数据库与表
+                  <span class="spacer"></span>
+                  <button class="btn icon ghost sm" title="新增连接"><svg class="ico sm"><use href="#i-plus"></use></svg></button>
+                </div>
+                <div class="panel-body">
+                  <div class="field">
+                    <label class="label">当前连接</label>
+                    <select class="select">
+                      <option>SQLite · local.db（测试库）</option>
+                      <option>MySQL · 127.0.0.1:3306</option>
+                      <option>SQL Server · 192.168.1.20</option>
+                      <option>PostgreSQL · 127.0.0.1:5432</option>
+                    </select>
+                  </div>
+                  <div class="tree">
+                    <div class="tree-item"><svg class="ico"><use href="#i-folder"></use></svg>业务表<span class="n">9</span></div>
+                    <div class="tree-item indent-1 is-active"><svg class="ico"><use href="#i-file"></use></svg>Members<span class="n">24</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>Orders<span class="n">31</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>OrderItems<span class="n">18</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>Products<span class="n">22</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>Categories<span class="n">9</span></div>
+                    <div class="tree-item"><svg class="ico"><use href="#i-folder"></use></svg>系统表<span class="n">3</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>SysConfig<span class="n">11</span></div>
+                    <div class="tree-item indent-1"><svg class="ico"><use href="#i-file"></use></svg>Logs<span class="n">7</span></div>
+                  </div>
+                </div>
+                <div class="panel-foot">
+                  <span class="dim" style="font-size:var(--fs-2xs)">模型文件：Models/XCoder.xml</span>
+                  <span class="spacer"></span>
+                  <button class="btn sm ghost">导入</button>
+                  <button class="btn sm ghost">导出</button>
+                </div>
+              </section>
+
+              <div class="col" style="gap:1rem">
+                <section class="panel">
+                  <div class="panel-head">
+                    <svg class="ico"><use href="#i-grid"></use></svg>Members 表结构
+                    <span class="chip accent">24 字段</span>
+                    <span class="spacer"></span>
+                    <div class="segmented">
+                      <button class="is-active">字段</button>
+                      <button>索引</button>
+                      <button>关系</button>
+                    </div>
+                  </div>
+                  <div class="panel-body flush">
+                    <div class="table-wrap">
+                      <table class="table">
+                        <thead>
+                          <tr><th>名称</th><th>类型</th><th>可空</th><th>主键</th><th>默认值</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td class="key">ID</td><td>Int32</td><td>否</td><td><span class="chip accent">PK</span></td><td>自增</td><td>编号</td></tr>
+                          <tr><td class="key">Name</td><td>String(50)</td><td>否</td><td></td><td></td><td>名称</td></tr>
+                          <tr><td class="key">DisplayName</td><td>String(50)</td><td>是</td><td></td><td>NULL</td><td>显示名</td></tr>
+                          <tr><td class="key">Password</td><td>String(32)</td><td>是</td><td></td><td></td><td>密码（MD5）</td></tr>
+                          <tr><td class="key">RoleID</td><td>Int32</td><td>否</td><td></td><td>0</td><td>角色</td></tr>
+                          <tr><td class="key">Enable</td><td>Boolean</td><td>否</td><td></td><td>1</td><td>启用</td></tr>
+                          <tr><td class="key">CreateTime</td><td>DateTime</td><td>否</td><td></td><td>now</td><td>创建时间</td></tr>
+                          <tr><td class="key">UpdateTime</td><td>DateTime</td><td>是</td><td></td><td>NULL</td><td>更新时间</td></tr>
+                          <tr><td class="key">Remark</td><td>String(200)</td><td>是</td><td></td><td>NULL</td><td>备注</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="panel-foot">
+                    <span class="dim" style="font-size:var(--fs-2xs)">勾选字段可批量修改；右键查看差异</span>
+                    <span class="spacer"></span>
+                    <button class="btn sm">预览差异</button>
+                    <button class="btn sm primary">应用结构</button>
+                  </div>
+                </section>
+
+                <section class="panel">
+                  <div class="panel-head">
+                    <svg class="ico"><use href="#i-terminal"></use></svg>生成 SQL / 实体预览
+                    <span class="spacer"></span>
+                    <div class="segmented">
+                      <button class="is-active">建表 SQL</button>
+                      <button>实体代码</button>
+                    </div>
+                  </div>
+                  <div class="panel-body flush">
+                    <div class="console-head">
+                      <span>sqlite · Members</span>
+                      <span class="spacer"></span>
+                      <span>只读预览</span>
+                    </div>
+                    <div class="console standalone" style="border-radius:0;border-left:0;border-right:0;border-bottom:0;min-height:9rem">
+                      <div class="ln"><span class="c">-- 由模型生成，执行前请确认方言</span></div>
+                      <div class="ln"><span class="ok">CREATE TABLE</span> <span class="dir">Members</span> (</div>
+                      <div class="ln">  ID           INTEGER PRIMARY KEY AUTOINCREMENT,</div>
+                      <div class="ln">  Name         VARCHAR(50)  NOT NULL,</div>
+                      <div class="ln">  DisplayName  VARCHAR(50),</div>
+                      <div class="ln">  Password     VARCHAR(32),</div>
+                      <div class="ln">  RoleID       INTEGER      NOT NULL DEFAULT 0,</div>
+                      <div class="ln">  Enable       BOOLEAN      NOT NULL DEFAULT 1,</div>
+                      <div class="ln">  CreateTime   DATETIME     NOT NULL,</div>
+                      <div class="ln">  UpdateTime   DATETIME,</div>
+                      <div class="ln">  Remark       VARCHAR(200)</div>
+                      <div class="ln">);</div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  var key = XCoder.currentToolKey() || "modeling";
+  var tool = XCoder.byKey[key] || XCoder.byKey.modeling;
+  var isModeling = tool.key === "modeling";
+
+  if (!isModeling) {
+    document.getElementById("pageTitle").textContent = tool.title;
+    document.getElementById("tabMainTitle").textContent = tool.title;
+    document.getElementById("tabMain").querySelector("use").setAttribute("href", "#" + tool.icon);
+    document.getElementById("pageSub").textContent = tool.desc + " · 原型以数据建模工作区示意";
+  }
+
+  XCoder.chrome({
+    nav: tool.cat,
+    title: tool.title,
+    sub: "工作区 · 单实例标签",
+    open: ["modeling", "network", "mqtt"],
+    active: tool.key,
+    statusName: tool.title,
+    statusText: isModeling ? "已连接 · SQLite local.db · 12 张表" : "原型示意",
+    statusDot: "ok",
+    statusRight: "<span>缩放 100%</span>"
+  });
+</script>
+</body>
+</html>

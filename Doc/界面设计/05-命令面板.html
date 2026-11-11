@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>05 命令面板 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content"><div id="homeMount"></div></main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  XCoder.chrome({
+    nav: "home",
+    title: "工作台",
+    sub: "命令面板已打开 · Ctrl K",
+    open: ["modeling", "network", "mqtt"],
+    statusName: "命令面板",
+    statusText: "输入关键字直接打开工具，↑↓ 选择，Enter 确认",
+    statusDot: "ok"
+  });
+  XCoder.renderHome();
+
+  document.body.insertAdjacentHTML("beforeend", XCoder.paletteMarkup(""));
+  XCoder.bindPalette(document);
+</script>
+</body>
+</html>

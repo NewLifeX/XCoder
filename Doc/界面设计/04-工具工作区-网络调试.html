@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>04 工具工作区 · 网络调试 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="workspace">
+        <div class="tabs">
+          <a class="tab" href="03-工具工作区-数据建模.html?tool=modeling">
+            <svg class="ico"><use href="#i-db"></use></svg>数据建模
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab is-active" id="tabMain">
+            <svg class="ico"><use href="#i-network"></use></svg>
+            <span id="tabMainTitle">网络调试</span>
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </div>
+          <a class="tab" href="04-工具工作区-网络调试.html?tool=mqtt">
+            <svg class="ico"><use href="#i-mqtt"></use></svg>MQTT 客户端
+            <span class="tab-close"><svg class="ico sm"><use href="#i-x"></use></svg></span>
+          </a>
+          <div class="tab-tools">
+            <button class="btn icon ghost sm" title="弹出为浮动窗口">
+              <svg class="ico sm"><use href="#i-popout"></use></svg>
+            </button>
+            <a class="btn icon ghost sm" href="01-工作台首页.html" title="工具首页">
+              <svg class="ico sm"><use href="#i-home"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tool-body">
+          <div class="tool-page">
+            <div class="page-head">
+              <div>
+                <div class="page-title" id="pageTitle">网络调试</div>
+                <div class="page-sub" id="pageSub">TCP / UDP 客户端与服务端调试，支持文本与十六进制日志</div>
+              </div>
+              <div class="actions">
+                <span class="chip ok" id="connChip">已连接 · TCP 127.0.0.1:9000</span>
+                <button class="btn sm"><svg class="ico sm"><use href="#i-x"></use></svg>断开</button>
+                <button class="btn sm"><svg class="ico sm"><use href="#i-filter"></use></svg>清空日志</button>
+              </div>
+            </div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <svg class="ico"><use href="#i-network"></use></svg>连接配置
+                  <span class="spacer"></span>
+                  <span class="chip ok">在线</span>
+                </div>
+                <div class="panel-body">
+                  <div class="field">
+                    <label class="label">模式</label>
+                    <div class="segmented" style="width:100%">
+                      <button class="is-active" style="flex:1">TCP 客户端</button>
+                      <button style="flex:1">TCP 服务端</button>
+                      <button style="flex:1">UDP</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">远程地址</label>
+                    <input class="input" value="127.0.0.1" />
+                  </div>
+                  <div class="field">
+                    <label class="label">端口</label>
+                    <input class="input" value="9000" />
+                  </div>
+                  <div class="field">
+                    <label class="label">本地绑定</label>
+                    <select class="select">
+                      <option>自动（0.0.0.0）</option>
+                      <option>127.0.0.1</option>
+                      <option>192.168.1.36</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="label">编码</label>
+                    <select class="select">
+                      <option>UTF-8</option>
+                      <option>GB2312</option>
+                      <option>Hex（十六进制）</option>
+                    </select>
+                  </div>
+                  <label class="check" style="margin-bottom:.875rem">
+                    <input type="checkbox" checked /> 断线自动重连（3 秒）
+                  </label>
+                  <button class="btn primary" style="width:100%">
+                    <svg class="ico sm"><use href="#i-plug"></use></svg>连接
+                  </button>
+                </div>
+                <div class="panel-foot">
+                  <span class="dim" style="font-size:var(--fs-2xs)">最近：127.0.0.1:9000</span>
+                </div>
+              </section>
+
+              <div class="col" style="gap:1rem">
+                <section class="panel" style="min-height:0">
+                  <div class="panel-head">
+                    <svg class="ico"><use href="#i-terminal"></use></svg>通信日志
+                    <span class="chip">2,184 条</span>
+                    <span class="spacer"></span>
+                    <label class="check" style="font-size:var(--fs-2xs)"><input type="checkbox" checked /> 自动滚动</label>
+                    <div class="segmented">
+                      <button class="is-active">文本</button>
+                      <button>HEX</button>
+                    </div>
+                  </div>
+                  <div class="panel-body flush" style="padding:0">
+                    <div class="console-head">
+                      <span>TCP 127.0.0.1:9000</span>
+                      <span class="spacer"></span>
+                      <span>收发 1,204 / 980 · 38.6 KB</span>
+                    </div>
+                    <div class="console" style="border-radius:0;border-left:0;border-right:0;border-bottom:0;min-height:16rem;max-height:22rem">
+                      <div class="ln"><span class="ts">10:24:31.208</span><span class="dir">TX</span><span>HELLO 0x01 0x02 0x03</span></div>
+                      <div class="ln"><span class="ts">10:24:31.246</span><span class="ok">RX</span><span>ACK 3 bytes · 42ms</span></div>
+                      <div class="ln"><span class="ts">10:24:35.010</span><span class="dir">TX</span><span>PING 0001</span></div>
+                      <div class="ln"><span class="ts">10:24:35.038</span><span class="ok">RX</span><span>PONG 0001 · 28ms</span></div>
+                      <div class="ln"><span class="ts">10:25:02.664</span><span class="dir">TX</span><span>{"cmd":"query","id":7}</span></div>
+                      <div class="ln"><span class="ts">10:25:02.701</span><span class="ok">RX</span><span>{"code":0,"data":{"temp":26.4,"humidity":61}}</span></div>
+                      <div class="ln"><span class="ts">10:25:10.115</span><span class="warn">SYS</span><span>心跳超时，正在重连（第 1/3 次）</span></div>
+                      <div class="ln"><span class="ts">10:25:13.220</span><span class="ok">SYS</span><span>已重新连接 · 127.0.0.1:9000</span></div>
+                      <div class="ln"><span class="ts">10:26:44.980</span><span class="dir">TX</span><span>AA 55 01 00 00 0D 0A</span></div>
+                      <div class="ln"><span class="ts">10:26:44.992</span><span class="err">ERR</span><span>响应校验失败：CRC 不匹配（期望 0x3F，实际 0x00）</span></div>
+                      <div class="ln"><span class="ts">10:26:45.010</span><span class="ok">RX</span><span>AA 55 01 00 01 3F 0D 0A</span></div>
+                      <div class="ln"><span class="cursor"></span></div>
+                    </div>
+                  </div>
+                  <div class="panel-foot" style="align-items:flex-end;gap:.5rem">
+                    <textarea class="input" rows="2" placeholder="输入要发送的内容，Ctrl+Enter 发送；勾选 HEX 时按十六进制解析" style="flex:1">{"cmd":"query","id":8}</textarea>
+                    <div class="col" style="gap:.375rem">
+                      <button class="btn primary sm" style="min-width:5.5rem">
+                        <svg class="ico sm"><use href="#i-chevron-right"></use></svg>发送
+                      </button>
+                      <button class="btn sm">重复发送</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  var key = XCoder.currentToolKey() || "network";
+  var tool = XCoder.byKey[key] || XCoder.byKey.network;
+  var isNetwork = tool.key === "network";
+
+  if (!isNetwork) {
+    document.getElementById("pageTitle").textContent = tool.title;
+    document.getElementById("tabMainTitle").textContent = tool.title;
+    document.getElementById("tabMain").querySelector("use").setAttribute("href", "#" + tool.icon);
+    document.getElementById("pageSub").textContent = tool.desc + " · 原型以网络调试工作区示意";
+  }
+  if (tool.key === "can" || tool.key === "io" || tool.key === "audio") {
+    document.getElementById("connChip").className = "chip warn";
+    document.getElementById("connChip").textContent = "需要本地硬件通道";
+  }
+
+  XCoder.chrome({
+    nav: tool.cat,
+    title: tool.title,
+    sub: "工作区 · 单实例标签",
+    open: ["modeling", "network", "mqtt"],
+    active: tool.key,
+    statusName: tool.title,
+    statusText: isNetwork ? "已连接 · 收发 1,204 / 980 · 38.6 KB" : "原型示意",
+    statusDot: "busy",
+    statusRight: "<span>127.0.0.1:9000</span>"
+  });
+</script>
+</body>
+</html>

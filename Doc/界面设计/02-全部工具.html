@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>02 全部工具 · 码神工具界面原型</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content"><div id="allMount"></div></main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+</div>
+
+<script src="assets/mock.js"></script>
+<script>
+  var cat = new URLSearchParams(location.search).get("cat") || "all";
+  var catName = { dev: "开发与数据", net: "网络与通信", ind: "工业与设备", eff: "效率工具" }[cat] || "全部工具";
+  XCoder.chrome({
+    nav: cat === "all" ? "all" : cat,
+    title: "全部工具",
+    sub: catName + " · 按分类浏览或直接搜索",
+    open: ["modeling", "mqtt"],
+    statusName: "全部工具",
+    statusText: "共 35 个 · 当前筛选 " + catName,
+    statusDot: "ok"
+  });
+  XCoder.renderAllTools();
+</script>
+</body>
+</html>
