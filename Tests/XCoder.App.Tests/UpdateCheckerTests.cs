@@ -68,6 +68,54 @@ public class UpdateCheckerTests
 
         Assert.Null(manifest);
     }
+
+    [Fact]
+    [DisplayName("可从本地 HTTP 服务下载更新包并按 URL 末段命名")]
+    public async System.Threading.Tasks.Task DownloadAsync_Works()
+    {
+        // 用 TcpListener 起一个极简 HTTP 服务，避免依赖外部网络
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var payload = System.Text.Encoding.UTF8.GetBytes("fake-zip-content");
+
+        var server = System.Threading.Tasks.Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            using var stream = client.GetStream();
+            var buffer = new Byte[1024];
+            await stream.ReadAsync(buffer);
+
+            var header = System.Text.Encoding.ASCII.GetBytes(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\nContent-Length: " + payload.Length + "\r\nConnection: close\r\n\r\n");
+            await stream.WriteAsync(header);
+            await stream.WriteAsync(payload);
+            await stream.FlushAsync();
+        });
+
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xcoder-dl-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var path = await UpdateChecker.DownloadAsync($"http://127.0.0.1:{port}/pkg/XCoder-9.9.zip", null, dir, 10);
+
+            Assert.True(System.IO.File.Exists(path));
+            Assert.EndsWith("XCoder-9.9.zip", path);
+            Assert.Equal("fake-zip-content", await System.IO.File.ReadAllTextAsync(path));
+        }
+        finally
+        {
+            listener.Stop();
+            try { await server.WaitAsync(TimeSpan.FromSeconds(3)); } catch { }
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("下载空地址抛参数异常")]
+    public async System.Threading.Tasks.Task DownloadAsync_EmptyUrl_Throws()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => UpdateChecker.DownloadAsync(""));
+    }
 }
 
 /// <summary>语音命令构建测试</summary>

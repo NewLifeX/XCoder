@@ -46,6 +46,7 @@
                     <TextBlock Text="在线更新" Classes="cardTitle" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Name="CheckUpdateButton" Classes="secondary" Content="检查更新" />
+                        <Button Name="DownloadButton" Classes="secondary" Content="下载安装包" IsVisible="False" />
                         <Button Name="OpenDownloadButton" Classes="primary" Content="打开下载页" IsVisible="False" />
                         <TextBlock Name="UpdateText" Classes="dim" VerticalAlignment="Center" Text="未检查" TextWrapping="Wrap" />
                     </StackPanel>

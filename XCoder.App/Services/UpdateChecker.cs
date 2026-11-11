@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
@@ -108,6 +109,41 @@ public static class UpdateChecker
             // 在线更新失败不阻断使用
             return null;
         }
+    }
+
+    /// <summary>下载更新包到缓存目录</summary>
+    /// <param name="url">下载地址</param>
+    /// <param name="fileName">保存文件名；为空时从地址末段推导</param>
+    /// <param name="targetDirectory">目标目录；为空时用缓存目录下的 update</param>
+    /// <param name="timeoutSeconds">超时秒数</param>
+    /// <param name="token">取消</param>
+    /// <returns>已下载文件的完整路径</returns>
+    public static async Task<String> DownloadAsync(String url, String? fileName = null, String? targetDirectory = null, Int32 timeoutSeconds = 120, CancellationToken token = default)
+    {
+        if (url.IsNullOrWhiteSpace()) throw new ArgumentException("下载地址不能为空", nameof(url));
+
+        var dir = targetDirectory.IsNullOrEmpty() ? Path.Combine(AppPaths.CacheDirectory, "update") : targetDirectory!;
+        Directory.CreateDirectory(dir);
+
+        var name = fileName;
+        if (name.IsNullOrEmpty())
+        {
+            var index = url!.LastIndexOfAny(['/', '\\']);
+            name = index >= 0 && index < url.Length - 1 ? url[(index + 1)..] : "XCoder-update.zip";
+        }
+
+        var path = Path.Combine(dir, name!);
+        if (File.Exists(path)) File.Delete(path);
+
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(timeoutSeconds) };
+        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+
+        await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+        await using var file = File.Create(path);
+        await stream.CopyToAsync(file, token).ConfigureAwait(false);
+
+        return path;
     }
 
     /// <summary>把版本号规范成 System.Version 可解析的形式（去掉日期里的非数字分隔与短横线后缀）</summary>

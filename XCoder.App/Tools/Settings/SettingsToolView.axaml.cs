@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -34,6 +35,7 @@ public partial class SettingsToolView : UserControl
         };
         CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
         OpenDownloadButton.Click += (_, _) => OpenDownload();
+        DownloadButton.Click += (_, _) => _ = DownloadAsync();
 
         var codes = LocalizationService.Languages;
         var names = new List<String>(codes.Count);
@@ -113,10 +115,38 @@ public partial class SettingsToolView : UserControl
                 UpdateNoteText.IsVisible = true;
             }
             if (!manifest.Url.IsNullOrEmpty()) OpenDownloadButton.IsVisible = true;
+            DownloadButton.IsVisible = !manifest.Url.IsNullOrEmpty();
         }
         finally
         {
             CheckUpdateButton.IsEnabled = true;
+        }
+    }
+
+    private async Task DownloadAsync()
+    {
+        var url = _update?.Url;
+        if (url.IsNullOrEmpty())
+        {
+            UpdateText.Text = "当前没有可下载的更新包";
+            return;
+        }
+
+        DownloadButton.IsEnabled = false;
+        UpdateText.Text = "正在下载安装包…";
+        try
+        {
+            var path = await UpdateChecker.DownloadAsync(url!);
+            UpdateText.Text = "已下载：" + path;
+            OpenPath(Path.GetDirectoryName(path) ?? AppPaths.CacheDirectory);
+        }
+        catch (Exception ex)
+        {
+            UpdateText.Text = "下载失败：" + ex.Message + "（可点「打开下载页」手动下载）";
+        }
+        finally
+        {
+            DownloadButton.IsEnabled = true;
         }
     }
 
