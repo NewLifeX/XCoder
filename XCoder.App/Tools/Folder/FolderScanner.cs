@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NewLife;
+
+namespace NewLife.XCoder.Tools.Folder;
+
+/// <summary>扩展名统计</summary>
+/// <param name="Extension">扩展名（小写，含点）</param>
+/// <param name="Count">文件数</param>
+/// <param name="Size">总字节数</param>
+public sealed record ExtensionStat(String Extension, Int32 Count, Int64 Size);
+
+/// <summary>文件大小条目</summary>
+/// <param name="Path">完整路径</param>
+/// <param name="Size">字节数</param>
+public sealed record FileStat(String Path, Int64 Size);
+
+/// <summary>目录统计结果</summary>
+/// <param name="Root">根目录</param>
+/// <param name="TotalFiles">文件总数</param>
+/// <param name="TotalDirectories">子目录总数</param>
+/// <param name="TotalSize">总字节数</param>
+/// <param name="Extensions">按大小排序的扩展名统计</param>
+/// <param name="LargestFiles">最大的若干文件</param>
+/// <param name="Skipped">无权限跳过的目录数</param>
+public sealed record FolderStatResult(
+    String Root,
+    Int64 TotalFiles,
+    Int64 TotalDirectories,
+    Int64 TotalSize,
+    IReadOnlyList<ExtensionStat> Extensions,
+    IReadOnlyList<FileStat> LargestFiles,
+    Int32 Skipped);
+
+/// <summary>目录扫描：统计大小、数量与分布；无权限目录跳过并计数</summary>
+public static class FolderScanner
+{
+    /// <summary>扫描目录</summary>
+    /// <param name="path">目录路径</param>
+    /// <param name="top">返回的最大文件与扩展名数量</param>
+    public static FolderStatResult Scan(String path, Int32 top = 20)
+    {
+        if (path.IsNullOrWhiteSpace()) throw new ArgumentException("请提供目录路径", nameof(path));
+
+        var root = Path.GetFullPath(path.Trim().Trim('"'));
+        if (!Directory.Exists(root)) throw new DirectoryNotFoundException($"目录不存在：{root}");
+
+        var files = 0L;
+        var dirs = 0L;
+        var size = 0L;
+        var skipped = 0;
+        var extensions = new Dictionary<String, (Int32 Count, Int64 Size)>(StringComparer.OrdinalIgnoreCase);
+        var largest = new List<FileStat>();
+
+        var stack = new Stack<String>();
+        stack.Push(root);
+
+        while (stack.Count > 0)
+        {
+            var current = stack.Pop();
+
+            try
+            {
+                foreach (var dir in Directory.EnumerateDirectories(current))
+                {
+                    dirs++;
+                    stack.Push(dir);
+                }
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                skipped++;
+            }
+
+            try
+            {
+                foreach (var file in Directory.EnumerateFiles(current))
+                {
+                    FileInfo info;
+                    try { info = new FileInfo(file); }
+                    catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) { skipped++; continue; }
+
+                    files++;
+                    size += info.Length;
+
+                    var ext = info.Extension.ToLowerInvariant();
+                    if (ext.Length == 0) ext = "(无扩展名)";
+                    extensions.TryGetValue(ext, out var stat);
+                    extensions[ext] = (stat.Count + 1, stat.Size + info.Length);
+
+                    largest.Add(new FileStat(info.FullName, info.Length));
+                    if (largest.Count > top * 4)
+                    {
+                        largest.Sort((a, b) => b.Size.CompareTo(a.Size));
+                        largest.RemoveRange(top, largest.Count - top);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                skipped++;
+            }
+        }
+
+        largest.Sort((a, b) => b.Size.CompareTo(a.Size));
+        if (largest.Count > top) largest.RemoveRange(top, largest.Count - top);
+
+        var extList = extensions
+            .Select(e => new ExtensionStat(e.Key, e.Value.Count, e.Value.Size))
+            .OrderByDescending(e => e.Size)
+            .Take(top)
+            .ToList();
+
+        return new FolderStatResult(root, files, dirs, size, extList, largest, skipped);
+    }
+
+    /// <summary>格式化字节数</summary>
+    /// <param name="size">字节数</param>
+    public static String FormatSize(Int64 size)
+    {
+        String[] units = ["B", "KB", "MB", "GB", "TB"];
+        Double value = size;
+        var index = 0;
+        while (value >= 1024 && index < units.Length - 1)
+        {
+            value /= 1024;
+            index++;
+        }
+
+        return index == 0 ? $"{size} B" : $"{value:F2} {units[index]}";
+    }
+}

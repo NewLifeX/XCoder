@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NewLife;
 using NewLife.XCoder.Tools.Coord;
+using NewLife.XCoder.Tools.Folder;
 using NewLife.XCoder.Tools.Symmetric;
 using NewLife.XCoder.Views;
 
@@ -57,7 +58,7 @@ public static class ToolRegistry
 
         // 效率工具
         new("icon", "图标水印", "批量图标处理、水印、尺寸与格式转换", "eff", "🎨", typeof(IconToolWindow), ["图标", "水印", "ICO"]),
-        new("folder", "文件夹统计", "目录大小、文件数量与类型分布导出", "eff", "📁", typeof(FolderStatWindow), ["目录", "统计", "大小"]),
+        new("folder", "文件夹统计", "目录大小、文件数量与类型分布导出", "eff", "📁", typeof(FolderStatToolView), ["目录", "统计", "大小"]),
         new("coord", "坐标转换", "WGS84/GCJ02/BD09 互转与批量转换", "eff", "🧭", typeof(CoordToolView), ["坐标", "转换"]),
         new("gps", "GPS 辅助", "定位数据解析、HEX 转浮点与轨迹查看", "eff", "📍", typeof(GpsWindow), ["GPS", "定位"]),
         new("map", "地图接口", "地理编码、逆编码与路径规划调试", "eff", "🗺", typeof(MapWindow), ["地图", "地理编码"]),
