@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.FileEncodingWindow"
         x:DataType="vm:FileEncodingViewModel"
-        Title="文件编码转换" Width="900" Height="700"
+        Title="{loc:Tr 'File encoding conversion'}" Width="900" Height="700"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -46,20 +47,20 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="文件夹" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Folder'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding FolderPath}" Classes="ConfigTextBox"/>
-                <Button Grid.Column="2" Content="选择" Classes="ActionButton" Width="60"/>
-                <Button Grid.Column="3" Content="扫描" Command="{Binding ScanCommand}" Classes="ActionButton" Width="60"/>
-                <Button Grid.Column="4" Content="转换编码" Command="{Binding ConvertCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="2" Content="{loc:Tr 'Select'}" Classes="ActionButton" Width="60"/>
+                <Button Grid.Column="3" Content="{loc:Tr 'Scan'}" Command="{Binding ScanCommand}" Classes="ActionButton" Width="60"/>
+                <Button Grid.Column="4" Content="{loc:Tr 'Convert encoding'}" Command="{Binding ConvertCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 
         <!-- 选项 -->
         <Border Grid.Row="1" Classes="GroupBorder" Padding="4">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="后缀过滤" VerticalAlignment="Center" Margin="4,0"/>
+                <TextBlock Text="{loc:Tr 'Extension filter'}" VerticalAlignment="Center" Margin="4,0"/>
                 <TextBox Text="{Binding SuffixFilter}" Width="300" Classes="ConfigTextBox"/>
-                <TextBlock Text="目标编码" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                <TextBlock Text="{loc:Tr 'Target encoding'}" VerticalAlignment="Center" Margin="8,0,4,0"/>
                 <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding TargetEncoding}" Width="120" Height="28"/>
             </StackPanel>
         </Border>
@@ -70,7 +71,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="扫描结果" FontWeight="Bold" Margin="4,2"/>
+            <TextBlock Text="{loc:Tr 'Scan results'}" FontWeight="Bold" Margin="4,2"/>
             <TextBox Grid.Row="1" Text="{Binding ScanResult}" AcceptsReturn="True" AcceptsTab="True"
                      FontFamily="Consolas" FontSize="12"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>

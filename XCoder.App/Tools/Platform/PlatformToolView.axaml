@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Platform.PlatformToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,8 +8,8 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="平台诊断" Classes="sectionTitle" />
-                <TextBlock Text="查看当前平台能力、枚举 USB/声卡/网卡，并生成可复制的网卡配置命令。"
+                <TextBlock Text="{loc:Tr 'Platform Diagnostics'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'View platform capabilities, enumerate USB/audio/NIC devices and generate copyable NIC configuration commands.'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
@@ -23,12 +24,12 @@
 
             <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="200">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
-                    <TextBlock Text="设备枚举" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr 'Device enumeration'}" Classes="cardTitle" />
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-                        <Button Name="UsbButton" Classes="secondary" Content="枚举 USB" />
-                        <Button Name="AudioButton" Classes="secondary" Content="枚举声卡" />
-                        <Button Name="AdapterButton" Classes="secondary" Content="枚举网卡" />
-                        <TextBlock Name="ListStatus" Classes="dim" VerticalAlignment="Center" Text="未枚举" />
+                        <Button Name="UsbButton" Classes="secondary" Content="{loc:Tr 'Enumerate USB'}" />
+                        <Button Name="AudioButton" Classes="secondary" Content="{loc:Tr 'Enumerate audio devices'}" />
+                        <Button Name="AdapterButton" Classes="secondary" Content="{loc:Tr 'Enumerate NICs'}" />
+                        <TextBlock Name="ListStatus" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Not enumerated'}" />
                     </StackPanel>
                     <TextBox Grid.Row="2" Name="DeviceBox" AcceptsReturn="True" MinHeight="140" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap" />
@@ -37,29 +38,29 @@
 
             <Border Grid.Row="3" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="网卡地址配置（先生成命令，确认后再执行）" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr 'NIC address configuration (generate commands first, then execute after confirmation)'}" Classes="cardTitle" />
                     <WrapPanel>
-                        <TextBlock Text="网卡" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBlock Text="{loc:Tr 'NIC'}" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
                         <ComboBox Name="AdapterBox" Width="240" Margin="0,0,12,6" />
                         <TextBlock Text="IP" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
                         <TextBox Name="IpBox" Width="140" Text="192.168.1.50" Margin="0,0,12,6" />
-                        <TextBlock Text="掩码" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBlock Text="{loc:Tr 'Mask'}" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
                         <TextBox Name="MaskBox" Width="140" Text="255.255.255.0" Margin="0,0,12,6" />
-                        <TextBlock Text="网关" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBlock Text="{loc:Tr 'Gateway'}" Classes="dim" VerticalAlignment="Center" Margin="0,0,6,6" />
                         <TextBox Name="GatewayBox" Width="140" Text="192.168.1.1" Margin="0,0,0,6" />
                     </WrapPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="PlanButton" Classes="primary" Content="生成命令" />
-                        <Button Name="DhcpButton" Classes="secondary" Content="生成 DHCP 命令" />
-                        <Button Name="CopyButton" Classes="secondary" Content="复制命令" />
-                        <Button Name="ApplyButton" Classes="secondary" Content="执行（需管理员）" />
-                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                        <Button Name="PlanButton" Classes="primary" Content="{loc:Tr 'Generate command'}" />
+                        <Button Name="DhcpButton" Classes="secondary" Content="{loc:Tr 'Generate DHCP command'}" />
+                        <Button Name="CopyButton" Classes="secondary" Content="{loc:Tr 'Copy command'}" />
+                        <Button Name="ApplyButton" Classes="secondary" Content="{loc:Tr 'Run (administrator required)'}" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Waiting'}" />
                     </StackPanel>
 
                     <TextBox Name="PlanBox" AcceptsReturn="True" MinHeight="90" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap"
-                             PlaceholderText="生成的命令会显示在这里，可直接复制到终端执行" />
+                             PlaceholderText="{loc:Tr 'Generated commands appear here and can be copied to a terminal'}" />
                 </StackPanel>
             </Border>
         </Grid>

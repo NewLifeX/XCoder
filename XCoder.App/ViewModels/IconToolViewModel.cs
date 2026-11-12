@@ -16,6 +16,8 @@ using NewLife;
 using NewLife.XCoder.Models;
 using NewLife.XCoder.Tools.Image;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>图标水印处理工具 ViewModel（跨平台版，基于 Avalonia + Skia）</summary>
@@ -60,7 +62,7 @@ public partial class IconToolViewModel : ObservableObject
 
     /// <summary>状态文本</summary>
     [ObservableProperty]
-    private String _status = "就绪";
+    private String _status = LocalizationService.T("就绪");
 
     /// <summary>可用字体列表</summary>
     public ObservableCollection<String> FontNames { get; } = [];
@@ -107,8 +109,8 @@ public partial class IconToolViewModel : ObservableObject
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("图片文件") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.ico"] },
-                new FilePickerFileType("所有文件") { Patterns = ["*"] }
+                new FilePickerFileType(LocalizationService.T("图片文件")) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.ico"] },
+                new FilePickerFileType(LocalizationService.T("所有文件")) { Patterns = ["*"] }
             ]
         });
         if (files.Count == 0) return;
@@ -160,9 +162,9 @@ public partial class IconToolViewModel : ObservableObject
             DefaultExtension = "png",
             FileTypeChoices =
             [
-                new FilePickerFileType("PNG 图片") { Patterns = ["*.png"] },
-                new FilePickerFileType("JPEG 图片") { Patterns = ["*.jpg"] },
-                new FilePickerFileType("BMP 图片") { Patterns = ["*.bmp"] }
+                new FilePickerFileType(LocalizationService.T("PNG 图片")) { Patterns = ["*.png"] },
+                new FilePickerFileType(LocalizationService.T("JPEG 图片")) { Patterns = ["*.jpg"] },
+                new FilePickerFileType(LocalizationService.T("BMP 图片")) { Patterns = ["*.bmp"] }
             ]
         });
         if (file == null) return;
@@ -183,14 +185,14 @@ public partial class IconToolViewModel : ObservableObject
     {
         if (_originalBitmap == null)
         {
-            Status = "请先加载图片！";
+            Status = LocalizationService.T("请先加载图片！");
             return;
         }
 
         var sizes = IconSizes.Where(e => e.IsSelected).Select(e => e.Size).ToArray();
         if (sizes.Length == 0)
         {
-            Status = "请至少选择一个图标尺寸！";
+            Status = LocalizationService.T("请至少选择一个图标尺寸！");
             return;
         }
 
@@ -204,7 +206,7 @@ public partial class IconToolViewModel : ObservableObject
             DefaultExtension = "ico",
             FileTypeChoices =
             [
-                new FilePickerFileType("ICO 图标") { Patterns = ["*.ico"] }
+                new FilePickerFileType(LocalizationService.T("ICO 图标")) { Patterns = ["*.ico"] }
             ]
         });
         if (file == null) return;
@@ -248,7 +250,7 @@ public partial class IconToolViewModel : ObservableObject
         };
 
         var dest = Path.Combine(source!, "watermarked");
-        Status = "正在批量处理...";
+        Status = LocalizationService.T("正在批量处理...");
 
         try
         {

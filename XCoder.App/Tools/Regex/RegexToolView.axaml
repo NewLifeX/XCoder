@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Regex.RegexToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,42 +8,42 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="正则表达式" Classes="sectionTitle" />
-                <TextBlock Text="匹配、替换与捕获组查看；表达式带 2 秒超时保护。" Classes="dim" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr 'Regular expression'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'Match, replace and inspect capture groups; expressions have a 2-second timeout.'}" Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="240">
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <TextBox Name="PatternBox" PlaceholderText="正则表达式，如 (\\d{4})-(\\d{2})-(\\d{2})" />
+                        <TextBox Name="PatternBox" PlaceholderText="{loc:Tr 'Regular expression, e.g. ([0-9]{4})-([0-9]{2})-([0-9]{2})'}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                            <Button Name="MatchButton" Classes="primary" Content="匹配" />
-                            <Button Name="ReplaceButton" Classes="secondary" Content="替换" />
+                            <Button Name="MatchButton" Classes="primary" Content="{loc:Tr 'Match'}" />
+                            <Button Name="ReplaceButton" Classes="secondary" Content="{loc:Tr 'Replace'}" />
                         </StackPanel>
                     </Grid>
 
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="14">
-                        <CheckBox Name="IgnoreCaseBox" Content="忽略大小写" FontSize="12" />
-                        <CheckBox Name="MultilineBox" Content="多行模式" FontSize="12" />
-                        <CheckBox Name="SinglelineBox" Content="单行模式" FontSize="12" />
-                        <TextBlock Text="替换内容（支持 $1）" Classes="dim" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <CheckBox Name="IgnoreCaseBox" Content="{loc:Tr 'Ignore case'}" FontSize="12" />
+                        <CheckBox Name="MultilineBox" Content="{loc:Tr 'Multi-line mode'}" FontSize="12" />
+                        <CheckBox Name="SinglelineBox" Content="{loc:Tr 'Single-line mode'}" FontSize="12" />
+                        <TextBlock Text="{loc:Tr 'Replacement (supports $1)'}" Classes="dim" VerticalAlignment="Center" Margin="12,0,0,0" />
                         <TextBox Name="ReplacementBox" Width="240" PlaceholderText="$1/$2/$3" />
                     </StackPanel>
 
                     <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Grid RowDefinitions="Auto,*" RowSpacing="6">
-                            <TextBlock Text="输入文本" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Tr 'Input text'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="InputBox" AcceptsReturn="True" MinHeight="160"
-                                     TextWrapping="Wrap" PlaceholderText="粘贴待匹配的文本" />
+                                     TextWrapping="Wrap" PlaceholderText="{loc:Tr 'Paste text to match'}" />
                         </Grid>
                         <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6">
-                            <TextBlock Text="结果" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Tr 'Result'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="OutputBox" AcceptsReturn="True" MinHeight="160"
                                      TextWrapping="NoWrap" IsReadOnly="True" FontFamily="Consolas" />
                         </Grid>
                     </Grid>
 
-                    <TextBlock Grid.Row="3" Name="StatusText" Classes="dim" Text="等待操作" />
+                    <TextBlock Grid.Row="3" Name="StatusText" Classes="dim" Text="{loc:Tr 'Waiting'}" />
                 </Grid>
             </Border>
         </Grid>

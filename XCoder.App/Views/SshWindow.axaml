@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.SshWindow"
         x:DataType="vm:SshViewModel"
-        Title="SSH 工具" Width="900" Height="700"
+        Title="{loc:Tr 'SSH Tool'}" Width="900" Height="700"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -51,24 +52,24 @@
                     <ColumnDefinition Width="80"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="地址" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Address'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding RemoteAddress}" Classes="ConfigTextBox"
-                         PlaceholderText="192.168.1.10 或 user@host:22"/>
-                <TextBlock Grid.Column="2" Text="端口" VerticalAlignment="Center" Margin="4,2"/>
+                         PlaceholderText="{loc:Tr '192.168.1.10 or user@host:22'}"/>
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Port'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="3" Text="{Binding Port}" Classes="ConfigTextBox"/>
-                <TextBlock Grid.Column="4" Text="用户名" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="4" Text="{loc:Tr 'Username'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="5" Text="{Binding UserName}" Classes="ConfigTextBox"/>
 
-                <TextBlock Grid.Row="1" Text="密码" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="1" Text="{loc:Tr 'Password'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Password}" Classes="ConfigTextBox"/>
                 <Button Grid.Row="1" Grid.Column="3" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
 
-                <TextBlock Grid.Row="2" Text="私钥" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="2" Text="{loc:Tr 'Private key'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding PrivateKeyPath}" Classes="ConfigTextBox"
-                         PlaceholderText="可选：id_rsa 路径，填了优先用密钥登录"/>
+                         PlaceholderText="{loc:Tr 'Optional: id_rsa path; if set, key authentication is preferred'}"/>
                 <TextBlock Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" VerticalAlignment="Center"
                            Margin="6,0" FontSize="11" Foreground="#888"
-                           Text="密码与私钥二选一，填私钥时密码可留空"/>
+                           Text="{loc:Tr 'Use either a password or a private key; the password can be empty when a key is provided'}"/>
             </Grid>
         </Border>
 
@@ -86,8 +87,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox Text="{Binding SendText}" Classes="ConfigTextBox"/>
-                <Button Grid.Column="1" Content="发送" Command="{Binding SendCommand}" Classes="ActionButton" Width="80"/>
-                <Button Grid.Column="2" Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60"/>
+                <Button Grid.Column="1" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="2" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60"/>
             </Grid>
         </Border>
     </Grid>

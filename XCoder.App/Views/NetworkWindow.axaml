@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.NetworkWindow"
         x:DataType="vm:NetworkViewModel"
-        Title="网络调试工具" Width="1100" Height="750"
+        Title="{loc:Tr 'Network Debugger'}" Width="1100" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
@@ -59,7 +60,7 @@
                 <!-- 工作模式 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="工作模式" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'Work mode'}" Classes="SectionTitle"/>
                         <ComboBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding SelectedModeIndex}"
                                   Margin="4,2" Height="30"/>
                     </StackPanel>
@@ -68,7 +69,7 @@
                 <!-- 连接配置 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="连接配置" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'Connection settings'}" Classes="SectionTitle"/>
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -81,14 +82,14 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="本地" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Local'}" VerticalAlignment="Center" Margin="4,2"/>
                             <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding LocalAddresses}"
                                       SelectedItem="{Binding LocalAddress}" Margin="2"/>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="远程" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr 'Remote'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding RemoteAddress}" Classes="ConfigTextBox"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="端口" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr 'Port'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Port}" Classes="ConfigTextBox"/>
                         </Grid>
 
@@ -100,13 +101,13 @@
                 <!-- 日志选项 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="日志选项" Classes="SectionTitle"/>
-                        <CheckBox Content="业务日志" IsChecked="{Binding ShowLog}" Margin="4,2"/>
-                        <CheckBox Content="Socket日志" IsChecked="{Binding ShowSocketLog}" Margin="4,2"/>
-                        <CheckBox Content="显示发送" IsChecked="{Binding ShowSend}" Margin="4,2"/>
-                        <CheckBox Content="显示接收" IsChecked="{Binding ShowReceive}" Margin="4,2"/>
-                        <CheckBox Content="显示统计" IsChecked="{Binding ShowStat}" Margin="4,2"/>
-                        <CheckBox Content="接收字符串" IsChecked="{Binding ShowReceiveString}" Margin="4,2"/>
+                        <TextBlock Text="{loc:Tr 'Log options'}" Classes="SectionTitle"/>
+                        <CheckBox Content="{loc:Tr 'Business log'}" IsChecked="{Binding ShowLog}" Margin="4,2"/>
+                        <CheckBox Content="{loc:Tr 'Socket log'}" IsChecked="{Binding ShowSocketLog}" Margin="4,2"/>
+                        <CheckBox Content="{loc:Tr 'Show sent'}" IsChecked="{Binding ShowSend}" Margin="4,2"/>
+                        <CheckBox Content="{loc:Tr 'Show received'}" IsChecked="{Binding ShowReceive}" Margin="4,2"/>
+                        <CheckBox Content="{loc:Tr 'Show statistics'}" IsChecked="{Binding ShowStat}" Margin="4,2"/>
+                        <CheckBox Content="{loc:Tr 'Receive string'}" IsChecked="{Binding ShowReceiveString}" Margin="4,2"/>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -124,13 +125,13 @@
             <!-- 状态栏 -->
             <Border Grid.Row="0" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,0,0,1" Padding="4,2" Margin="0,0,0,4">
                 <TextBlock>
-                    <Run Text="状态:"/>
+                    <Run Text="{loc:Tr 'Status:'}"/>
                     <Run Text="{Binding ConnectButtonText}"/>
-                    <Run Text=" | 接收:"/>
+                    <Run Text="{loc:Tr ' | Received:'}"/>
                     <Run Text="{Binding ReceivedBytes}"/>
-                    <Run Text=" | 发送:"/>
+                    <Run Text="{loc:Tr ' | Sent:'}"/>
                     <Run Text="{Binding SentBytes}"/>
-                    <Run Text=" | 会话:"/>
+                    <Run Text="{loc:Tr ' | Session:'}"/>
                     <Run Text="{Binding SessionCount}"/>
                 </TextBlock>
             </Border>
@@ -156,20 +157,20 @@
 
                         <TextBox Grid.Column="0" Text="{Binding SendText}" AcceptsReturn="True"
                                  MinHeight="60" FontFamily="Consolas" Margin="2"/>
-                        <Button Grid.Column="1" Content="发送" Command="{Binding SendCommand}"
+                        <Button Grid.Column="1" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}"
                                 Classes="SendButton" Width="100"/>
                         <StackPanel Grid.Column="2" Margin="4,0">
-                            <CheckBox Content="HEX发送" IsChecked="{Binding HexSend}" Margin="2"/>
+                            <CheckBox Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}" Margin="2"/>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="次数" VerticalAlignment="Center" Margin="2,0"/>
+                                <TextBlock Text="{loc:Tr 'Times'}" VerticalAlignment="Center" Margin="2,0"/>
                                 <TextBox Text="{Binding SendTimes}" Classes="SmallNumeric"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="间隔" VerticalAlignment="Center" Margin="2,0"/>
+                                <TextBlock Text="{loc:Tr 'Interval'}" VerticalAlignment="Center" Margin="2,0"/>
                                 <TextBox Text="{Binding SendSleep}" Classes="SmallNumeric"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="线程" VerticalAlignment="Center" Margin="2,0"/>
+                                <TextBlock Text="{loc:Tr 'Threads'}" VerticalAlignment="Center" Margin="2,0"/>
                                 <TextBox Text="{Binding SendThreads}" Classes="SmallNumeric"/>
                             </StackPanel>
                         </StackPanel>
@@ -190,8 +191,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="日志" FontWeight="Bold" Margin="4,2"/>
-                        <Button Grid.Column="1" Content="清空" Command="{Binding ClearReceiveLogCommand}"
+                        <TextBlock Text="{loc:Tr 'Log'}" FontWeight="Bold" Margin="4,2"/>
+                        <Button Grid.Column="1" Content="{loc:Tr 'Clear'}" Command="{Binding ClearReceiveLogCommand}"
                                 Height="26" Margin="2" Padding="8,0"/>
                     </Grid>
                     <TextBox Classes="console" Grid.Row="2" x:Name="txtLog" IsReadOnly="True"

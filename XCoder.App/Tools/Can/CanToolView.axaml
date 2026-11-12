@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Can.CanToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,45 +8,45 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="CAN 调试" Classes="sectionTitle" />
-                <TextBlock Text="发送与接收 CAN 报文。无硬件时可用虚拟回环通道验证界面与协议；Linux 会自动探测 SocketCAN 网卡。"
+                <TextBlock Text="{loc:Tr 'CAN Debugger'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'Send and receive CAN frames. Use the virtual loopback channel without hardware; Linux auto-detects SocketCAN interfaces.'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="通道" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Channel'}" Classes="dim" VerticalAlignment="Center" />
                         <ComboBox Name="ChannelBox" Width="200" />
-                        <TextBlock Text="波特率" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Baud rate'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Name="BitrateBox" Width="110" Text="500000" />
-                        <Button Name="OpenButton" Classes="primary" Content="打开" />
-                        <Button Name="CloseButton" Classes="secondary" Content="关闭" IsEnabled="False" />
-                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="未打开" />
+                        <Button Name="OpenButton" Classes="primary" Content="{loc:Tr 'Open'}" />
+                        <Button Name="CloseButton" Classes="secondary" Content="{loc:Tr 'Close'}" IsEnabled="False" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Not open'}" />
                     </StackPanel>
 
                     <Border Height="1" Background="{DynamicResource Separator}" />
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="标识" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'ID'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Name="IdBox" Width="130" Text="0x123" />
-                        <CheckBox Name="ExtendedBox" Content="扩展帧" />
-                        <CheckBox Name="RemoteBox" Content="远程帧" />
+                        <CheckBox Name="ExtendedBox" Content="{loc:Tr 'Extended frame'}" />
+                        <CheckBox Name="RemoteBox" Content="{loc:Tr 'Remote frame'}" />
                     </StackPanel>
 
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
-                        <TextBlock Text="数据" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Data'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Grid.Column="1" Name="DataBox" PlaceholderText="01 02 03 04" FontFamily="Consolas" />
-                        <Button Grid.Column="2" Name="SendButton" Classes="primary" Content="发送" />
-                        <Button Grid.Column="3" Name="ClearButton" Classes="secondary" Content="清空记录" />
-                        <Button Grid.Column="4" Name="ExportButton" Classes="secondary" Content="导出记录" />
+                        <Button Grid.Column="2" Name="SendButton" Classes="primary" Content="{loc:Tr 'Send'}" />
+                        <Button Grid.Column="3" Name="ClearButton" Classes="secondary" Content="{loc:Tr 'Clear records'}" />
+                        <Button Grid.Column="4" Name="ExportButton" Classes="secondary" Content="{loc:Tr 'Export records'}" />
                     </Grid>
                 </StackPanel>
             </Border>
 
             <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="200">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
-                    <TextBlock Text="收发记录" Classes="dim" />
+                    <TextBlock Text="{loc:Tr 'Send/receive records'}" Classes="dim" />
                     <TextBox Classes="console" Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap" />
                 </Grid>

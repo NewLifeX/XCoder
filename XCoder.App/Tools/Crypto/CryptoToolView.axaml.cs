@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using NewLife;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Crypto;
 
@@ -89,7 +90,7 @@ public partial class CryptoToolView : UserControl
     {
         foreach (var group in CryptoCommands.All.GroupBy(e => e.Group))
         {
-            var header = new TextBlock { Text = group.Key };
+            var header = new TextBlock { Text = LocalizationService.T(group.Key) };
             header.Classes.Add("sideLabel");
 
             var panel = new WrapPanel
@@ -105,13 +106,13 @@ public partial class CryptoToolView : UserControl
             {
                 var button = new Button
                 {
-                    Content = info.Title,
+                    Content = info.DisplayTitle,
                     Tag = info.Command,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                 };
                 button.Classes.Add("cmd");
-                ToolTip.SetTip(button, info.Description);
+                ToolTip.SetTip(button, info.DisplayDescription);
                 button.Click += OnCommandClick;
 
                 panel.Children.Add(button);
@@ -194,9 +195,9 @@ public partial class CryptoToolView : UserControl
     {
         var changed = _current.Command != info.Command;
         _current = info;
-        TitleText.Text = info.Title;
-        DescText.Text = info.Description;
-        InputBox.PlaceholderText = info.InputPlaceholder;
+        TitleText.Text = info.DisplayTitle;
+        DescText.Text = info.DisplayDescription;
+        InputBox.PlaceholderText = info.DisplayInputPlaceholder;
         SetActiveButton(info.Command);
 
         ParamPanel.IsVisible = info.UsesRsaKey || info.UsesSignature || info.UsesParameter;
@@ -207,15 +208,15 @@ public partial class CryptoToolView : UserControl
         GenerateKeyButton.IsVisible = info.UsesRsaKey;
 
         if (info.UsesRsaKey)
-            ParamLabel.Text = info.UsesSignature ? "RSA 密钥与签名" : "RSA 密钥（私钥解密 / 签名，公钥加密 / 验签）";
+            ParamLabel.Text = info.UsesSignature ? LocalizationService.T("RSA 密钥与签名") : LocalizationService.T("RSA 密钥（私钥解密 / 签名，公钥加密 / 验签）");
         else if (info.UsesParameter)
-            ParamLabel.Text = info.ParameterTitle;
+            ParamLabel.Text = info.DisplayParameterTitle;
         else
             ParamLabel.Text = "";
 
         if (info.UsesParameter)
         {
-            ParamBox.PlaceholderText = info.ParameterPlaceholder;
+            ParamBox.PlaceholderText = info.DisplayParameterPlaceholder;
             if (_parameterScope != info.ParameterScope)
             {
                 ParamBox.Text = "";
@@ -709,7 +710,7 @@ public partial class CryptoToolView : UserControl
 
     private void SetStatus(String text, Boolean error)
     {
-        StatusText.Text = text;
+        StatusText.Text = NewLife.XCoder.Services.LocalizationService.Translate(text);
         StatusText.Classes.Set("error", error);
         StatusText.Classes.Set("ok", !error && (text.StartsWith("完成") || text.StartsWith("已复制") || text.StartsWith("已互换") || text.StartsWith("已回填") || text.StartsWith("验证通过") || text.StartsWith("密钥对已生成")));
     }

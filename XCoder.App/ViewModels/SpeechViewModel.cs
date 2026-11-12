@@ -46,7 +46,7 @@ public partial class SpeechViewModel : ObservableObject
 
     /// <summary>状态文本</summary>
     [ObservableProperty]
-    private String _status = "就绪";
+    private String _status = LocalizationService.T("就绪");
 
     /// <summary>TTS 引擎可用</summary>
     [ObservableProperty]
@@ -118,7 +118,7 @@ public partial class SpeechViewModel : ObservableObject
         var txt = SpeakText;
         if (txt.IsNullOrEmpty())
         {
-            Status = "请输入要朗读的文本";
+            Status = LocalizationService.T("请输入要朗读的文本");
             return;
         }
 
@@ -127,7 +127,7 @@ public partial class SpeechViewModel : ObservableObject
         var command = SpeechCommandBuilder.Build(PlatformCapabilities.IsWindows, PlatformCapabilities.IsMacOS, txt, null, Rate, Volume, CurrentVoice());
 
         IsSpeaking = true;
-        Status = "正在朗读...";
+        Status = LocalizationService.T("正在朗读...");
         LogText = command;
 
         try
@@ -138,7 +138,7 @@ public partial class SpeechViewModel : ObservableObject
                 if (!output.IsNullOrEmpty()) LogText = output;
             });
 
-            Status = "朗读完成";
+            Status = LocalizationService.T("朗读完成");
         }
         catch (Exception ex)
         {
@@ -171,7 +171,7 @@ public partial class SpeechViewModel : ObservableObject
         }
 
         IsSpeaking = false;
-        Status = "已停止";
+        Status = LocalizationService.T("已停止");
     }
 
     /// <summary>保存为音频文件</summary>
@@ -181,7 +181,7 @@ public partial class SpeechViewModel : ObservableObject
         var txt = SpeakText;
         if (txt.IsNullOrEmpty())
         {
-            Status = "请输入要转换的文本！";
+            Status = LocalizationService.T("请输入要转换的文本！");
             return;
         }
 

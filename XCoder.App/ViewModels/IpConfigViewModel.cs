@@ -176,7 +176,10 @@ public partial class IpConfigViewModel : ObservableObject
     }
 
     private void AppendLog(String msg)
+
     {
+
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         Log += $"{msg}\r\n";
     }
     #endregion

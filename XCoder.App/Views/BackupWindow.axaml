@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="650"
         x:Class="NewLife.XCoder.Views.BackupWindow"
         x:DataType="vm:BackupViewModel"
-        Title="手机备份" Width="800" Height="650"
+        Title="{loc:Tr 'Phone Backup'}" Width="800" Height="650"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -52,26 +53,26 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="目标目录" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Target directory'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding DestDir}" Classes="ConfigTextBox"/>
 
-                <TextBlock Grid.Row="1" Text="源目录1" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="1" Text="{loc:Tr 'Source directory 1'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SrcDir1}" Classes="ConfigTextBox"/>
 
-                <TextBlock Grid.Row="2" Text="源目录2" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="2" Text="{loc:Tr 'Source directory 2'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SrcDir2}" Classes="ConfigTextBox"/>
 
-                <TextBlock Grid.Row="3" Text="源目录3" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="3" Text="{loc:Tr 'Source directory 3'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SrcDir3}" Classes="ConfigTextBox"/>
 
-                <TextBlock Grid.Row="4" Text="源目录4" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="4" Text="{loc:Tr 'Source directory 4'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SrcDir4}" Classes="ConfigTextBox"/>
 
-                <TextBlock Grid.Row="5" Text="源目录5" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="5" Text="{loc:Tr 'Source directory 5'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding SrcDir5}" Classes="ConfigTextBox"/>
 
-                <CheckBox Grid.Row="6" Content="允许删除（移动文件）" IsChecked="{Binding AllowDelete}" Margin="4,2"/>
-                <Button Grid.Row="6" Grid.Column="1" Content="开始备份" Command="{Binding StartBackupCommand}" Classes="ActionButton" Width="100" HorizontalAlignment="Left"/>
+                <CheckBox Grid.Row="6" Content="{loc:Tr 'Allow delete (move files)'}" IsChecked="{Binding AllowDelete}" Margin="4,2"/>
+                <Button Grid.Row="6" Grid.Column="1" Content="{loc:Tr 'Start backup'}" Command="{Binding StartBackupCommand}" Classes="ActionButton" Width="100" HorizontalAlignment="Left"/>
             </Grid>
         </Border>
 
@@ -83,7 +84,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="从手机拉取（adb，需开启 USB 调试）" FontWeight="Bold" Margin="4,4"/>
+                <TextBlock Text="{loc:Tr 'Pull from phone (adb; enable USB debugging)'}" FontWeight="Bold" Margin="4,4"/>
 
                 <Grid Grid.Row="1" Margin="4,0,4,2">
                     <Grid.ColumnDefinitions>
@@ -91,10 +92,10 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="手机目录" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="{loc:Tr 'Phone directory'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                     <TextBox Grid.Column="1" Text="{Binding RemotePath}" Classes="ConfigTextBox"
                              PlaceholderText="/sdcard/DCIM"/>
-                    <Button Grid.Column="2" Content="检测设备" Command="{Binding DetectDevicesCommand}" Classes="ActionButton" Width="90"/>
+                    <Button Grid.Column="2" Content="{loc:Tr 'Detect devices'}" Command="{Binding DetectDevicesCommand}" Classes="ActionButton" Width="90"/>
                 </Grid>
 
                 <Grid Grid.Row="2" Margin="4,0,4,4">
@@ -103,11 +104,11 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="设备" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="{loc:Tr 'Device'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                     <ComboBox Grid.Column="1" ItemsSource="{Binding Devices}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="28"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                        <Button Content="拉取到目标目录" Command="{Binding PullFromDeviceCommand}" Classes="ActionButton" Width="130"/>
-                        <Button Content="整机备份" Command="{Binding BackupAllCommand}" Classes="ActionButton" Width="90"/>
+                        <Button Content="{loc:Tr 'Pull to target directory'}" Command="{Binding PullFromDeviceCommand}" Classes="ActionButton" Width="130"/>
+                        <Button Content="{loc:Tr 'Full device backup'}" Command="{Binding BackupAllCommand}" Classes="ActionButton" Width="90"/>
                     </StackPanel>
                 </Grid>
             </Grid>

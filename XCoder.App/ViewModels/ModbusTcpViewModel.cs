@@ -11,6 +11,8 @@ using NewLife.Security;
 using NewLife.Threading;
 using NewLife.XCoder.Tools.Modbus;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>Modbus TCP 主站/从站模式</summary>
@@ -60,21 +62,21 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
     /// <summary>功能码列表</summary>
     public ObservableCollection<String> FuncCodeOptions { get; } =
     [
-        "01 读线圈",
-        "02 读离散量输入",
-        "03 读保持寄存器",
-        "04 读输入寄存器",
-        "05 写单线圈",
-        "06 写单寄存器",
-        "0F 写多线圈",
-        "10 写多寄存器",
+        LocalizationService.T("01 读线圈"),
+        LocalizationService.T("02 读离散量输入"),
+        LocalizationService.T("03 读保持寄存器"),
+        LocalizationService.T("04 读输入寄存器"),
+        LocalizationService.T("05 写单线圈"),
+        LocalizationService.T("06 写单寄存器"),
+        LocalizationService.T("0F 写多线圈"),
+        LocalizationService.T("10 写多寄存器"),
     ];
 
     /// <summary>工作模式列表</summary>
-    public ObservableCollection<String> ModeOptions { get; } = ["主站（Master）", "从站（Slave）"];
+    public ObservableCollection<String> ModeOptions { get; } = [LocalizationService.T("主站（Master）"), LocalizationService.T("从站（Slave）")];
 
     /// <summary>寄存器数据模式列表</summary>
-    public ObservableCollection<String> DataModeOptions { get; } = ["0x0000", "0x7777", "0xFFFF", "递增", "静态随机", "动态随机"];
+    public ObservableCollection<String> DataModeOptions { get; } = ["0x0000", "0x7777", "0xFFFF", LocalizationService.T("递增"), LocalizationService.T("静态随机"), LocalizationService.T("动态随机")];
 
     /// <summary>工作模式（0=Master, 1=Slave）</summary>
     [ObservableProperty]
@@ -114,7 +116,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "打开";
+    private String _connectButtonText = LocalizationService.T("打开");
 
     /// <summary>读取结果</summary>
     [ObservableProperty]
@@ -158,7 +160,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
 
     /// <summary>轮询按钮文本</summary>
     [ObservableProperty]
-    private String _pollButtonText = "开始轮询";
+    private String _pollButtonText = LocalizationService.T("开始轮询");
 
     /// <summary>轮询次数</summary>
     [ObservableProperty]
@@ -198,7 +200,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
     {
         // 自研 MBAP 主站（短连接、每帧一请求），不依赖带会话状态的驱动
         IsConnected = true;
-        ConnectButtonText = "断开";
+        ConnectButtonText = LocalizationService.T("断开");
 
         WriteLog($"Modbus TCP 主站已就绪 {ServerAddress}:{Port}");
     }
@@ -222,7 +224,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         RefreshSlaveTable();
 
         IsConnected = true;
-        ConnectButtonText = "停止";
+        ConnectButtonText = LocalizationService.T("停止");
 
         WriteLog($"Modbus TCP 从站已启动，监听 127.0.0.1:{svc.Port}，站号 {svc.Unit}");
     }
@@ -241,10 +243,10 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         _timer.TryDispose();
         _timer = null;
         IsPolling = false;
-        PollButtonText = "开始轮询";
+        PollButtonText = LocalizationService.T("开始轮询");
 
         IsConnected = false;
-        ConnectButtonText = "打开";
+        ConnectButtonText = LocalizationService.T("打开");
 
         WriteLog("连接已关闭");
     }
@@ -439,7 +441,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
             _timer.TryDispose();
             _timer = null;
             IsPolling = false;
-            PollButtonText = "开始轮询";
+            PollButtonText = LocalizationService.T("开始轮询");
             WriteLog($"轮询已停止，共 {PollCount} 次");
             return;
         }
@@ -454,7 +456,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         PollCount = 0;
         _timer = new TimerX(DoPoll, null, 0, interval) { Async = true };
         IsPolling = true;
-        PollButtonText = "停止轮询";
+        PollButtonText = LocalizationService.T("停止轮询");
         WriteLog($"开始轮询，间隔 {interval} ms，读 {ReadCount} 个寄存器 @ {StartAddress}");
     }
 
@@ -491,7 +493,10 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
     }
 
     private void WriteLog(String msg)
+
     {
+
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";

@@ -11,6 +11,8 @@ using NewLife.Remoting;
 using NewLife.XCoder.Models;
 using NewLife.XCoder.Tools.Net;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>API 服务发现 ViewModel</summary>
@@ -59,7 +61,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
 
     /// <summary>状态摘要</summary>
     [ObservableProperty]
-    private String _status = "就绪";
+    private String _status = LocalizationService.T("就绪");
 
     /// <summary>是否正在扫描</summary>
     [ObservableProperty]
@@ -77,7 +79,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
         if (!EndpointParser.IsValidPort(Port))
         {
             AppendLog($"端口无效：{Port}（应为 1~65535）");
-            Status = "端口无效";
+            Status = LocalizationService.T("端口无效");
             return;
         }
 
@@ -89,7 +91,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
         catch (ArgumentException ex)
         {
             AppendLog($"目标 IP 无效：{ex.Message}");
-            Status = "目标地址无效";
+            Status = LocalizationService.T("目标地址无效");
             return;
         }
 
@@ -104,7 +106,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
         var cts = _cancel = new CancellationTokenSource();
         var token = cts.Token;
         IsScanning = true;
-        Status = "扫描中…";
+        Status = LocalizationService.T("扫描中…");
 
         try
         {
@@ -162,12 +164,12 @@ public partial class ApiDiscoverViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            Status = "已取消";
+            Status = LocalizationService.T("已取消");
             AppendLog("扫描已停止");
         }
         catch (Exception ex)
         {
-            Status = "扫描失败";
+            Status = LocalizationService.T("扫描失败");
             AppendLog($"扫描出错：{ex.Message}");
         }
         finally
@@ -185,7 +187,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
         if (!IsScanning) return;
 
         _cancel?.Cancel();
-        Status = "正在停止…";
+        Status = LocalizationService.T("正在停止…");
     }
 
     private async Task ProbeAsync(IPAddress? local, IReadOnlyList<IPEndPoint> targets, ConcurrentDictionary<String, ApiServiceInfo> bag, CancellationToken token)
@@ -329,7 +331,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
     {
         Services.Clear();
         SelectedService = null;
-        Status = "就绪";
+        Status = LocalizationService.T("就绪");
     }
 
     /// <summary>追加一条操作反馈，供界面层调用</summary>
@@ -340,7 +342,11 @@ public partial class ApiDiscoverViewModel : ObservableObject
         AppendLog(message);
     }
 
-    private void AppendLog(String msg) => Log += $"{msg}\r\n";
+    private void AppendLog(String msg)
+    {
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
+        Log += $"{msg}\r\n";
+    }
     #endregion
 
     #region 地址解析

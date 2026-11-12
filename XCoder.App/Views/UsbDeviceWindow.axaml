@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
         x:Class="NewLife.XCoder.Views.UsbDeviceWindow"
         x:DataType="vm:UsbDeviceViewModel"
-        Title="USB 设备检测" Width="800" Height="600"
+        Title="{loc:Tr 'USB device detection'}" Width="800" Height="600"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -45,7 +46,7 @@
 
                 <TextBlock Text="USB Hub" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding HubList}" SelectedIndex="{Binding SelectedHubIndex}" Height="28" Margin="2"/>
-                <Button Grid.Column="2" Content="刷新" Command="{Binding RefreshDevicesCommand}" Classes="ActionButton" Width="60"/>
+                <Button Grid.Column="2" Content="{loc:Tr 'Refresh'}" Command="{Binding RefreshDevicesCommand}" Classes="ActionButton" Width="60"/>
             </Grid>
         </Border>
 

@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.ModbusTcpWindow"
         x:DataType="vm:ModbusTcpViewModel"
-        Title="Modbus TCP 调试" Width="1000" Height="750"
+        Title="{loc:Tr 'Modbus TCP debugger'}" Width="1000" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBlock.SectionTitle">
@@ -55,14 +56,14 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="模式" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Mode'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding ModeOptions}" SelectedIndex="{Binding SelectedMode}" Height="28" Margin="2"/>
-                <TextBlock Grid.Column="2" Text="地址" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Address'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="3" Text="{Binding ServerAddress}" Classes="ConfigTextBox"/>
-                <TextBlock Grid.Column="4" Text="端口" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="4" Text="{loc:Tr 'Port'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="5" Text="{Binding Port}" Classes="ConfigTextBox" Width="80"/>
 
-                <TextBlock Grid.Row="1" Text="从站" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="1" Text="{loc:Tr 'Slave'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SlaveAddress}" Classes="ConfigTextBox"/>
                 <Button Grid.Row="1" Grid.Column="3" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
@@ -86,18 +87,18 @@
                     <ColumnDefinition Width="80"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="功能码" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Function code'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding FuncCodeOptions}" SelectedIndex="{Binding FunctionCodeIndex}" Height="28"/>
-                <TextBlock Grid.Column="2" Text="起始地址" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Start address'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="3" Text="{Binding StartAddress}" Classes="ConfigTextBox"/>
-                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="4" Text="{loc:Tr 'Quantity'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="5" Text="{Binding ReadCount}" Classes="ConfigTextBox"/>
-                <TextBlock Grid.Column="6" Text="写入值" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="6" Text="{loc:Tr 'Value to write'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="7" Text="{Binding WriteValue}" Classes="ConfigTextBox"/>
 
-                <Button Grid.Row="1" Content="执行" Command="{Binding ExecuteCommand}" Classes="ActionButton" Width="80"/>
-                <Button Grid.Row="1" Grid.Column="1" Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80"/>
-                <TextBlock Grid.Row="1" Grid.Column="2" Text="间隔(ms)" VerticalAlignment="Center" Margin="4,2"/>
+                <Button Grid.Row="1" Content="{loc:Tr 'Run'}" Command="{Binding ExecuteCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Row="1" Grid.Column="1" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:Tr 'Interval (ms)'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding PollInterval}" Classes="ConfigTextBox"/>
                 <Button Grid.Row="1" Grid.Column="4" Content="{Binding PollButtonText}" Command="{Binding TogglePollCommand}" Classes="ActionButton" Width="100"/>
                 <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding PollCount, StringFormat='轮询 {0} 次'}" VerticalAlignment="Center" Margin="4,2"/>
@@ -110,7 +111,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="读取结果 / 日志" Classes="SectionTitle"/>
+            <TextBlock Text="{loc:Tr 'Results / log'}" Classes="SectionTitle"/>
             <TextBox Classes="console" Grid.Row="1" Text="{Binding Log}" AcceptsReturn="True"
                      FontFamily="Consolas" FontSize="12"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" Margin="0,4,0,0"/>

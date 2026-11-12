@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
@@ -7,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.RedisManagerWindow"
         x:DataType="vm:RedisManagerViewModel"
-        Title="Redis 管理器" Width="1000" Height="750"
+        Title="{loc:Tr 'Redis Manager'}" Width="1000" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -42,9 +43,9 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" Margin="4">
-                    <Button Content="添加" Command="{Binding AddNodeCommand}" Classes="ActionButton" Width="60"/>
-                    <Button Content="删除" Command="{Binding DeleteNodeCommand}" Classes="ActionButton" Width="60"/>
-                    <Button Content="展开" Command="{Binding ExpandSelectedCommand}" Classes="ActionButton" Width="60"/>
+                    <Button Content="{loc:Tr 'Add'}" Command="{Binding AddNodeCommand}" Classes="ActionButton" Width="60"/>
+                    <Button Content="{loc:Tr 'Delete'}" Command="{Binding DeleteNodeCommand}" Classes="ActionButton" Width="60"/>
+                    <Button Content="{loc:Tr 'Expand'}" Command="{Binding ExpandSelectedCommand}" Classes="ActionButton" Width="60"/>
                 </StackPanel>
                 <TreeView x:Name="Tree" Grid.Row="1" ItemsSource="{Binding TreeNodes}" Margin="4"
                           SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
@@ -81,10 +82,10 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Key 搜索" VerticalAlignment="Center" Margin="4,0"/>
+                    <TextBlock Text="{loc:Tr 'Key search'}" VerticalAlignment="Center" Margin="4,0"/>
                     <TextBox Grid.Column="1" Text="{Binding SearchPattern}" Classes="ConfigTextBox"/>
-                    <Button Grid.Column="2" Content="搜索" Command="{Binding SearchKeysCommand}" Classes="ActionButton" Width="60"/>
-                    <Button Grid.Column="3" Content="测试连接" Command="{Binding TestConnectionCommand}" Classes="ActionButton" Width="80"/>
+                    <Button Grid.Column="2" Content="{loc:Tr 'Search'}" Command="{Binding SearchKeysCommand}" Classes="ActionButton" Width="60"/>
+                    <Button Grid.Column="3" Content="{loc:Tr 'Test connection'}" Command="{Binding TestConnectionCommand}" Classes="ActionButton" Width="80"/>
                 </Grid>
             </Border>
 
@@ -99,8 +100,8 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Key" VerticalAlignment="Center" Margin="4,0"/>
                     <TextBox Grid.Column="1" Text="{Binding SelectedKey}" Classes="ConfigTextBox"/>
-                    <Button Grid.Column="2" Content="保存" Command="{Binding SaveKeyValueCommand}" Classes="ActionButton" Width="60"/>
-                    <Button Grid.Column="3" Content="删除" Command="{Binding DeleteKeyCommand}" Classes="ActionButton" Width="60"/>
+                    <Button Grid.Column="2" Content="{loc:Tr 'Save'}" Command="{Binding SaveKeyValueCommand}" Classes="ActionButton" Width="60"/>
+                    <Button Grid.Column="3" Content="{loc:Tr 'Delete'}" Command="{Binding DeleteKeyCommand}" Classes="ActionButton" Width="60"/>
                 </Grid>
             </Border>
 
@@ -115,10 +116,10 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="命令" VerticalAlignment="Center" Margin="4,0"/>
+                    <TextBlock Text="{loc:Tr 'Command'}" VerticalAlignment="Center" Margin="4,0"/>
                     <TextBox Grid.Column="1" Text="{Binding CommandText}" Classes="ConfigTextBox"
-                             PlaceholderText="如 PING、DBSIZE、TTL key"/>
-                    <Button Grid.Column="2" Content="执行" Command="{Binding ExecuteCommandCommand}" Classes="ActionButton" Width="60"/>
+                             PlaceholderText="{loc:Tr 'e.g. PING, DBSIZE, TTL key'}"/>
+                    <Button Grid.Column="2" Content="{loc:Tr 'Run'}" Command="{Binding ExecuteCommandCommand}" Classes="ActionButton" Width="60"/>
                 </Grid>
             </Border>
 

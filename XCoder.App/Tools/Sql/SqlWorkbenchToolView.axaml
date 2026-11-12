@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Sql.SqlWorkbenchToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,23 +8,23 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,2*,3*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="SQL 工作台" Classes="sectionTitle" />
-                <TextBlock Text="基于 XCode DAL；连接串直接填数据库地址（如 Data Source=test.db），支持 SQLite / MySql / SqlServer。"
+                <TextBlock Text="{loc:Tr 'SQL Workbench'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'Based on XCode DAL; enter the database address directly in the connection string (e.g. Data Source=test.db). Supports SQLite / MySql / SqlServer.'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="200">
                 <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-                        <TextBlock Text="连接串" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Connection string'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Grid.Column="1" Name="ConnBox" PlaceholderText="Data Source=xcoder.db" />
-                        <Button Grid.Column="2" Name="SampleButton" Classes="secondary" Content="填入示例" />
-                        <Button Grid.Column="3" Name="SchemaButton" Classes="secondary" Content="刷新架构" />
+                        <Button Grid.Column="2" Name="SampleButton" Classes="secondary" Content="{loc:Tr 'Insert example'}" />
+                        <Button Grid.Column="3" Name="SchemaButton" Classes="secondary" Content="{loc:Tr 'Refresh schema'}" />
                     </Grid>
 
                     <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                        <TextBlock Text="架构" Classes="dim" VerticalAlignment="Center" />
-                        <ComboBox Grid.Column="1" Name="ObjectBox" PlaceholderText="连接后点击「刷新架构」列出表与视图" />
+                        <TextBlock Text="{loc:Tr 'Schema'}" Classes="dim" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" Name="ObjectBox" PlaceholderText="{loc:Tr 'After connecting, click Refresh schema to list tables and views'}" />
                     </Grid>
 
                     <TextBlock Grid.Row="2" Text="SQL" Classes="dim" />
@@ -35,14 +36,14 @@
             <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="240">
                 <Grid RowDefinitions="Auto,*" RowSpacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="RunButton" Classes="primary" Content="执行" />
-                        <Button Name="ClearButton" Classes="secondary" Content="清空结果" />
-                        <Button Name="ExportButton" Classes="secondary" Content="导出 CSV" />
-                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                        <Button Name="RunButton" Classes="primary" Content="{loc:Tr 'Run'}" />
+                        <Button Name="ClearButton" Classes="secondary" Content="{loc:Tr 'Clear results'}" />
+                        <Button Name="ExportButton" Classes="secondary" Content="{loc:Tr 'Export CSV'}" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Waiting'}" />
                     </StackPanel>
 
                     <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6">
-                        <TextBlock Text="结果" Classes="dim" />
+                        <TextBlock Text="{loc:Tr 'Result'}" Classes="dim" />
                         <TextBox Grid.Row="1" Name="ResultBox" AcceptsReturn="True" MinHeight="160"
                                  IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
                     </Grid>

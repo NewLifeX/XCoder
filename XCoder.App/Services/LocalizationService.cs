@@ -158,6 +158,40 @@ public static class LocalizationService
     /// <returns>当前语言译文；缺少译文时返回英文原文</returns>
     public static String Format(String source, params Object[] args) => source.IsNullOrEmpty() ? "" : L.T(source, args);
 
+    private static readonly String[] _dynamicPrefixes =
+    [
+        "连接失败：", "执行失败：", "操作失败：", "读取失败：", "导出失败：", "发送失败：",
+        "生成失败：", "打开失败：", "保存失败：", "复制失败：", "加密失败：", "解密失败：",
+        "计算失败：", "写入成功：", "已导出：", "错误：", "已选择 ", "密钥对已生成：",
+        "生成 RSA 密钥失败：", "端口超出范围：", "异常响应：", "写入成功：地址=",
+    ];
+
+    /// <summary>翻译运行期消息（状态、日志）</summary>
+    /// <param name="text">中文原文或动态拼接文本</param>
+    /// <returns>当前语言译文；未命中时返回原文，长消息按已知前缀翻译</returns>
+    /// <remarks>
+    /// 动态消息往往由中文模板拼接异常信息，无法逐条登记为词表键；
+    /// 这里先做整串匹配，再按常见前缀翻译，保留尾部动态内容。
+    /// </remarks>
+    public static String Translate(String text)
+    {
+        if (text.IsNullOrEmpty()) return "";
+
+        var translated = L.T(text);
+        if (translated != text) return translated;
+
+        foreach (var prefix in _dynamicPrefixes)
+        {
+            if (text.Length > prefix.Length && text.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                var head = L.T(prefix);
+                if (head != prefix) return head + text[prefix.Length..];
+            }
+        }
+
+        return text;
+    }
+
     private static String? Normalize(CultureInfo? culture)
     {
         if (culture == null || culture.Name.IsNullOrEmpty()) return null;

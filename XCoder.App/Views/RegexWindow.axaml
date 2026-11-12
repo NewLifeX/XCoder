@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
@@ -7,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.RegexWindow"
         x:DataType="vm:RegexViewModel"
-        Title="正则表达式" Width="1100" Height="700"
+        Title="{loc:Tr 'Regular expression'}" Width="1100" Height="700"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.CodeTextBox">
@@ -43,7 +44,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="正则表达式" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Regular expression'}" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding Pattern}"
                          Classes="CodeTextBox" Background="{DynamicResource WarningSoft}" MinHeight="60"/>
             </Grid>
@@ -61,13 +62,13 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <CheckBox Grid.Column="0" Content="忽略大小写" IsChecked="{Binding IgnoreCase}" Margin="4,0,8,0"/>
-            <CheckBox Grid.Column="1" Content="多行模式" IsChecked="{Binding Multiline}" Margin="0,0,8,0"/>
-            <CheckBox Grid.Column="2" Content="单行模式" IsChecked="{Binding Singleline}" Margin="0,0,8,0"/>
-            <CheckBox Grid.Column="3" Content="忽略空白" IsChecked="{Binding IgnorePatternWhitespace}" Margin="0,0,8,0"/>
+            <CheckBox Grid.Column="0" Content="{loc:Tr 'Ignore case'}" IsChecked="{Binding IgnoreCase}" Margin="4,0,8,0"/>
+            <CheckBox Grid.Column="1" Content="{loc:Tr 'Multi-line mode'}" IsChecked="{Binding Multiline}" Margin="0,0,8,0"/>
+            <CheckBox Grid.Column="2" Content="{loc:Tr 'Single-line mode'}" IsChecked="{Binding Singleline}" Margin="0,0,8,0"/>
+            <CheckBox Grid.Column="3" Content="{loc:Tr 'Ignore whitespace'}" IsChecked="{Binding IgnorePatternWhitespace}" Margin="0,0,8,0"/>
 
-            <RadioButton Grid.Column="4" Content="匹配" IsChecked="{Binding IsMatchMode}" Margin="8,0,4,0" VerticalAlignment="Center"/>
-            <RadioButton Grid.Column="5" Content="替换" IsChecked="{Binding IsReplaceMode}" Margin="4,0,8,0" VerticalAlignment="Center"/>
+            <RadioButton Grid.Column="4" Content="{loc:Tr 'Match'}" IsChecked="{Binding IsMatchMode}" Margin="8,0,4,0" VerticalAlignment="Center"/>
+            <RadioButton Grid.Column="5" Content="{loc:Tr 'Replace'}" IsChecked="{Binding IsReplaceMode}" Margin="4,0,8,0" VerticalAlignment="Center"/>
 
             <Button Grid.Column="6" Content="{Binding ExecuteButtonText}" Command="{Binding ExecuteCommand}"
                     MinWidth="100" Height="28" HorizontalAlignment="Right" Margin="0,0,4,0"/>
@@ -81,7 +82,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="替换为" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Replace with'}" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding Replacement}"
                          Classes="CodeTextBox" Background="{DynamicResource SuccessSoft}" MinHeight="40"/>
             </Grid>
@@ -94,7 +95,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="数据源" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Data source'}" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding SourceText}"
                          Classes="CodeTextBox" Background="{DynamicResource BgSurface2}"/>
             </Grid>
@@ -114,7 +115,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="匹配结果" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Match results'}" FontWeight="Bold" Margin="4,2"/>
                 <ListBox Grid.Row="1" ItemsSource="{Binding Matches}"
                          SelectedItem="{Binding SelectedMatch}" Classes="ResultListView">
                     <ListBox.ItemTemplate>
@@ -147,7 +148,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="分组" FontWeight="Bold" Margin="4,2"/>
+                    <TextBlock Text="{loc:Tr 'Group'}" FontWeight="Bold" Margin="4,2"/>
                     <ListBox Grid.Row="1" ItemsSource="{Binding Groups}"
                              SelectedItem="{Binding SelectedGroup}" Classes="ResultListView">
                         <ListBox.ItemTemplate>
@@ -172,7 +173,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="捕获" FontWeight="Bold" Margin="4,2"/>
+                    <TextBlock Text="{loc:Tr 'Capture'}" FontWeight="Bold" Margin="4,2"/>
                     <ListBox Grid.Row="1" ItemsSource="{Binding Captures}"
                              SelectedItem="{Binding SelectedCapture}" Classes="ResultListView">
                         <ListBox.ItemTemplate>
@@ -210,10 +211,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="目录：" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="0" Text="{loc:Tr 'Directory:'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding DirectoryPath}" Margin="2" Height="26"/>
                 <TextBox Grid.Column="2" Text="{Binding FileFilter}" Width="80" Margin="2" Height="26"/>
-                <Button Grid.Column="3" Content="批量替换" Command="{Binding BatchReplaceCommand}"
+                <Button Grid.Column="3" Content="{loc:Tr 'Batch replace'}" Command="{Binding BatchReplaceCommand}"
                         Height="26" Margin="2" Padding="8,0"/>
             </Grid>
         </Border>

@@ -7,6 +7,8 @@ using NewLife;
 using NewLife.XCoder.Tools.Net;
 using Renci.SshNet;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>SSH 工具 ViewModel</summary>
@@ -41,7 +43,7 @@ public partial class SshViewModel : ObservableObject
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "打开";
+    private String _connectButtonText = LocalizationService.T("打开");
 
     /// <summary>发送命令文本</summary>
     [ObservableProperty]
@@ -98,7 +100,7 @@ public partial class SshViewModel : ObservableObject
 
             _client = client;
             IsConnected = true;
-            ConnectButtonText = "关闭";
+            ConnectButtonText = LocalizationService.T("关闭");
             AppendLog($"已连接到 {user}@{endpoint.Host}:{endpoint.Port}");
         }
         catch (Exception ex)
@@ -137,7 +139,7 @@ public partial class SshViewModel : ObservableObject
         }
 
         IsConnected = false;
-        ConnectButtonText = "打开";
+        ConnectButtonText = LocalizationService.T("打开");
         AppendLog("已断开连接");
     }
 
@@ -178,7 +180,10 @@ public partial class SshViewModel : ObservableObject
     }
 
     private void AppendLog(String msg)
+
     {
+
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         ReceiveLog += msg + "\r\n";
     }
     #endregion

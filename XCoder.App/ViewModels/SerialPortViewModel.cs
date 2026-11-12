@@ -10,6 +10,8 @@ using NewLife.Threading;
 using NewLife.XCoder.Tools.Net;
 using NewLife.XCoder.Tools.Platform;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>串口调试工具 ViewModel</summary>
@@ -68,7 +70,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "打开";
+    private String _connectButtonText = LocalizationService.T("打开");
 
     /// <summary>发送文本</summary>
     [ObservableProperty]
@@ -150,7 +152,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
             _port = port;
 
             IsConnected = true;
-            ConnectButtonText = "关闭";
+            ConnectButtonText = LocalizationService.T("关闭");
 
             WriteLog($"串口 {PortName} 已打开，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}");
 
@@ -193,7 +195,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         }
 
         IsConnected = false;
-        ConnectButtonText = "打开";
+        ConnectButtonText = LocalizationService.T("打开");
 
         WriteLog($"串口 {PortName} 已关闭");
     }
@@ -314,6 +316,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
     #region 日志
     private void WriteLog(String msg)
     {
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";

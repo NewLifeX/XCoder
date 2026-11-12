@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
         x:Class="NewLife.XCoder.Views.AudioDeviceWindow"
         x:DataType="vm:AudioDeviceViewModel"
-        Title="声卡选择器" Width="800" Height="600"
+        Title="{loc:Tr 'Audio device selector'}" Width="800" Height="600"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -44,10 +45,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="音频设备" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Audio devices'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding DeviceList}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="28" Margin="2"/>
-                <Button Grid.Column="2" Content="刷新" Command="{Binding RefreshDevicesCommand}" Classes="ActionButton" Width="60"/>
-                <Button Grid.Column="3" Content="测试播放" Command="{Binding TestPlaybackCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="2" Content="{loc:Tr 'Refresh'}" Command="{Binding RefreshDevicesCommand}" Classes="ActionButton" Width="60"/>
+                <Button Grid.Column="3" Content="{loc:Tr 'Test playback'}" Command="{Binding TestPlaybackCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 
@@ -58,7 +59,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="设备详情" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Device details'}" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding DeviceDetail}" AcceptsReturn="True" MinHeight="120"
                          FontFamily="Consolas" FontSize="12"
                          BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>

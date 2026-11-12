@@ -7,6 +7,8 @@ using NewLife;
 using NewLife.Log;
 using NewLife.Serial.Protocols;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>Modbus RTU 工具 ViewModel</summary>
@@ -33,14 +35,14 @@ public partial class ModbusRtuViewModel : ObservableObject, IDisposable
     /// <summary>功能码列表</summary>
     public ObservableCollection<String> FunctionCodes { get; } =
     [
-        "01 读线圈",
-        "02 读离散量输入",
-        "03 读保持寄存器",
-        "04 读输入寄存器",
-        "05 写单线圈",
-        "06 写单寄存器",
-        "0F 写多线圈",
-        "10 写多寄存器",
+        LocalizationService.T("01 读线圈"),
+        LocalizationService.T("02 读离散量输入"),
+        LocalizationService.T("03 读保持寄存器"),
+        LocalizationService.T("04 读输入寄存器"),
+        LocalizationService.T("05 写单线圈"),
+        LocalizationService.T("06 写单寄存器"),
+        LocalizationService.T("0F 写多线圈"),
+        LocalizationService.T("10 写多寄存器"),
     ];
 
     /// <summary>端口名称</summary>
@@ -89,7 +91,7 @@ public partial class ModbusRtuViewModel : ObservableObject, IDisposable
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "连接";
+    private String _connectButtonText = LocalizationService.T("连接");
 
     /// <summary>读取结果（十六进制）</summary>
     [ObservableProperty]
@@ -173,7 +175,7 @@ public partial class ModbusRtuViewModel : ObservableObject, IDisposable
             _modbus.Open();
 
             IsConnected = true;
-            ConnectButtonText = "断开";
+            ConnectButtonText = LocalizationService.T("断开");
 
             WriteLog($"Modbus RTU 已连接 {PortName}，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}");
         }
@@ -192,7 +194,7 @@ public partial class ModbusRtuViewModel : ObservableObject, IDisposable
         }
 
         IsConnected = false;
-        ConnectButtonText = "连接";
+        ConnectButtonText = LocalizationService.T("连接");
 
         WriteLog("Modbus RTU 已断开");
     }
@@ -342,6 +344,7 @@ public partial class ModbusRtuViewModel : ObservableObject, IDisposable
     #region 日志
     private void WriteLog(String msg)
     {
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";

@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.MqttWindow"
         x:DataType="vm:MqttViewModel"
-        Title="MQTT 客户端" Width="1100" Height="750"
+        Title="{loc:Tr 'MQTT Client'}" Width="1100" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
@@ -51,7 +52,7 @@
                 <!-- 连接配置 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="连接配置" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'Connection settings'}" Classes="SectionTitle"/>
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -67,16 +68,16 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="地址" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Address'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Server}" Classes="ConfigTextBox"/>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="标识" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr 'ID'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ClientId}" Classes="ConfigTextBox"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="用户" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr 'User'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding UserName}" Classes="ConfigTextBox"/>
 
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="密码" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Tr 'Password'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Password}" Classes="ConfigTextBox"/>
 
                             <Button Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
@@ -89,7 +90,7 @@
                 <!-- 订阅配置 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="订阅配置" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'Subscription settings'}" Classes="SectionTitle"/>
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -102,13 +103,13 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="主题" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Theme'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SubscribeTopic}" Classes="ConfigTextBox"/>
                             <ComboBox Grid.Row="0" Grid.Column="2" ItemsSource="{Binding QosOptions}"
                                       SelectedIndex="{Binding SubscribeQos}" Width="60" Margin="2"/>
 
                             <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                    Content="订阅" Command="{Binding SubscribeCommand}"
+                                    Content="{loc:Tr 'Subscribe'}" Command="{Binding SubscribeCommand}"
                                     Classes="ActionButton" Margin="4,4"/>
                         </Grid>
                     </StackPanel>
@@ -140,17 +141,17 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="主题" VerticalAlignment="Center" Margin="4,2"/>
+                        <TextBlock Grid.Column="0" Text="{loc:Tr 'Theme'}" VerticalAlignment="Center" Margin="4,2"/>
                         <TextBox Grid.Column="1" Text="{Binding PublishTopic}" Classes="ConfigTextBox"/>
                         <ComboBox Grid.Column="2" ItemsSource="{Binding QosOptions}"
                                   SelectedIndex="{Binding PublishQos}" Width="60" Margin="2"/>
-                        <CheckBox Grid.Column="3" Content="保留" IsChecked="{Binding Retain}" VerticalAlignment="Center" Margin="4,0"/>
+                        <CheckBox Grid.Column="3" Content="{loc:Tr 'Keep'}" IsChecked="{Binding Retain}" VerticalAlignment="Center" Margin="4,0"/>
                     </Grid>
 
                     <TextBox Grid.Row="1" Text="{Binding PublishText}" AcceptsReturn="True"
                              MinHeight="80" FontFamily="Consolas" Margin="2"/>
 
-                    <Button Grid.Row="2" Content="发布" Command="{Binding PublishCommand}"
+                    <Button Grid.Row="2" Content="{loc:Tr 'Publish'}" Command="{Binding PublishCommand}"
                             Classes="SendButton" Height="40" Margin="4,4"/>
                 </Grid>
             </Border>
@@ -167,8 +168,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="日志" FontWeight="Bold" Margin="4,2"/>
-                        <Button Grid.Column="1" Content="清空" Command="{Binding ClearLogCommand}"
+                        <TextBlock Text="{loc:Tr 'Log'}" FontWeight="Bold" Margin="4,2"/>
+                        <Button Grid.Column="1" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}"
                                 Height="26" Margin="2" Padding="8,0"/>
                     </Grid>
                     <TextBox Classes="console" Grid.Row="1" x:Name="txtLog" IsReadOnly="True"

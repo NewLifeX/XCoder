@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.MessageDebugWindow"
         x:DataType="vm:MessageDebugViewModel"
-        Title="消息调试" Width="1000" Height="750"
+        Title="{loc:Tr 'Message Debugger'}" Width="1000" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -47,9 +48,9 @@
                     <ColumnDefinition Width="80"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="模式" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Mode'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedIndex="{Binding SelectedModeIndex}" Height="28" Margin="2"/>
-                <TextBlock Grid.Column="2" Text="地址" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Address'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="3" Text="{Binding Address}" Classes="ConfigTextBox"/>
                 <Button Grid.Column="4" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
@@ -58,17 +59,17 @@
         <!-- 选项 -->
         <Border Grid.Row="1" Classes="GroupBorder" Padding="4">
             <WrapPanel>
-                <CheckBox Content="日志" IsChecked="{Binding ShowLog}" Margin="4,0"/>
-                <CheckBox Content="网络" IsChecked="{Binding ShowSocketLog}" Margin="4,0"/>
-                <CheckBox Content="接收字符串" IsChecked="{Binding ShowReceiveString}" Margin="4,0"/>
-                <CheckBox Content="发送" IsChecked="{Binding ShowSend}" Margin="4,0"/>
-                <CheckBox Content="接收" IsChecked="{Binding ShowReceive}" Margin="4,0"/>
-                <CheckBox Content="HEX发送" IsChecked="{Binding HexSend}" Margin="4,0"/>
-                <TextBlock Text="次数" VerticalAlignment="Center" Margin="8,0,2,0"/>
+                <CheckBox Content="{loc:Tr 'Log'}" IsChecked="{Binding ShowLog}" Margin="4,0"/>
+                <CheckBox Content="{loc:Tr 'Network'}" IsChecked="{Binding ShowSocketLog}" Margin="4,0"/>
+                <CheckBox Content="{loc:Tr 'Receive string'}" IsChecked="{Binding ShowReceiveString}" Margin="4,0"/>
+                <CheckBox Content="{loc:Tr 'Send'}" IsChecked="{Binding ShowSend}" Margin="4,0"/>
+                <CheckBox Content="{loc:Tr 'Receive'}" IsChecked="{Binding ShowReceive}" Margin="4,0"/>
+                <CheckBox Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}" Margin="4,0"/>
+                <TextBlock Text="{loc:Tr 'Times'}" VerticalAlignment="Center" Margin="8,0,2,0"/>
                 <TextBox Text="{Binding SendTimes}" Width="50" Classes="ConfigTextBox"/>
-                <TextBlock Text="间隔" VerticalAlignment="Center" Margin="8,0,2,0"/>
+                <TextBlock Text="{loc:Tr 'Interval'}" VerticalAlignment="Center" Margin="8,0,2,0"/>
                 <TextBox Text="{Binding SendSleep}" Width="60" Classes="ConfigTextBox"/>
-                <TextBlock Text="并发" VerticalAlignment="Center" Margin="8,0,2,0"/>
+                <TextBlock Text="{loc:Tr 'Concurrency'}" VerticalAlignment="Center" Margin="8,0,2,0"/>
                 <TextBox Text="{Binding SendThreads}" Width="50" Classes="ConfigTextBox"/>
             </WrapPanel>
         </Border>
@@ -87,8 +88,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox Text="{Binding SendText}" Classes="ConfigTextBox"/>
-                <Button Grid.Column="1" Content="发送" Command="{Binding SendCommand}" Classes="ActionButton" Width="80"/>
-                <Button Grid.Column="2" Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60"/>
+                <Button Grid.Column="1" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="2" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60"/>
             </Grid>
         </Border>
     </Grid>

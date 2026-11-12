@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="650"
         x:Class="NewLife.XCoder.Views.SerialPortWindow"
         x:DataType="vm:SerialPortViewModel"
-        Title="串口调试工具" Width="900" Height="650"
+        Title="{loc:Tr 'Serial port debugger'}" Width="900" Height="650"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBlock.SectionTitle">
@@ -54,25 +55,25 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="串口" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Serial Port'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding PortNames}" SelectedItem="{Binding PortName}" Margin="2" Height="28"/>
-                <Button Grid.Row="0" Grid.Column="1" Content="刷新" Command="{Binding RefreshPortsCommand}" Classes="ActionButton" Width="50" HorizontalAlignment="Right"/>
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="波特率" VerticalAlignment="Center" Margin="4,2"/>
+                <Button Grid.Row="0" Grid.Column="1" Content="{loc:Tr 'Refresh'}" Command="{Binding RefreshPortsCommand}" Classes="ActionButton" Width="50" HorizontalAlignment="Right"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Tr 'Baud rate'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="2" Height="28"/>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="校验位" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr 'Parity'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" Margin="2" Height="28"/>
-                <TextBlock Grid.Row="1" Grid.Column="2" Text="数据位" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:Tr 'Data bits'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Margin="2" Height="28"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="停止位" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr 'Stop bits'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex}" Margin="2" Height="28"/>
                 <Button Grid.Row="2" Grid.Column="1" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80" HorizontalAlignment="Right"/>
-                <TextBlock Grid.Row="2" Grid.Column="2" Text="发送/接收" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="{loc:Tr 'Send / Receive'}" VerticalAlignment="Center" Margin="4,2"/>
                 <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal">
-                    <TextBlock Text="已发:" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr 'Sent:'}" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding BytesSent}" Margin="4,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="已收:" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <TextBlock Text="{loc:Tr 'Received:'}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     <TextBlock Text="{Binding BytesReceived}" Margin="4,0" VerticalAlignment="Center"/>
                 </StackPanel>
             </Grid>
@@ -97,10 +98,10 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SendText}" Classes="ConfigTextBox" Margin="2"/>
-                <CheckBox Grid.Row="0" Grid.Column="1" Content="HEX发送" IsChecked="{Binding HexSend}" Margin="4,2" VerticalAlignment="Center"/>
-                <CheckBox Grid.Row="0" Grid.Column="1" Content="HEX显示" IsChecked="{Binding HexDisplay}" Margin="4,2" VerticalAlignment="Center" IsVisible="False"/>
-                <Button Grid.Row="0" Grid.Column="2" Content="发送" Command="{Binding SendCommand}" Classes="ActionButton" Width="80" Height="30"/>
-                <Button Grid.Row="0" Grid.Column="2" Content="清空" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60" Height="30" HorizontalAlignment="Right" Margin="0,0,90,0"/>
+                <CheckBox Grid.Row="0" Grid.Column="1" Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}" Margin="4,2" VerticalAlignment="Center"/>
+                <CheckBox Grid.Row="0" Grid.Column="1" Content="{loc:Tr 'Show HEX'}" IsChecked="{Binding HexDisplay}" Margin="4,2" VerticalAlignment="Center" IsVisible="False"/>
+                <Button Grid.Row="0" Grid.Column="2" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}" Classes="ActionButton" Width="80" Height="30"/>
+                <Button Grid.Row="0" Grid.Column="2" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60" Height="30" HorizontalAlignment="Right" Margin="0,0,90,0"/>
             </Grid>
         </Border>
     </Grid>

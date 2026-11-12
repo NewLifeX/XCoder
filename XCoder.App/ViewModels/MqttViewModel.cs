@@ -11,6 +11,8 @@ using NewLife.Net;
 using NewLife.XCoder.Tools.Mqtt;
 using NewLife.XCoder.Tools.Net;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>MQTT 客户端 ViewModel</summary>
@@ -42,7 +44,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "连接";
+    private String _connectButtonText = LocalizationService.T("连接");
 
     /// <summary>订阅主题</summary>
     [ObservableProperty]
@@ -137,7 +139,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
             _client = client;
 
             IsConnected = true;
-            ConnectButtonText = "断开";
+            ConnectButtonText = LocalizationService.T("断开");
 
             WriteLog("已连接服务器");
         }
@@ -166,7 +168,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         }
 
         IsConnected = false;
-        ConnectButtonText = "连接";
+        ConnectButtonText = LocalizationService.T("连接");
         WriteLog("已断开连接");
     }
 
@@ -262,6 +264,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
     #region 日志
     private void WriteLog(String msg)
     {
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
     }
 

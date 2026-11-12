@@ -8,6 +8,8 @@ using XCode;
 using XCode.DataAccessLayer;
 using NewLife.XCoder.Models;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>跨库数据同步 ViewModel</summary>
@@ -57,7 +59,7 @@ public partial class DataSyncViewModel : ObservableObject
 
     /// <summary>状态文本</summary>
     [ObservableProperty]
-    private String _status = "就绪";
+    private String _status = LocalizationService.T("就绪");
 
     private DAL? _sourceDal;
     private IList<IDataTable>? _sourceTables;
@@ -89,7 +91,7 @@ public partial class DataSyncViewModel : ObservableObject
 
         try
         {
-            Status = "正在连接源数据库...";
+            Status = LocalizationService.T("正在连接源数据库...");
             _sourceDal = DAL.Create(SourceConn);
 
             await Task.Run(() =>
@@ -138,7 +140,7 @@ public partial class DataSyncViewModel : ObservableObject
         TargetConnections.Clear();
         IsSourceConnected = false;
         IsTargetConnected = false;
-        Status = "已断开源数据库";
+        Status = LocalizationService.T("已断开源数据库");
     }
 
     /// <summary>连接目标数据库</summary>
@@ -149,7 +151,7 @@ public partial class DataSyncViewModel : ObservableObject
 
         try
         {
-            Status = "正在连接目标数据库...";
+            Status = LocalizationService.T("正在连接目标数据库...");
             var dal = DAL.Create(TargetConn);
 
             await Task.Run(() =>
@@ -183,7 +185,7 @@ public partial class DataSyncViewModel : ObservableObject
     private void DisconnectTarget()
     {
         IsTargetConnected = false;
-        Status = "已断开目标数据库";
+        Status = LocalizationService.T("已断开目标数据库");
     }
 
     private void LoadRowCounts()
@@ -206,12 +208,12 @@ public partial class DataSyncViewModel : ObservableObject
         var syncTables = Tables.Where(e => e.EnableSync).ToList();
         if (syncTables.Count == 0)
         {
-            Status = "没有选中任何需要同步的表";
+            Status = LocalizationService.T("没有选中任何需要同步的表");
             return;
         }
 
         IsSyncing = true;
-        Status = "正在同步...";
+        Status = LocalizationService.T("正在同步...");
 
         // 目标表已有数据时，XCode 的 Sync 是追加写入而不是覆盖，先提示避免重复数据
         var appended = syncTables.Count(e => e.TargetCount > 0);

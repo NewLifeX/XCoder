@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Coord.CoordToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,21 +8,21 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="坐标转换" Classes="sectionTitle" />
-                <TextBlock Text="WGS84 / GCJ02 / BD09 互转；境外坐标不做偏移。"
+                <TextBlock Text="{loc:Tr 'Coordinate Converter'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'Convert between WGS84 / GCJ02 / BD09; coordinates outside China are not shifted.'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="源坐标" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Source coordinate'}" Classes="dim" VerticalAlignment="Center" />
                         <ComboBox Name="FromBox" Width="140" SelectedIndex="0">
                             <ComboBoxItem Content="WGS84" />
                             <ComboBoxItem Content="GCJ02" />
                             <ComboBoxItem Content="BD09" />
                         </ComboBox>
-                        <TextBlock Text="目标" Classes="dim" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        <TextBlock Text="{loc:Tr 'Target'}" Classes="dim" VerticalAlignment="Center" Margin="8,0,0,0" />
                         <ComboBox Name="ToBox" Width="140" SelectedIndex="1">
                             <ComboBoxItem Content="WGS84" />
                             <ComboBoxItem Content="GCJ02" />
@@ -30,19 +31,19 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBox Name="LngBox" Width="190" PlaceholderText="经度，如 116.404" />
-                        <TextBox Name="LatBox" Width="190" PlaceholderText="纬度，如 39.915" />
-                        <Button Name="ConvertButton" Classes="primary" Content="转换" />
+                        <TextBox Name="LngBox" Width="190" PlaceholderText="{loc:Tr 'Longitude, e.g. 116.404'}" />
+                        <TextBox Name="LatBox" Width="190" PlaceholderText="{loc:Tr 'Latitude, e.g. 39.915'}" />
+                        <Button Name="ConvertButton" Classes="primary" Content="{loc:Tr 'Convert'}" />
                     </StackPanel>
 
-                    <TextBlock Name="ResultText" Text="结果：—" FontSize="13" TextWrapping="Wrap" />
+                    <TextBlock Name="ResultText" Text="{loc:Tr 'Result: —'}" FontSize="13" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
             <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="240">
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
-                    <TextBlock Text="批量转换" FontWeight="SemiBold" />
-                    <TextBlock Grid.Row="1" Text="每行一个坐标：经度,纬度；输出按相同顺序。" Classes="dim" />
+                    <TextBlock Text="{loc:Tr 'Batch convert'}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Text="{loc:Tr 'One coordinate per line: longitude,latitude; output keeps the same order.'}" Classes="dim" />
                     <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="16">
                         <TextBox Name="BatchInput" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="160"
                                  PlaceholderText="116.404,39.915" />
@@ -50,7 +51,7 @@
                                  TextWrapping="NoWrap" IsReadOnly="True" />
                     </Grid>
                     <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
-                        <Button Name="BatchButton" Classes="primary" Content="批量转换" />
+                        <Button Name="BatchButton" Classes="primary" Content="{loc:Tr 'Batch convert'}" />
                         <TextBlock Name="BatchStatus" Classes="dim" VerticalAlignment="Center" />
                     </StackPanel>
                 </Grid>

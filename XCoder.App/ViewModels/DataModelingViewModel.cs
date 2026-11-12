@@ -9,6 +9,8 @@ using XCode;
 using XCode.Code;
 using XCode.DataAccessLayer;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>数据建模/代码生成器 ViewModel</summary>
@@ -68,7 +70,7 @@ public partial class DataModelingViewModel : ObservableObject
 
     /// <summary>状态文本</summary>
     [ObservableProperty]
-    private String _status = "就绪";
+    private String _status = LocalizationService.T("就绪");
 
     /// <summary>所有可用连接</summary>
     public ObservableCollection<String> Connections { get; } = [];
@@ -103,7 +105,7 @@ public partial class DataModelingViewModel : ObservableObject
         {
             Tables.Clear();
             IsConnected = false;
-            Status = "已断开";
+            Status = LocalizationService.T("已断开");
             return;
         }
 
@@ -111,7 +113,7 @@ public partial class DataModelingViewModel : ObservableObject
 
         try
         {
-            Status = "正在连接...";
+            Status = LocalizationService.T("正在连接...");
 
             var dal = DAL.Create(ConnName);
             _ = dal.ConnStr;
@@ -138,7 +140,7 @@ public partial class DataModelingViewModel : ObservableObject
     {
         if (ConnName.IsNullOrEmpty()) return;
 
-        Status = "正在刷新表...";
+        Status = LocalizationService.T("正在刷新表...");
         await Task.Run(() => LoadTables());
         Status = $"已刷新，共 {Tables.Count} 个表";
     }

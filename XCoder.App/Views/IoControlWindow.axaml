@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.IoControlWindow"
         x:DataType="vm:IoControlViewModel"
-        Title="I/O 控制面板" Width="900" Height="700"
+        Title="{loc:Tr 'I/O control panel'}" Width="900" Height="700"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBlock.SectionTitle">
@@ -53,12 +54,12 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="串口" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Serial Port'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding PortNames}" SelectedItem="{Binding PortName}" Margin="2" Height="28"/>
-                <TextBlock Grid.Column="2" Text="波特率" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Baud rate'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="2" Height="28"/>
 
-                <TextBlock Grid.Row="1" Text="从站" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="1" Text="{loc:Tr 'Slave'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SlaveAddress}" Classes="ConfigTextBox"/>
                 <Button Grid.Row="1" Grid.Column="3" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
@@ -81,7 +82,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="输出" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Output'}" FontWeight="Bold" Margin="4,2"/>
                 <Button Grid.Column="1" Content="OUT1" Command="{Binding TurnOnCommand}" CommandParameter="1" Classes="ActionButton" Width="70"/>
                 <Button Grid.Column="2" Content="OUT2" Command="{Binding TurnOnCommand}" CommandParameter="2" Classes="ActionButton" Width="70"/>
                 <Button Grid.Column="3" Content="OUT3" Command="{Binding TurnOnCommand}" CommandParameter="3" Classes="ActionButton" Width="70"/>
@@ -92,13 +93,13 @@
                 <Button Grid.Row="1" Grid.Column="3" Content="OUT7" Command="{Binding TurnOnCommand}" CommandParameter="7" Classes="ActionButton" Width="70"/>
                 <Button Grid.Row="1" Grid.Column="4" Content="OUT8" Command="{Binding TurnOnCommand}" CommandParameter="8" Classes="ActionButton" Width="70"/>
 
-                <TextBlock Grid.Row="2" Text="操作" FontWeight="Bold" Margin="4,2"/>
-                <Button Grid.Row="2" Grid.Column="1" Content="全开" Command="{Binding TurnOnAllCommand}" Classes="ActionButton" Width="70"/>
-                <Button Grid.Row="2" Grid.Column="2" Content="全关" Command="{Binding TurnOffAllCommand}" Classes="ActionButton" Width="70"/>
-                <Button Grid.Row="2" Grid.Column="3" Content="读入" Command="{Binding ReadInputsCommand}" Classes="ActionButton" Width="70"/>
-                <Button Grid.Row="2" Grid.Column="4" Content="读出" Command="{Binding ReadOutputsCommand}" Classes="ActionButton" Width="70"/>
+                <TextBlock Grid.Row="2" Text="{loc:Tr 'Actions'}" FontWeight="Bold" Margin="4,2"/>
+                <Button Grid.Row="2" Grid.Column="1" Content="{loc:Tr 'All on'}" Command="{Binding TurnOnAllCommand}" Classes="ActionButton" Width="70"/>
+                <Button Grid.Row="2" Grid.Column="2" Content="{loc:Tr 'All off'}" Command="{Binding TurnOffAllCommand}" Classes="ActionButton" Width="70"/>
+                <Button Grid.Row="2" Grid.Column="3" Content="{loc:Tr 'Read input'}" Command="{Binding ReadInputsCommand}" Classes="ActionButton" Width="70"/>
+                <Button Grid.Row="2" Grid.Column="4" Content="{loc:Tr 'Read output'}" Command="{Binding ReadOutputsCommand}" Classes="ActionButton" Width="70"/>
 
-                <TextBlock Grid.Row="3" Text="延迟" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Grid.Row="3" Text="{loc:Tr 'Delay'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Delay}" Classes="ConfigTextBox" Width="80"/>
                 <TextBlock Grid.Row="3" Grid.Column="2" Text="ms" VerticalAlignment="Center"/>
             </Grid>

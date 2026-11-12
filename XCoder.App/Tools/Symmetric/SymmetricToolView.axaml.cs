@@ -18,7 +18,7 @@ public partial class SymmetricToolView : UserControl
         {
             InputBox.Text = "";
             OutputBox.Text = "";
-            StatusText.Text = "等待操作";
+            StatusText.Text = NewLife.XCoder.Services.LocalizationService.T("等待操作");
             StatusText.Classes.Set("error", false);
             StatusText.Classes.Set("ok", false);
         };
@@ -52,7 +52,7 @@ public partial class SymmetricToolView : UserControl
 
     private void SetStatus(String text, Boolean error)
     {
-        StatusText.Text = text;
+        StatusText.Text = NewLife.XCoder.Services.LocalizationService.Translate(text);
         StatusText.Classes.Set("error", error);
         StatusText.Classes.Set("ok", !error);
     }

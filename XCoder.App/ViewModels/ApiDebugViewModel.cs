@@ -40,7 +40,7 @@ public partial class ApiDebugViewModel : ObservableObject
     private TimerX? _timer;
 
     /// <summary>工作模式列表</summary>
-    public ObservableCollection<String> Modes { get; } = ["服务端", "客户端"];
+    public ObservableCollection<String> Modes { get; } = [LocalizationService.T("服务端"), LocalizationService.T("客户端")];
 
     /// <summary>选中模式</summary>
     [ObservableProperty]
@@ -60,7 +60,7 @@ public partial class ApiDebugViewModel : ObservableObject
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "打开";
+    private String _connectButtonText = LocalizationService.T("打开");
 
     /// <summary>发送内容</summary>
     [ObservableProperty]
@@ -174,7 +174,7 @@ public partial class ApiDebugViewModel : ObservableObject
             }
 
             IsConnected = true;
-            ConnectButtonText = "关闭";
+            ConnectButtonText = LocalizationService.T("关闭");
             _timer = new TimerX(RefreshStat, null, 5000, 5000) { Async = true };
         }
         catch (Exception ex)
@@ -219,7 +219,7 @@ public partial class ApiDebugViewModel : ObservableObject
         _timer = null;
 
         IsConnected = false;
-        ConnectButtonText = "打开";
+        ConnectButtonText = LocalizationService.T("打开");
         AppendLog("已断开连接");
     }
 
@@ -270,7 +270,10 @@ public partial class ApiDebugViewModel : ObservableObject
     }
 
     private void AppendLog(String msg)
+
     {
+
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         ReceiveLog += $"{msg}\r\n";
     }
 

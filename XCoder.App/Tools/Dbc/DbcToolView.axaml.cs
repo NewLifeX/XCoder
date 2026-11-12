@@ -135,7 +135,7 @@ public partial class DbcToolView : UserControl
 
     private void SetStatus(String text, Boolean error)
     {
-        StatusText.Text = text;
+        StatusText.Text = NewLife.XCoder.Services.LocalizationService.Translate(text);
         StatusText.Classes.Set("error", error);
         StatusText.Classes.Set("ok", !error);
     }

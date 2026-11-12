@@ -9,6 +9,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife.XCoder.Models;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>正则表达式工具 ViewModel</summary>
@@ -54,7 +56,7 @@ public partial class RegexViewModel : ObservableObject
 
     /// <summary>状态文本</summary>
     [ObservableProperty]
-    private String _status = "就绪";
+    private String _status = LocalizationService.T("就绪");
 
     /// <summary>目录路径</summary>
     [ObservableProperty]
@@ -235,7 +237,7 @@ public partial class RegexViewModel : ObservableObject
             return;
         }
 
-        Status = "正在匹配...";
+        Status = LocalizationService.T("正在匹配...");
         Matches.Clear();
         Groups.Clear();
         Captures.Clear();
@@ -281,7 +283,7 @@ public partial class RegexViewModel : ObservableObject
             }
             catch (RegexMatchTimeoutException)
             {
-                Dispatcher.UIThread.Post(() => Status = "正则匹配超时！");
+                Dispatcher.UIThread.Post(() => Status = LocalizationService.T("正则匹配超时！"));
             }
             catch (Exception ex)
             {
@@ -296,11 +298,11 @@ public partial class RegexViewModel : ObservableObject
         var replacement = Replacement;
         if (String.IsNullOrEmpty(replacement))
         {
-            Status = "请输入替换文本";
+            Status = LocalizationService.T("请输入替换文本");
             return;
         }
 
-        Status = "正在替换...";
+        Status = LocalizationService.T("正在替换...");
         var pattern = Pattern;
         var options = GetOptions();
         var timeout = TimeSpan.FromSeconds(5);
@@ -334,7 +336,7 @@ public partial class RegexViewModel : ObservableObject
             }
             catch (RegexMatchTimeoutException)
             {
-                Dispatcher.UIThread.Post(() => Status = "正则替换超时！");
+                Dispatcher.UIThread.Post(() => Status = LocalizationService.T("正则替换超时！"));
             }
             catch (Exception ex)
             {
@@ -349,27 +351,27 @@ public partial class RegexViewModel : ObservableObject
     {
         if (String.IsNullOrEmpty(Pattern))
         {
-            Status = "请输入正则表达式";
+            Status = LocalizationService.T("请输入正则表达式");
             return;
         }
         var replacement = Replacement;
         if (String.IsNullOrEmpty(replacement))
         {
-            Status = "请输入替换文本";
+            Status = LocalizationService.T("请输入替换文本");
             return;
         }
 
         var path = DirectoryPath;
         if (String.IsNullOrEmpty(path) || !Directory.Exists(path))
         {
-            Status = "请先选择有效目录";
+            Status = LocalizationService.T("请先选择有效目录");
             return;
         }
 
         var filter = FileFilter;
         if (String.IsNullOrEmpty(filter)) filter = "*.*";
 
-        Status = "正在批量替换...";
+        Status = LocalizationService.T("正在批量替换...");
         var pattern = Pattern;
         var options = GetOptions();
 
@@ -383,7 +385,7 @@ public partial class RegexViewModel : ObservableObject
                 var files = Directory.GetFiles(path, filter, SearchOption.AllDirectories);
                 if (files == null || files.Length == 0)
                 {
-                    Dispatcher.UIThread.Post(() => Status = "没有符合条件的文件");
+                    Dispatcher.UIThread.Post(() => Status = LocalizationService.T("没有符合条件的文件"));
                     return;
                 }
 

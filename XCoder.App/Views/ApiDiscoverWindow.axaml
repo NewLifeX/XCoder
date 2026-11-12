@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
@@ -7,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.ApiDiscoverWindow"
         x:DataType="vm:ApiDiscoverViewModel"
-        Title="API 服务发现" Width="1280" Height="820"
+        Title="{loc:Tr 'API service discovery'}" Width="1280" Height="820"
         WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <!-- 单元格左右内边距，行内不再加 padding，避免列宽计算与表头错位 -->
@@ -61,24 +62,24 @@
     <Grid x:Name="RootPanel" Margin="12" RowDefinitions="Auto,Auto,2*,*" RowSpacing="8">
         <!-- 标题 -->
         <StackPanel Grid.Row="0" Spacing="2">
-            <TextBlock Text="API 服务发现" Classes="sectionTitle" />
-            <TextBlock Text="向局域网广播，或按目标地址探测 NewLife ApiServer；表格列出设备全部接口信息，选中行可查看原始应答、复制地址或转到 API 调试。"
+            <TextBlock Text="{loc:Tr 'API service discovery'}" Classes="sectionTitle" />
+            <TextBlock Text="{loc:Tr 'Broadcast on the LAN or probe NewLife ApiServer by target address; the table lists all device endpoints, and the selected row shows the raw response, copies the address or opens API Debugger.'}"
                        Classes="dim" TextWrapping="Wrap" />
         </StackPanel>
 
         <!-- 配置 -->
         <Border Grid.Row="1" Classes="panel" Padding="10,8">
             <Grid ColumnDefinitions="Auto,72,Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-                <TextBlock Text="端口" Classes="fieldLabel" />
+                <TextBlock Text="{loc:Tr 'Port'}" Classes="fieldLabel" />
                 <TextBox Grid.Column="1" Text="{Binding Port}" Classes="ConfigTextBox" />
-                <TextBlock Grid.Column="2" Text="目标 IP" Classes="fieldLabel" />
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Target IP'}" Classes="fieldLabel" />
                 <TextBox Grid.Column="3" Text="{Binding TargetIp}" Classes="ConfigTextBox"
-                         PlaceholderText="留空=局域网广播；可填 192.168.1.5、192.168.1.0/24、10.0.0.1-10.0.0.20，多项用逗号分隔" />
-                <Button Grid.Column="4" Content="扫描" Command="{Binding ScanCommand}" IsEnabled="{Binding !IsScanning}" Classes="primary" />
-                <Button Grid.Column="5" Content="停止" Command="{Binding CancelCommand}" IsEnabled="{Binding IsScanning}" Classes="secondary" />
-                <Button Grid.Column="6" Content="清空服务" Command="{Binding ClearServicesCommand}" Classes="secondary" />
-                <Button Grid.Column="7" Content="清空日志" Command="{Binding ClearLogCommand}" Classes="secondary" />
-                <Button Grid.Column="8" Name="ExportButton" Content="导出 CSV" Classes="secondary" />
+                         PlaceholderText="{loc:Tr 'Empty = LAN broadcast; accepts 192.168.1.5, 192.168.1.0/24, 10.0.0.1-10.0.0.20; separate multiple entries with commas'}" />
+                <Button Grid.Column="4" Content="{loc:Tr 'Scan'}" Command="{Binding ScanCommand}" IsEnabled="{Binding !IsScanning}" Classes="primary" />
+                <Button Grid.Column="5" Content="{loc:Tr 'Stop'}" Command="{Binding CancelCommand}" IsEnabled="{Binding IsScanning}" Classes="secondary" />
+                <Button Grid.Column="6" Content="{loc:Tr 'Clear services'}" Command="{Binding ClearServicesCommand}" Classes="secondary" />
+                <Button Grid.Column="7" Content="{loc:Tr 'Clear logs'}" Command="{Binding ClearLogCommand}" Classes="secondary" />
+                <Button Grid.Column="8" Name="ExportButton" Content="{loc:Tr 'Export CSV'}" Classes="secondary" />
             </Grid>
         </Border>
 
@@ -86,7 +87,7 @@
         <Border Grid.Row="2" Classes="panel" ClipToBounds="True">
             <Grid RowDefinitions="Auto,*">
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="12,10,12,9">
-                    <TextBlock Text="信息" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr 'Info'}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <Border Grid.Column="1" Classes="chip" Margin="8,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Services.Count, StringFormat='{}{0} 个服务'}" Classes="chipText" />
                     </Border>
@@ -119,8 +120,8 @@
                         <StackPanel IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" Spacing="4"
                                     HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="🔎" FontSize="26" HorizontalAlignment="Center" />
-                            <TextBlock Text="尚未发现服务" Classes="dim" HorizontalAlignment="Center" />
-                            <TextBlock Text="点击上方「扫描」探测局域网中的 ApiServer" Classes="dim" HorizontalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr 'No services found yet'}" Classes="dim" HorizontalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr 'Click Scan above to discover ApiServer instances on the LAN'}" Classes="dim" HorizontalAlignment="Center" />
                         </StackPanel>
                     </Panel>
                 </Border>
@@ -132,23 +133,23 @@
             <Border Classes="panel" Padding="10,8">
                 <Grid RowDefinitions="Auto,*" RowSpacing="4">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="原始应答" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Raw response'}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                            <Button Name="CopyAddressButton" Content="复制地址" Classes="secondary" Padding="10,4" FontSize="12" />
-                            <Button Name="CopyJsonButton" Content="复制 JSON" Classes="secondary" Padding="10,4" FontSize="12" />
-                            <Button Name="OpenApiDebugButton" Content="API 调试" Classes="primary" Padding="10,4" FontSize="12" />
+                            <Button Name="CopyAddressButton" Content="{loc:Tr 'Copy address'}" Classes="secondary" Padding="10,4" FontSize="12" />
+                            <Button Name="CopyJsonButton" Content="{loc:Tr 'Copy JSON'}" Classes="secondary" Padding="10,4" FontSize="12" />
+                            <Button Name="OpenApiDebugButton" Content="{loc:Tr 'API Debugger'}" Classes="primary" Padding="10,4" FontSize="12" />
                         </StackPanel>
                     </Grid>
                     <Border Grid.Row="1" Classes="editor" MinHeight="0">
                         <TextBox Name="RawJsonBox" Text="{Binding SelectedService.RawJson}" IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap" PlaceholderText="选中上方服务后显示 Api/Info 原始应答" />
+                                 TextWrapping="NoWrap" PlaceholderText="{loc:Tr 'Select a service above to view the raw Api/Info response'}" />
                     </Border>
                 </Grid>
             </Border>
 
             <Border Grid.Column="1" Classes="panel" Padding="10,8">
                 <Grid RowDefinitions="Auto,*" RowSpacing="4">
-                    <TextBlock Text="扫描日志" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Tr 'Scan log'}" FontWeight="SemiBold" />
                     <Border Grid.Row="1" Classes="editor" MinHeight="0">
                         <TextBox Classes="console" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True" />
                     </Border>

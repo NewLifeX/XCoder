@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.FileEncoding.FileEncodingToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,22 +8,22 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="文件编码" Classes="sectionTitle" />
-                <TextBlock Text="探测文件字符集并转换；覆盖原文件时自动生成 .bak 备份。" Classes="dim" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr 'File Encoding'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'Detect and convert file charsets; a .bak backup is created automatically when overwriting.'}" Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="240">
                 <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                        <TextBox Name="PathBox" PlaceholderText="选择或输入文件路径" />
-                        <Button Grid.Column="1" Name="BrowseButton" Classes="secondary" Content="选择文件" />
-                        <Button Grid.Column="2" Name="DetectButton" Classes="primary" Content="探测编码" />
+                        <TextBox Name="PathBox" PlaceholderText="{loc:Tr 'Select or enter a file path'}" />
+                        <Button Grid.Column="1" Name="BrowseButton" Classes="secondary" Content="{loc:Tr 'Select file'}" />
+                        <Button Grid.Column="2" Name="DetectButton" Classes="primary" Content="{loc:Tr 'Detect encoding'}" />
                     </Grid>
 
                     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                         <Border Classes="panel" Padding="12">
                             <StackPanel Spacing="2">
-                                <TextBlock Text="编码" Classes="dim" />
+                                <TextBlock Text="{loc:Tr 'Encoding'}" Classes="dim" />
                                 <TextBlock Name="EncodingValue" Text="—" FontSize="16" FontWeight="Bold" />
                             </StackPanel>
                         </Border>
@@ -34,18 +35,18 @@
                         </Border>
                         <Border Grid.Column="2" Classes="panel" Padding="12">
                             <StackPanel Spacing="2">
-                                <TextBlock Text="大小" Classes="dim" />
+                                <TextBlock Text="{loc:Tr 'Size'}" Classes="dim" />
                                 <TextBlock Name="SizeValue" Text="—" FontSize="16" FontWeight="Bold" />
                             </StackPanel>
                         </Border>
                     </Grid>
 
-                    <TextBlock Grid.Row="2" Text="内容预览（前 400 字符）" Classes="dim" />
+                    <TextBlock Grid.Row="2" Text="{loc:Tr 'Content preview (first 400 characters)'}" Classes="dim" />
                     <TextBox Grid.Row="3" Name="PreviewBox" AcceptsReturn="True" MinHeight="140"
                              IsReadOnly="True" TextWrapping="Wrap" />
 
                     <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="转换为" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Convert to'}" Classes="dim" VerticalAlignment="Center" />
                         <ComboBox Name="TargetBox" Width="160" SelectedIndex="0">
                             <ComboBoxItem Content="utf-8" />
                             <ComboBoxItem Content="utf-8-bom" />
@@ -58,11 +59,11 @@
                             <ComboBoxItem Content="iso-8859-1" />
                             <ComboBoxItem Content="ascii" />
                         </ComboBox>
-                        <CheckBox Name="AddBomBox" Content="UTF-8 写入 BOM" FontSize="12" />
-                        <Button Name="ConvertButton" Classes="primary" Content="转换（覆盖并备份）" />
+                        <CheckBox Name="AddBomBox" Content="{loc:Tr 'Write UTF-8 BOM'}" FontSize="12" />
+                        <Button Name="ConvertButton" Classes="primary" Content="{loc:Tr 'Convert (overwrite with backup)'}" />
                     </StackPanel>
 
-                    <TextBlock Grid.Row="5" Name="StatusText" Classes="dim" Text="等待操作" />
+                    <TextBlock Grid.Row="5" Name="StatusText" Classes="dim" Text="{loc:Tr 'Waiting'}" />
                 </Grid>
             </Border>
         </Grid>

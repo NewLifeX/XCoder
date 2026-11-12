@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:NewLife.XCoder.Services"
         x:Class="NewLife.XCoder.Shell.ShellWindow"
-        Title="码神工具"
+        Title="{loc:Tr 'XCoder'}"
         Icon="avares://XCoder/Assets/leaf.png"
         Width="1100" Height="620"
         MinWidth="860" MinHeight="560"
@@ -74,7 +74,7 @@
                 <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}"
                         BorderThickness="0,1,0,0" Padding="14,10">
                     <StackPanel Spacing="2">
-                        <TextBlock Name="VersionText" Classes="dim" Text="版本" />
+                        <TextBlock Name="VersionText" Classes="dim" Text="{loc:Tr 'Version'}" />
                         <TextBlock Classes="dim" Text="Windows · Linux · macOS" />
                     </StackPanel>
                 </Border>

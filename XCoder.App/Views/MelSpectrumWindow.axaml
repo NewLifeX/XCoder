@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
         x:Class="NewLife.XCoder.Views.MelSpectrumWindow"
         x:DataType="vm:MelSpectrumViewModel"
-        Title="音频梅尔频谱" Width="900" Height="700"
+        Title="{loc:Tr 'Audio Mel spectrum'}" Width="900" Height="700"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -46,23 +47,23 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="WAV 文件" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'WAV file'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding FilePath}" Classes="ConfigTextBox"
-                         PlaceholderText="粘贴 WAV 文件完整路径"/>
-                <Button Grid.Column="2" Content="读取并分析" Command="{Binding OpenCommand}" Classes="ActionButton" Width="100"/>
-                <Button Grid.Column="3" Content="重新计算" Command="{Binding AnalyzeCommand}" Classes="ActionButton" Width="80"/>
-                <Button Grid.Column="4" Content="导出 CSV" Command="{Binding ExportCommand}" Classes="ActionButton" Width="80"/>
+                         PlaceholderText="{loc:Tr 'Paste the full path to a WAV file'}"/>
+                <Button Grid.Column="2" Content="{loc:Tr 'Read and analyze'}" Command="{Binding OpenCommand}" Classes="ActionButton" Width="100"/>
+                <Button Grid.Column="3" Content="{loc:Tr 'Recompute'}" Command="{Binding AnalyzeCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="4" Content="{loc:Tr 'Export CSV'}" Command="{Binding ExportCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 
         <!-- 声道选择 -->
         <Border Grid.Row="1" Classes="GroupBorder" Padding="4">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="声道" VerticalAlignment="Center" Margin="4,0"/>
+                <TextBlock Text="{loc:Tr 'Channels'}" VerticalAlignment="Center" Margin="4,0"/>
                 <ComboBox ItemsSource="{Binding ChannelList}" SelectedIndex="{Binding SelectedChannelIndex}" Width="120" Height="28" Margin="4,0"/>
-                <TextBlock Text="梅尔频带" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                <TextBlock Text="{loc:Tr 'Mel bands'}" VerticalAlignment="Center" Margin="12,0,4,0"/>
                 <NumericUpDown Value="{Binding MelBins}" Minimum="8" Maximum="128" Increment="8" Width="110" Height="28" Margin="4,0"/>
-                <Button Content="清空" Command="{Binding ClearCommand}" Classes="ActionButton" Width="70" Margin="12,0,0,0"/>
+                <Button Content="{loc:Tr 'Clear'}" Command="{Binding ClearCommand}" Classes="ActionButton" Width="70" Margin="12,0,0,0"/>
             </StackPanel>
         </Border>
 
@@ -74,11 +75,11 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="梅尔频谱（前 12 帧 × 前 8 频带，单位：对数值）" FontWeight="Bold" Margin="4,2"/>
+            <TextBlock Text="{loc:Tr 'Mel spectrum (first 12 frames x first 8 bands, log values)'}" FontWeight="Bold" Margin="4,2"/>
             <TextBox Grid.Row="1" Text="{Binding MelPreview}" IsReadOnly="True" AcceptsReturn="True"
                      FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" Margin="0,0,0,4"/>
-            <TextBlock Grid.Row="2" Text="音量曲线" FontWeight="Bold" Margin="4,2"/>
+            <TextBlock Grid.Row="2" Text="{loc:Tr 'Volume curve'}" FontWeight="Bold" Margin="4,2"/>
             <TextBox Grid.Row="3" Text="{Binding VolumePreview}" IsReadOnly="True" AcceptsReturn="True"
                      FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" MinHeight="70"/>

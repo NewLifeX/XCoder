@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Dbc.DbcToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,36 +8,36 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="CAN DBC 查看器" Classes="sectionTitle" />
-                <TextBlock Text="解析 DBC 报文与信号定义，并按十六进制报文解码物理值（支持 Intel / Motorola 与有符号信号）。"
+                <TextBlock Text="{loc:Tr 'CAN DBC viewer'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'Parse DBC messages and signal definitions and decode physical values from HEX frames (supports Intel / Motorola and signed signals).'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="280">
                 <Grid RowDefinitions="Auto,*" RowSpacing="10">
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-                        <TextBox Name="PathBox" PlaceholderText="选择 .dbc 文件" />
-                        <Button Grid.Column="1" Name="BrowseButton" Classes="secondary" Content="选择文件" />
-                        <Button Grid.Column="2" Name="ParseButton" Classes="primary" Content="解析" />
-                        <TextBlock Grid.Column="3" Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                        <TextBox Name="PathBox" PlaceholderText="{loc:Tr 'Select a .dbc file'}" />
+                        <Button Grid.Column="1" Name="BrowseButton" Classes="secondary" Content="{loc:Tr 'Select file'}" />
+                        <Button Grid.Column="2" Name="ParseButton" Classes="primary" Content="{loc:Tr 'Parse'}" />
+                        <TextBlock Grid.Column="3" Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Waiting'}" />
                     </Grid>
 
                     <Grid Grid.Row="1" ColumnDefinitions="280,*" ColumnSpacing="12" MinHeight="240">
                         <Border Classes="panel">
                             <Grid RowDefinitions="36,*">
-                                <TextBlock Text="报文" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr 'Frame'}" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center" />
                                 <ListBox Name="MessageList" Grid.Row="1" />
                             </Grid>
                         </Border>
 
                         <Grid Grid.Column="1" RowDefinitions="Auto,2*,Auto,*" RowSpacing="8">
-                            <TextBlock Name="MessageTitle" Text="选择左侧报文查看信号" FontWeight="SemiBold" />
+                            <TextBlock Name="MessageTitle" Text="{loc:Tr 'Select a message on the left to view signals'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="SignalBox" AcceptsReturn="True" IsReadOnly="True" MinHeight="100"
                                      FontFamily="Consolas" TextWrapping="NoWrap" />
                             <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                <TextBlock Text="报文数据（HEX）" Classes="dim" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Name="PayloadBox" PlaceholderText="如 01 A2 3F 00 00 00 00 00" />
-                                <Button Grid.Column="2" Name="DecodeButton" Classes="primary" Content="解码" />
+                                <TextBlock Text="{loc:Tr 'Frame data (HEX)'}" Classes="dim" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Name="PayloadBox" PlaceholderText="{loc:Tr 'e.g. 01 A2 3F 00 00 00 00 00'}" />
+                                <Button Grid.Column="2" Name="DecodeButton" Classes="primary" Content="{loc:Tr 'Decode'}" />
                             </Grid>
                             <TextBox Grid.Row="3" Name="DecodeBox" AcceptsReturn="True" MinHeight="100"
                                      IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />

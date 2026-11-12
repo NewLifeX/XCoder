@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Symmetric.SymmetricToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,33 +8,33 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="对称加密" Classes="sectionTitle" />
-                <TextBlock Text="AES-256 / DES，CBC 模式 + PKCS7 填充；密钥与向量不足自动补零。"
+                <TextBlock Name="TitleText" Text="{loc:Tr 'Symmetric Encryption'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'AES-256 / DES, CBC mode + PKCS7 padding; keys and IVs are zero-padded.'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="算法" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Algorithm'}" Classes="dim" VerticalAlignment="Center" />
                         <ComboBox Name="AlgorithmBox" Width="120" SelectedIndex="0">
                             <ComboBoxItem Content="AES" />
                             <ComboBoxItem Content="DES" />
                         </ComboBox>
-                        <CheckBox Name="HexBox" Content="使用十六进制" FontSize="12" />
-                        <Button Name="EncryptButton" Classes="primary" Content="加密" Margin="12,0,0,0" />
-                        <Button Name="DecryptButton" Classes="secondary" Content="解密" />
-                        <Button Name="ClearButton" Classes="secondary" Content="清空" />
+                        <CheckBox Name="HexBox" Content="{loc:Tr 'Use hexadecimal'}" FontSize="12" />
+                        <Button Name="EncryptButton" Classes="primary" Content="{loc:Tr 'Encrypt'}" Margin="12,0,0,0" />
+                        <Button Name="DecryptButton" Classes="secondary" Content="{loc:Tr 'Decrypt'}" />
+                        <Button Name="ClearButton" Classes="secondary" Content="{loc:Tr 'Clear'}" />
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
-                            <TextBlock Text="密钥" Classes="dim" />
-                            <TextBox Grid.Row="1" Name="KeyBox" PlaceholderText="AES 建议 32 字节，DES 建议 8 字节" />
+                            <TextBlock Text="{loc:Tr 'Key'}" Classes="dim" />
+                            <TextBox Grid.Row="1" Name="KeyBox" PlaceholderText="{loc:Tr 'AES recommends 32 bytes, DES 8 bytes'}" />
                         </Grid>
                         <Grid Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="6">
-                            <TextBlock Text="向量 IV" Classes="dim" />
-                            <TextBox Grid.Row="1" Name="IvBox" PlaceholderText="AES 16 字节，DES 8 字节" />
+                            <TextBlock Text="{loc:Tr 'IV vector'}" Classes="dim" />
+                            <TextBox Grid.Row="1" Name="IvBox" PlaceholderText="{loc:Tr 'AES 16 bytes, DES 8 bytes'}" />
                         </Grid>
                     </Grid>
                 </StackPanel>
@@ -42,21 +43,21 @@
             <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" MinHeight="220">
                 <Border Classes="panel" Padding="16">
                     <Grid RowDefinitions="Auto,*" RowSpacing="6">
-                        <TextBlock Text="输入" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Tr 'Input'}" FontWeight="SemiBold" />
                         <TextBox Grid.Row="1" Name="InputBox" AcceptsReturn="True" MinHeight="180"
-                                 TextWrapping="Wrap" PlaceholderText="明文或密文" />
+                                 TextWrapping="Wrap" PlaceholderText="{loc:Tr 'Plaintext or ciphertext'}" />
                     </Grid>
                 </Border>
                 <Border Grid.Column="1" Classes="panel" Padding="16">
                     <Grid RowDefinitions="Auto,*" RowSpacing="6">
-                        <TextBlock Text="输出" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Tr 'Output'}" FontWeight="SemiBold" />
                         <TextBox Grid.Row="1" Name="OutputBox" AcceptsReturn="True" MinHeight="180"
                                  TextWrapping="Wrap" IsReadOnly="True" />
                     </Grid>
                 </Border>
             </Grid>
 
-            <TextBlock Grid.Row="3" Name="StatusText" Classes="dim" Text="等待操作" />
+            <TextBlock Grid.Row="3" Name="StatusText" Classes="dim" Text="{loc:Tr 'Waiting'}" />
         </Grid>
     </ScrollViewer>
 </UserControl>

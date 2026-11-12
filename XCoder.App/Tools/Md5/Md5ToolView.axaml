@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Md5.Md5ToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -7,30 +8,30 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="MD5 解密" Classes="sectionTitle" />
-                <TextBlock Text="MD5 不可逆：离线只计算摘要；反查请使用在线服务（需联网）。" Classes="dim" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr 'MD5 Lookup'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'MD5 is irreversible: offline mode computes digests only; use the online service for lookup (network required).'}" Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16" MinHeight="240">
                 <Grid RowDefinitions="*,Auto" RowSpacing="10">
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Grid RowDefinitions="Auto,*" RowSpacing="6">
-                            <TextBlock Text="原文（每行一条，支持批量）" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Tr 'Plain text (one per line, batch supported)'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="InputBox" AcceptsReturn="True" MinHeight="160"
-                                     TextWrapping="Wrap" PlaceholderText="一行一个待计算文本" />
+                                     TextWrapping="Wrap" PlaceholderText="{loc:Tr 'One text per line'}" />
                         </Grid>
                         <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6">
-                            <TextBlock Text="结果（原文 / 32 位 / 16 位）" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Tr 'Result (plain / 32-bit / 16-bit)'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="OutputBox" AcceptsReturn="True" MinHeight="160"
                                      IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
                         </Grid>
                     </Grid>
 
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-                        <Button Name="ComputeButton" Classes="primary" Content="计算" />
-                        <Button Name="QueryButton" Classes="secondary" Content="在线反查（浏览器）" />
-                        <Button Name="ClearButton" Classes="secondary" Content="清空" />
-                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="等待操作" />
+                        <Button Name="ComputeButton" Classes="primary" Content="{loc:Tr 'Compute'}" />
+                        <Button Name="QueryButton" Classes="secondary" Content="{loc:Tr 'Online lookup (browser)'}" />
+                        <Button Name="ClearButton" Classes="secondary" Content="{loc:Tr 'Clear'}" />
+                        <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Waiting'}" />
                     </StackPanel>
                 </Grid>
             </Border>

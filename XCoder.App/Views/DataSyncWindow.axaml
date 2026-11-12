@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.DataSyncWindow"
         x:DataType="vm:DataSyncViewModel"
-        Title="数据同步" Width="1000" Height="750"
+        Title="{loc:Tr 'Data Sync'}" Width="1000" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
@@ -45,13 +46,13 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="源数据库" VerticalAlignment="Center" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Source database'}" VerticalAlignment="Center" Margin="4,2"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Connections}" SelectedItem="{Binding SourceConn}" Margin="2" Height="28"/>
                 <Button Grid.Column="1" Content="{Binding IsSourceConnected, StringFormat='{}{0}'}" Command="{Binding ConnectSourceCommand}" Classes="ActionButton" Width="80" HorizontalAlignment="Right"/>
 
-                <TextBlock Grid.Column="2" Text="目标数据库" VerticalAlignment="Center" Margin="8,2,4,2"/>
+                <TextBlock Grid.Column="2" Text="{loc:Tr 'Target database'}" VerticalAlignment="Center" Margin="8,2,4,2"/>
                 <ComboBox Grid.Column="3" ItemsSource="{Binding TargetConnections}" SelectedItem="{Binding TargetConn}" Margin="2" Height="28"/>
-                <Button Grid.Column="4" Content="连接目标" Command="{Binding ConnectTargetCommand}" Classes="ActionButton" Width="80"/>
+                <Button Grid.Column="4" Content="{loc:Tr 'Connection target'}" Command="{Binding ConnectTargetCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 
@@ -62,11 +63,11 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="数据表" FontWeight="Bold" Margin="4,2" VerticalAlignment="Center"/>
-                <Button Content="全选" Command="{Binding SelectAllCommand}" Classes="ActionButton"/>
-                <Button Content="反选" Command="{Binding InvertSelectionCommand}" Classes="ActionButton"/>
-                <Button Content="仅源表" Command="{Binding SelectDifferentCommand}" Classes="ActionButton"/>
-                <Button Content="开始同步" Command="{Binding SyncDataCommand}" Classes="ActionButton" Margin="8,0,0,0"/>
+                <TextBlock Text="{loc:Tr 'Data table'}" FontWeight="Bold" Margin="4,2" VerticalAlignment="Center"/>
+                <Button Content="{loc:Tr 'Select all'}" Command="{Binding SelectAllCommand}" Classes="ActionButton"/>
+                <Button Content="{loc:Tr 'Invert selection'}" Command="{Binding InvertSelectionCommand}" Classes="ActionButton"/>
+                <Button Content="{loc:Tr 'Source tables only'}" Command="{Binding SelectDifferentCommand}" Classes="ActionButton"/>
+                <Button Content="{loc:Tr 'Start sync'}" Command="{Binding SyncDataCommand}" Classes="ActionButton" Margin="8,0,0,0"/>
                 <TextBlock Text="{Binding ProgressText}" VerticalAlignment="Center" Margin="8,0"/>
             </StackPanel>
             <ListBox Grid.Row="1" ItemsSource="{Binding Tables}" Margin="0,4"

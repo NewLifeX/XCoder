@@ -14,6 +14,8 @@ using NewLife.Net;
 using NewLife.Threading;
 using NewLife.XCoder.Tools.Net;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>网络调试工具工作模式</summary>
@@ -72,7 +74,7 @@ public partial class NetworkViewModel : ObservableObject
     private Boolean _isConnected;
 
     [ObservableProperty]
-    private String _connectButtonText = "打开";
+    private String _connectButtonText = LocalizationService.T("打开");
 
     [ObservableProperty]
     private String _sendText = "新生命开发团队，学无先后达者为师";
@@ -235,7 +237,7 @@ public partial class NetworkViewModel : ObservableObject
         }
 
         IsConnected = true;
-        ConnectButtonText = "关闭";
+        ConnectButtonText = LocalizationService.T("关闭");
 
         _timer = new TimerX(OnShowStat, null, 5000, 5000) { Async = true };
     }
@@ -260,7 +262,7 @@ public partial class NetworkViewModel : ObservableObject
         _timer = null;
 
         IsConnected = false;
-        ConnectButtonText = "打开";
+        ConnectButtonText = LocalizationService.T("打开");
     }
     #endregion
 
@@ -402,6 +404,7 @@ public partial class NetworkViewModel : ObservableObject
     /// <param name="msg">日志消息</param>
     public void WriteLog(String msg)
     {
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
     }
     #endregion

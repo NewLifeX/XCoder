@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.IconToolWindow"
         x:DataType="vm:IconToolViewModel"
-        Title="图标水印处理工具" Width="1100" Height="750"
+        Title="{loc:Tr 'Icon watermark tool'}" Width="1100" Height="750"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
@@ -54,10 +55,10 @@
                 <!-- 图片加载 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="图片加载" Classes="SectionTitle"/>
-                        <Button Content="选择图片" Command="{Binding LoadImageCommand}"
+                        <TextBlock Text="{loc:Tr 'Image loading'}" Classes="SectionTitle"/>
+                        <Button Content="{loc:Tr 'Select image'}" Command="{Binding LoadImageCommand}"
                                 Classes="ActionButton" Margin="4,2"/>
-                        <TextBlock Text="提示：支持拖放图片到右侧预览区" Margin="4,0,4,4"
+                        <TextBlock Text="{loc:Tr 'Tip: drag and drop images into the preview area on the right'}" Margin="4,0,4,4"
                                    Foreground="{DynamicResource TextTertiary}" FontSize="11"/>
                     </StackPanel>
                 </Border>
@@ -65,9 +66,9 @@
                 <!-- 水印设置 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="水印设置" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'Watermark settings'}" Classes="SectionTitle"/>
 
-                        <TextBlock Text="文字内容" Margin="4,2,4,0"/>
+                        <TextBlock Text="{loc:Tr 'Text content'}" Margin="4,2,4,0"/>
                         <TextBox Text="{Binding WatermarkText}" Classes="ConfigTextBox"/>
 
                         <Grid Margin="4,2">
@@ -82,21 +83,21 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="字体" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Font'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding FontNames}"
                                       SelectedItem="{Binding FontName}" Height="28"/>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="大小" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr 'Size'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding FontSize}" Classes="SmallNumeric"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="X位置" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr 'X position'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding WatermarkX}" Classes="SmallNumeric"/>
 
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Y位置" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Tr 'Y position'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding WatermarkY}" Classes="SmallNumeric"/>
                         </Grid>
 
-                        <Button Content="应用水印" Command="{Binding MakeWaterCommand}"
+                        <Button Content="{loc:Tr 'Apply watermark'}" Command="{Binding MakeWaterCommand}"
                                 Classes="ActionButton" Margin="4,2"/>
                     </StackPanel>
                 </Border>
@@ -104,7 +105,7 @@
                 <!-- ICO 设置 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="ICO 图标" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'ICO icon'}" Classes="SectionTitle"/>
                         <ItemsControl ItemsSource="{Binding IconSizes}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -112,7 +113,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Content="生成 ICO" Command="{Binding MakeIcoCommand}"
+                        <Button Content="{loc:Tr 'Generate ICO'}" Command="{Binding MakeIcoCommand}"
                                 Classes="ActionButton" Margin="4,2"/>
                     </StackPanel>
                 </Border>
@@ -120,8 +121,8 @@
                 <!-- 保存 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="保存" Classes="SectionTitle"/>
-                        <Button Content="保存图片" Command="{Binding SaveImageCommand}"
+                        <TextBlock Text="{loc:Tr 'Save'}" Classes="SectionTitle"/>
+                        <Button Content="{loc:Tr 'Save image'}" Command="{Binding SaveImageCommand}"
                                 Classes="ActionButton" Margin="4,2"/>
                     </StackPanel>
                 </Border>
@@ -129,10 +130,10 @@
                 <!-- 批量处理 -->
                 <Border Classes="GroupBorder">
                     <StackPanel>
-                        <TextBlock Text="批量处理" Classes="SectionTitle"/>
-                        <TextBlock Text="按当前水印文字与字号处理整个目录，结果写入源目录下的 watermarked 子目录"
+                        <TextBlock Text="{loc:Tr 'Batch processing'}" Classes="SectionTitle"/>
+                        <TextBlock Text="{loc:Tr 'Process the whole directory with the current watermark text and size; output goes to the watermarked subdirectory under the source directory'}"
                                    TextWrapping="Wrap" FontSize="11" Foreground="#888" Margin="4,0,4,4"/>
-                        <Button Content="选择目录并处理" Command="{Binding BatchProcessCommand}"
+                        <Button Content="{loc:Tr 'Select directory and process'}" Command="{Binding BatchProcessCommand}"
                                 Classes="ActionButton" Margin="4,2"/>
                     </StackPanel>
                 </Border>
@@ -148,7 +149,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="预览" FontWeight="Bold" Margin="4,2"/>
+                <TextBlock Text="{loc:Tr 'Preview'}" FontWeight="Bold" Margin="4,2"/>
 
                 <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                     <Image Source="{Binding PreviewImage}" MaxWidth="800" MaxHeight="500" Stretch="Uniform"/>

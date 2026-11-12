@@ -1,5 +1,6 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.App"
              RequestedThemeVariant="Default">
     <Application.Resources>
@@ -16,13 +17,13 @@
     </Application.Styles>
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon Icon="/Assets/leaf.ico" ToolTipText="码神工具">
+            <TrayIcon Icon="/Assets/leaf.ico" ToolTipText="{loc:Tr 'XCoder'}">
                 <TrayIcon.Menu>
                     <NativeMenu>
-                        <NativeMenuItem Header="显示主窗口" Click="OnTrayShow" />
-                        <NativeMenuItem Header="设置中心" Click="OnTraySettings" />
+                        <NativeMenuItem Header="{loc:Tr 'Show main window'}" Click="OnTrayShow" />
+                        <NativeMenuItem Header="{loc:Tr 'Settings'}" Click="OnTraySettings" />
                         <NativeMenuItemSeparator />
-                        <NativeMenuItem Header="退出" Click="OnTrayExit" />
+                        <NativeMenuItem Header="{loc:Tr 'Exit'}" Click="OnTrayExit" />
                     </NativeMenu>
                 </TrayIcon.Menu>
             </TrayIcon>

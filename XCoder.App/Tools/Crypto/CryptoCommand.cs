@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Crypto;
 
@@ -195,6 +196,24 @@ public sealed class CryptoCommandInfo
 
     /// <summary>搜索关键字（额外英文别名）</summary>
     public String SearchKeys { get; init; } = "";
+
+    /// <summary>当前语言下的分组名称</summary>
+    public String DisplayGroup => LocalizationService.T(Group);
+
+    /// <summary>当前语言下的显示名称</summary>
+    public String DisplayTitle => LocalizationService.T(Title);
+
+    /// <summary>当前语言下的说明</summary>
+    public String DisplayDescription => LocalizationService.T(Description);
+
+    /// <summary>当前语言下的输入占位提示</summary>
+    public String DisplayInputPlaceholder => LocalizationService.T(InputPlaceholder);
+
+    /// <summary>当前语言下的参数标题</summary>
+    public String DisplayParameterTitle => LocalizationService.T(ParameterTitle);
+
+    /// <summary>当前语言下的参数占位提示</summary>
+    public String DisplayParameterPlaceholder => LocalizationService.T(ParameterPlaceholder);
 }
 
 /// <summary>命令目录</summary>
@@ -228,10 +247,10 @@ public static class CryptoCommands
         new() { Command = CryptoCommand.Base64UrlDecode, Group = CryptoGroups.Encoding, Title = "Base64URL 解码", Description = "还原 URL 安全 Base64，自动补齐填充。", InputPlaceholder = "输入 Base64URL 文本", SearchKeys = "base64url base64 解码 url" },
         new() { Command = CryptoCommand.UrlEncode, Group = CryptoGroups.Encoding, Title = "URL 编码", Description = "同时给出 RFC 3986（空格 %20）与表单（空格 +）两种编码。", InputPlaceholder = "输入待编码的文本或 URL", SearchKeys = "url encode 转义 uri 百分号" },
         new() { Command = CryptoCommand.UrlDecode, Group = CryptoGroups.Encoding, Title = "URL 解码", Description = "还原 URL 百分号编码，兼容 + 表示空格。", InputPlaceholder = "输入含 %XX 的 URL 或文本", SearchKeys = "url decode 反转义 uri 百分号" },
-        new() { Command = CryptoCommand.HtmlEncode, Group = CryptoGroups.Encoding, Title = "HTML 编码", Description = "把 < > & \" ' 等字符转成 HTML 实体。", InputPlaceholder = "输入待编码的 HTML 或文本", SearchKeys = "html encode 实体 编码" },
+        new() { Command = CryptoCommand.HtmlEncode, Group = CryptoGroups.Encoding, Title = "HTML 编码", Description = "把 < > & 等字符转成 HTML 实体。", InputPlaceholder = "输入待编码的 HTML 或文本", SearchKeys = "html encode 实体 编码" },
         new() { Command = CryptoCommand.HtmlDecode, Group = CryptoGroups.Encoding, Title = "HTML 解码", Description = "把 HTML 实体还原为字符。", InputPlaceholder = "输入含 &lt; &amp; 等实体的文本", SearchKeys = "html decode 实体 解码" },
-        new() { Command = CryptoCommand.UnicodeEncode, Group = CryptoGroups.Encoding, Title = "Unicode 转义", Description = "非 ASCII 与控制字符转为 \\uXXXX，便于放进源码字符串。", InputPlaceholder = "输入待转义的文本", SearchKeys = "unicode 转义 escape u4e00 中文" },
-        new() { Command = CryptoCommand.UnicodeDecode, Group = CryptoGroups.Encoding, Title = "Unicode 还原", Description = "把 \\uXXXX / \\UXXXXXXXX 还原为字符。", InputPlaceholder = "输入含 \\u4E2D 的文本", SearchKeys = "unicode 还原 unescape u4e00 中文" },
+        new() { Command = CryptoCommand.UnicodeEncode, Group = CryptoGroups.Encoding, Title = "Unicode 转义", Description = "非 ASCII 与控制字符转为 uXXXX，便于放进源码字符串。", InputPlaceholder = "输入待转义的文本", SearchKeys = "unicode 转义 escape u4e00 中文" },
+        new() { Command = CryptoCommand.UnicodeDecode, Group = CryptoGroups.Encoding, Title = "Unicode 还原", Description = "把 uXXXX / UXXXXXXXX 还原为字符。", InputPlaceholder = "输入含 u4E2D 的文本", SearchKeys = "unicode 还原 unescape u4e00 中文" },
 
         // 非对称加密
         new() { Command = CryptoCommand.RsaEncrypt, Group = CryptoGroups.Asymmetric, Title = "RSA 加密", Description = "RSA 公钥加密（PKCS#1 填充）；密钥留空时自动生成 2048 位密钥对。", InputPlaceholder = "输入待加密的明文", UsesInputFormat = true, UsesOutputFormats = true, UsesRsaKey = true, SearchKeys = "rsa 加密 公钥 非对称" },

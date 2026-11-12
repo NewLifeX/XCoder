@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
         x:Class="NewLife.XCoder.Views.GpsWindow"
         x:DataType="vm:GpsViewModel"
-        Title="GPS 辅助工具" Width="600" Height="620"
+        Title="{loc:Tr 'GPS Assistant'}" Width="600" Height="620"
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
@@ -63,14 +64,14 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="HEX 合并输入（16位）" Classes="SectionTitle"/>
+                <TextBlock Text="{loc:Tr 'HEX combined input (16 digits)'}" Classes="SectionTitle"/>
                 <Grid Grid.Row="1" Margin="4,0,4,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBox Grid.Column="0" Text="{Binding HexCombined}" Classes="ConfigTextBox"/>
-                    <Button Grid.Column="1" Content="转换" Command="{Binding ConvertCombinedCommand}"
+                    <Button Grid.Column="1" Content="{loc:Tr 'Convert'}" Command="{Binding ConvertCombinedCommand}"
                             Classes="ActionButton" Margin="4,2" Width="80"/>
                 </Grid>
             </Grid>
@@ -83,7 +84,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="HEX 分离输入（各8位）" Classes="SectionTitle"/>
+                <TextBlock Text="{loc:Tr 'HEX split input (8 digits each)'}" Classes="SectionTitle"/>
                 <Grid Grid.Row="1" Margin="4,0,4,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -93,11 +94,11 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="纬度" VerticalAlignment="Center" Margin="4,0"/>
+                    <TextBlock Grid.Column="0" Text="{loc:Tr 'Latitude'}" VerticalAlignment="Center" Margin="4,0"/>
                     <TextBox Grid.Column="1" Text="{Binding HexLat}" Classes="ConfigTextBox"/>
-                    <TextBlock Grid.Column="2" Text="经度" VerticalAlignment="Center" Margin="4,0"/>
+                    <TextBlock Grid.Column="2" Text="{loc:Tr 'Longitude'}" VerticalAlignment="Center" Margin="4,0"/>
                     <TextBox Grid.Column="3" Text="{Binding HexLong}" Classes="ConfigTextBox"/>
-                    <Button Grid.Column="4" Content="转换" Command="{Binding ConvertCommand}"
+                    <Button Grid.Column="4" Content="{loc:Tr 'Convert'}" Command="{Binding ConvertCommand}"
                             Classes="ActionButton" Margin="4,2" Width="80"/>
                 </Grid>
             </Grid>
@@ -111,14 +112,14 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="转换结果" Classes="SectionTitle"/>
+                <TextBlock Text="{loc:Tr 'Conversion result'}" Classes="SectionTitle"/>
 
                 <Grid Grid.Row="1" Margin="4,0,4,2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="纬度" VerticalAlignment="Center" Width="50"/>
+                    <TextBlock Grid.Column="0" Text="{loc:Tr 'Latitude'}" VerticalAlignment="Center" Width="50"/>
                     <TextBox Grid.Column="1" Text="{Binding Latitude}" Classes="ResultText"/>
                 </Grid>
 
@@ -127,7 +128,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="经度" VerticalAlignment="Center" Width="50"/>
+                    <TextBlock Grid.Column="0" Text="{loc:Tr 'Longitude'}" VerticalAlignment="Center" Width="50"/>
                     <TextBox Grid.Column="1" Text="{Binding Longitude}" Classes="ResultText"/>
                 </Grid>
             </Grid>
@@ -141,14 +142,14 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="合并坐标" Classes="SectionTitle"/>
+                <TextBlock Text="{loc:Tr 'Merge coordinates'}" Classes="SectionTitle"/>
 
                 <TextBox Grid.Row="1" Text="{Binding LatLong}" Classes="ResultText" Margin="4,0,4,2"/>
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
                             VerticalAlignment="Bottom" Margin="4">
-                    <Button Content="反算 HEX" Command="{Binding GenerateCommand}" Classes="ActionButton" Width="90"/>
-                    <Button Content="清空" Command="{Binding ClearCommand}" Classes="ActionButton" Width="80"/>
+                    <Button Content="{loc:Tr 'Convert to HEX'}" Command="{Binding GenerateCommand}" Classes="ActionButton" Width="90"/>
+                    <Button Content="{loc:Tr 'Clear'}" Command="{Binding ClearCommand}" Classes="ActionButton" Width="80"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -162,7 +163,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="NMEA 语句解析（$GPRMC / $GPGGA，支持多行）" Classes="SectionTitle"/>
+                <TextBlock Text="{loc:Tr 'NMEA sentence parser ($GPRMC / $GPGGA, multi-line supported)'}" Classes="SectionTitle"/>
 
                 <Grid Grid.Row="1" Margin="4,0,4,2">
                     <Grid.ColumnDefinitions>
@@ -172,11 +173,11 @@
                     <TextBox Grid.Column="0" Text="{Binding NmeaText}" Classes="ConfigTextBox"
                              MinHeight="58" MaxHeight="120" AcceptsReturn="True" TextWrapping="NoWrap"
                              PlaceholderText="$GPRMC,083559.00,A,3112.3456,N,12130.6789,E,0.004,77.52,091202,,,A*57"/>
-                    <Button Grid.Column="1" Content="解析" Command="{Binding ParseNmeaCommand}"
+                    <Button Grid.Column="1" Content="{loc:Tr 'Parse'}" Command="{Binding ParseNmeaCommand}"
                             Classes="ActionButton" Margin="4,2" Width="80" VerticalAlignment="Top"/>
                 </Grid>
 
-                <TextBlock Grid.Row="2" Text="解析摘要" Classes="SectionTitle"/>
+                <TextBlock Grid.Row="2" Text="{loc:Tr 'Parse summary'}" Classes="SectionTitle"/>
                 <TextBox Grid.Row="3" Text="{Binding NmeaResult}" Classes="ResultText"
                          IsReadOnly="True" AcceptsReturn="True" FontWeight="Normal"
                          TextWrapping="Wrap" Margin="4,0,4,4" MinHeight="80"/>

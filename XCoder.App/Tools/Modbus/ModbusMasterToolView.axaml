@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Modbus.ModbusMasterToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
@@ -8,44 +9,44 @@
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
                 <TextBlock Text="Modbus Master" Classes="sectionTitle" />
-                <TextBlock Text="Modbus TCP 主站：读保持/输入寄存器、写单个寄存器；每次操作建立短连接。" Classes="dim" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Tr 'Modbus TCP master: read holding/input registers and write a single register; each operation opens a short connection.'}" Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Name="HostBox" Width="180" Text="127.0.0.1" PlaceholderText="地址" />
-                        <TextBox Name="PortBox" Width="90" Text="502" PlaceholderText="端口" />
-                        <TextBox Name="UnitBox" Width="80" Text="1" PlaceholderText="站号" />
-                        <Button Name="ReadButton" Classes="primary" Content="读寄存器" />
-                        <Button Name="WriteButton" Classes="secondary" Content="写单寄存器" />
-                        <Button Name="WriteBatchButton" Classes="secondary" Content="批量写" />
-                        <ComboBox Name="TemplateBox" Width="200" PlaceholderText="设备模板" />
+                        <TextBox Name="HostBox" Width="180" Text="127.0.0.1" PlaceholderText="{loc:Tr 'Address'}" />
+                        <TextBox Name="PortBox" Width="90" Text="502" PlaceholderText="{loc:Tr 'Port'}" />
+                        <TextBox Name="UnitBox" Width="80" Text="1" PlaceholderText="{loc:Tr 'Station ID'}" />
+                        <Button Name="ReadButton" Classes="primary" Content="{loc:Tr 'Read registers'}" />
+                        <Button Name="WriteButton" Classes="secondary" Content="{loc:Tr 'Write single register'}" />
+                        <Button Name="WriteBatchButton" Classes="secondary" Content="{loc:Tr 'Batch write'}" />
+                        <ComboBox Name="TemplateBox" Width="200" PlaceholderText="{loc:Tr 'Device templates'}" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ComboBox Name="FunctionBox" Width="160" SelectedIndex="0">
-                            <ComboBoxItem Content="读保持寄存器 (03)" />
-                            <ComboBoxItem Content="读输入寄存器 (04)" />
+                            <ComboBoxItem Content="{loc:Tr 'Read holding registers (03)'}" />
+                            <ComboBoxItem Content="{loc:Tr 'Read input registers (04)'}" />
                         </ComboBox>
-                        <TextBlock Text="起始地址" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Start address'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Name="AddressBox" Width="100" Text="0" />
-                        <TextBlock Text="数量" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Quantity'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Name="CountBox" Width="80" Text="10" />
-                        <TextBlock Text="写入值" Classes="dim" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr 'Value to write'}" Classes="dim" VerticalAlignment="Center" />
                         <TextBox Name="ValueBox" Width="100" Text="0" />
                     </StackPanel>
 
-                    <TextBlock Text="批量写时写入值用逗号分隔，如 11,22,33" Classes="dim" />
+                    <TextBlock Text="{loc:Tr 'For batch writes, separate values with commas, e.g. 11,22,33'}" Classes="dim" />
                 </StackPanel>
             </Border>
 
             <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="220">
                 <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
-                    <TextBlock Text="通信日志" Classes="dim" />
+                    <TextBlock Text="{loc:Tr 'Communication log'}" Classes="dim" />
                     <TextBox Classes="console" Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap" />
-                    <TextBlock Grid.Row="2" Name="StatusText" Classes="dim" Text="等待操作" />
+                    <TextBlock Grid.Row="2" Name="StatusText" Classes="dim" Text="{loc:Tr 'Waiting'}" />
                 </Grid>
             </Border>
         </Grid>

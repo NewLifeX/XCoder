@@ -7,6 +7,8 @@ using NewLife;
 using NewLife.Log;
 using NewLife.Serial.Protocols;
 
+using NewLife.XCoder.Services;
+
 namespace NewLife.XCoder.ViewModels;
 
 /// <summary>I/O 控制面板 ViewModel</summary>
@@ -60,7 +62,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
 
     /// <summary>连接按钮文本</summary>
     [ObservableProperty]
-    private String _connectButtonText = "连接";
+    private String _connectButtonText = LocalizationService.T("连接");
 
     /// <summary>输出 1 状态</summary>
     [ObservableProperty]
@@ -216,7 +218,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             _modbus.Open();
 
             IsConnected = true;
-            ConnectButtonText = "断开";
+            ConnectButtonText = LocalizationService.T("断开");
 
             WriteLog($"已连接 {PortName}，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}");
 
@@ -237,7 +239,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
         }
 
         IsConnected = false;
-        ConnectButtonText = "连接";
+        ConnectButtonText = LocalizationService.T("连接");
 
         WriteLog("已断开连接");
     }
@@ -461,7 +463,10 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
     }
 
     private void WriteLog(String msg)
+
     {
+
+        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";
