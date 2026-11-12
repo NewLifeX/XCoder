@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>磁盘星图 · 文件夹统计原型</title>
+<style>
+  :root {
+    --font: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+    --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px;
+  }
+  html[data-theme="dark"] {
+    --bg-page: #0E1520; --bg-surface: #151E2B; --bg-surface2: #121A26;
+    --bg-subtle: #1B2636; --border: #243244; --border-strong: #33455C;
+    --text: #E6EDF7; --text-2: #9FB0C4; --text-3: #6E8098;
+    --accent: #3D9BF0; --accent-soft: #16304C; --on-accent: #fff;
+    --success: #3FC984; --warning: #E0A13A; --danger: #EF6B6B;
+    --shadow: 0 14px 40px rgba(0,0,0,.45);
+    --tile-text: #EAF2FF;
+    --tile-veil: rgba(255,255,255,.05);
+    --tile-border: rgba(255,255,255,.08);
+  }
+  html[data-theme="light"] {
+    --bg-page: #F4F7FB; --bg-surface: #FFFFFF; --bg-surface2: #F8FAFD;
+    --bg-subtle: #EDF2F9; --border: #E1E9F4; --border-strong: #CFDCEC;
+    --text: #16283F; --text-2: #5A6E86; --text-3: #8294A8;
+    --accent: #0B72D9; --accent-soft: #E5F0FC; --on-accent: #fff;
+    --success: #1F9D63; --warning: #B97407; --danger: #D64545;
+    --shadow: 0 14px 34px rgba(22,40,63,.14);
+    --tile-text: #16283F;
+    --tile-veil: rgba(255,255,255,.4);
+    --tile-border: rgba(22,40,63,.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg-page); color: var(--text);
+    font-family: var(--font); font-size: 13px; overflow: hidden;
+    transition: background .25s, color .25s;
+  }
+  button {
+    font-family: inherit; font-size: 12px; color: var(--text-2);
+    background: transparent; border: 1px solid var(--border);
+    border-radius: var(--r-sm); height: 30px; padding: 0 10px; cursor: pointer;
+    transition: background .16s, color .16s, border-color .16s, transform .16s;
+  }
+  button:hover { background: var(--bg-subtle); color: var(--text); border-color: var(--border-strong); }
+  button.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+  button.primary:hover { filter: brightness(1.08); }
+
+  .app { height: 100%; display: grid; grid-template-rows: 52px 1fr; }
+
+  /* 工具栏 */
+  .topbar {
+    display: flex; align-items: center; gap: 12px; padding: 0 16px;
+    border-bottom: 1px solid var(--border); background: var(--bg-surface);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; letter-spacing: .2px; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 3px; background: linear-gradient(135deg, var(--accent), #7cc4ff); }
+  .crumbbar { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow: hidden; }
+  .crumb {
+    border: 0; background: transparent; padding: 4px 8px; border-radius: 6px;
+    color: var(--text-2); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .crumb:hover { background: var(--bg-subtle); color: var(--text); }
+  .crumb.current { color: var(--text); font-weight: 600; }
+  .crumb .sub { color: var(--text-3); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .sep { color: var(--text-3); font-size: 11px; }
+  .actions { display: flex; align-items: center; gap: 8px; }
+
+  /* 主体 */
+  .main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
+  .stage { position: relative; padding: 14px 14px 40px; min-width: 0; }
+  .map { position: absolute; inset: 14px 14px 40px; }
+
+  .tile {
+    position: absolute; border-radius: var(--r-lg); overflow: hidden;
+    border: 1px solid var(--tile-border);
+    background-color: var(--bg-surface);
+    background-image: linear-gradient(158deg, var(--fill-a), var(--fill-b));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    color: var(--tile-text);
+    transition: box-shadow .18s, filter .18s, border-color .18s;
+    will-change: left, top, width, height;
+    cursor: default; user-select: none;
+  }
+  .tile.dir { cursor: pointer; }
+  .tile:hover { filter: brightness(1.12); border-color: rgba(255,255,255,.22); }
+  .tile.selected { box-shadow: 0 0 0 2px var(--accent), var(--shadow); z-index: 3; }
+  .tile .veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,.16));
+    pointer-events: none;
+  }
+  .tile .label {
+    position: absolute; left: 10px; right: 10px; top: 8px;
+    display: flex; flex-direction: column; gap: 2px; pointer-events: none;
+  }
+  .tile .name {
+    font-size: 12.5px; font-weight: 600; line-height: 1.25; letter-spacing: .1px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,.25);
+  }
+  html[data-theme="light"] .tile .name { text-shadow: none; }
+  .tile .meta {
+    font-size: 11px; opacity: .82; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tile .badge {
+    position: absolute; right: 8px; top: 8px;
+    display: flex; align-items: center; gap: 5px;
+    font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    background: rgba(0,0,0,.22); color: rgba(255,255,255,.85);
+    opacity: 0; transition: opacity .2s;
+  }
+  html[data-theme="light"] .tile .badge { background: rgba(255,255,255,.55); color: var(--text-2); }
+  .tile.pending .badge { opacity: 1; }
+  .tile .badge i {
+    width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: .25; transform: scale(.8);} 50% { opacity: 1; transform: scale(1.15);} }
+  .tile.pending::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px);
+    opacity: .5; animation: drift 3s linear infinite;
+  }
+  @keyframes drift { to { background-position: 24px 0; } }
+  .tile .growbar {
+    position: absolute; left: 10px; right: 10px; bottom: 10px; height: 3px;
+    border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden;
+  }
+  .tile .growbar i { display: block; height: 100%; width: 100%; border-radius: 2px; background: rgba(255,255,255,.6); }
+
+  /* 磁盘层：容量块 + 用量滑条 */
+  .tile.volume { border: 1px solid rgba(255,255,255,.12); }
+  .tile .letter {
+    position: absolute; right: 14px; bottom: 6px; font-size: 64px; font-weight: 800;
+    line-height: 1; opacity: .13; letter-spacing: -3px; pointer-events: none;
+  }
+  html[data-theme="light"] .tile .letter { opacity: .07; }
+  .tile .volbody { position: absolute; inset: 16px 18px 16px; display: flex; flex-direction: column; gap: 9px; pointer-events: none; }
+  .tile .voltitle { display: flex; align-items: center; gap: 9px; }
+  .tile .voltitle .tag {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: rgba(255,255,255,.14); font-weight: 700; font-size: 13px;
+  }
+  .tile .voltitle .nm { font-size: 13px; font-weight: 600; }
+  .tile .voltitle .lb { font-size: 11px; opacity: .7; }
+  .tile .bigpct { font-size: 40px; font-weight: 750; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+  .tile .bigpct small { font-size: 15px; font-weight: 600; opacity: .65; margin-left: 2px; }
+  .tile .volsub { font-size: 11.5px; opacity: .8; font-variant-numeric: tabular-nums; }
+  .tile .meter { position: relative; height: 8px; border-radius: 999px; background: rgba(255,255,255,.16); }
+  .tile .meter .used {
+    position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255,255,255,.55), #fff);
+    transition: width .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .tile .meter .knob {
+    position: absolute; top: 50%; left: 0; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; transform: translate(-50%,-50%);
+    box-shadow: 0 1px 6px rgba(0,0,0,.35);
+    transition: left .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .tile .meterlegend { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .66; }
+  .tile .spacer { flex: 1; }
+  .tile .volfoot { font-size: 10.5px; opacity: .55; font-variant-numeric: tabular-nums; }
+  .tile .mini { position: relative; flex: 1; min-height: 36px; border-radius: 9px; overflow: hidden; opacity: .92; }
+  .tile .mini i { position: absolute; border-radius: 3px; }
+  .tile .enter { position: absolute; right: 14px; top: 14px; font-size: 11px; opacity: .7; }
+  .tile.volume:hover .enter { opacity: 1; }
+
+  /* 扫描条 */
+  .scanbar {
+    position: absolute; left: 14px; right: 14px; bottom: 10px; height: 24px;
+    display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 11px;
+  }
+  .scanbar .bar { flex: 1; height: 4px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+  .scanbar .bar i {
+    display: block; height: 100%; width: 0; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), #7cc4ff);
+    transition: width .18s linear;
+  }
+  .scanbar .stat { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scanbar .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .scanbar .dot.busy { background: var(--warning); animation: pulse 1.1s infinite; }
+
+  /* 洞察面板 */
+  .insights {
+    border-left: 1px solid var(--border); background: var(--bg-surface2);
+    padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
+  }
+  .card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-surface); padding: 12px 13px; }
+  .card h4 {
+    margin: 0 0 10px; font-size: 10.5px; font-weight: 600; letter-spacing: .8px;
+    text-transform: uppercase; color: var(--text-3);
+  }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .kpi .v { font-size: 19px; font-weight: 700; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+  .kpi .k { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+  .ribbon { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+  .ribbon i { height: 100%; width: 0; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); }
+  .legend b { width: 7px; height: 7px; border-radius: 2px; }
+  .files { display: flex; flex-direction: column; gap: 8px; }
+  .file { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 11.5px; }
+  .file .fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .file .fs { color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .file .fb { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--bg-subtle); overflow: hidden; }
+  .file .fb i { display: block; height: 100%; background: var(--accent); opacity: .65; border-radius: 2px; }
+  .hint { font-size: 11px; color: var(--text-3); line-height: 1.6; }
+  .hint kbd {
+    font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-2);
+  }
+
+  /* 悬浮提示 */
+  #tip {
+    position: fixed; z-index: 20; pointer-events: none; opacity: 0;
+    transform: translateY(4px); transition: opacity .12s, transform .12s;
+    max-width: 340px; padding: 9px 11px; border-radius: 10px;
+    background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+    border: 1px solid var(--border-strong); box-shadow: var(--shadow); backdrop-filter: blur(8px);
+  }
+  #tip.on { opacity: 1; transform: translateY(0); }
+  #tip .t1 { font-weight: 600; font-size: 12px; margin-bottom: 3px; word-break: break-all; }
+  #tip .t2 { font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  #tip .t3 { font-size: 10.5px; color: var(--text-3); margin-top: 4px; word-break: break-all; }
+
+  /* 下钻动效 */
+  @keyframes zoomIn { from { transform: scale(.965); opacity: .25; } to { transform: scale(1); opacity: 1; } }
+  @keyframes zoomOut { from { transform: scale(1.02); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+  .map.in { animation: zoomIn .3s cubic-bezier(.2,.8,.2,1); }
+  .map.out { animation: zoomOut .28s cubic-bezier(.2,.8,.2,1); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 8px);
+    background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; box-shadow: var(--shadow); font-size: 12px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>磁盘星图</div>
+    <div class="crumbbar" id="crumbs"></div>
+    <div class="actions">
+      <button id="upBtn" title="返回上级 (Alt+↑)">↑ 上级</button>
+      <button id="replayBtn" title="重新播放增长动画">↻ 重播</button>
+      <button id="exportBtn">⤓ 导出</button>
+      <button id="themeBtn" title="切换主题">◐</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage">
+      <div class="map" id="map"></div>
+      <div class="scanbar">
+        <span class="dot busy" id="scanDot"></span>
+        <span class="stat" id="scanStat">准备就绪</span>
+        <span class="bar"><i id="scanBar"></i></span>
+        <span class="stat" id="scanRate"></span>
+      </div>
+    </section>
+
+    <aside class="insights">
+      <div class="card">
+        <h4>概览</h4>
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="kSize">—</div><div class="k">当前层总大小</div></div>
+          <div class="kpi"><div class="v" id="kFiles">—</div><div class="k">文件</div></div>
+          <div class="kpi"><div class="v" id="kDirs">—</div><div class="k">目录</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 id="typesTitle">类型构成</h4>
+        <div class="ribbon" id="ribbon"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="card">
+        <h4>最大的文件</h4>
+        <div class="files" id="topFiles"></div>
+      </div>
+      <div class="card">
+        <div class="hint">
+          点击方块进入下一层；<kbd>Alt</kbd>+<kbd>↑</kbd> 返回。<br />
+          <b>斜纹方块</b>表示目录大小仍在递归统计，数值会逐步“撑大”。<br />
+          磁盘层按<b>总容量</b>决定面积，滑条表示已用 / 可用。
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div id="tip"><div class="t1"></div><div class="t2"></div><div class="t3"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MB = 1024 * 1024, GB = 1024 * MB, TB = 1024 * GB;
+const CATS = {
+  video:   { name: '视频',      h: 258, s: 62 },
+  image:   { name: '图片',      h: 326, s: 62 },
+  code:    { name: '代码/工程', h: 217, s: 64 },
+  doc:     { name: '文档',      h: 152, s: 52 },
+  archive: { name: '压缩/包',   h: 38,  s: 72 },
+  audio:   { name: '音频',      h: 187, s: 58 },
+  system:  { name: '系统',      h: 215, s: 20 },
+  other:   { name: '其他',      h: 220, s: 14 },
+};
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+const catFill = (cat) => {
+  const c = CATS[cat] || CATS.other;
+  return isDark()
+    ? [`hsl(${c.h} ${c.s}% 33%)`, `hsl(${c.h} ${c.s}% 20%)`]
+    : [`hsl(${c.h} ${c.s}% 94%)`, `hsl(${c.h} ${c.s}% 87%)`];
+};
+const catColor = (cat) => {
+  const c = CATS[cat] || CATS.other;
+  return `hsl(${c.h} ${Math.max(c.s, 34)}% ${isDark() ? 58 : 44}%)`;
+};
+let uid = 0;
+const dir = (name, size, cat, kids = null, top = null) =>
+  ({ id: ++uid, name, size, target: size, cat, isDir: true, kids, top });
+const file = (name, size, cat) => ({ id: ++uid, name, size, target: size, cat, isDir: false });
+
+const volumes = [
+  {
+    id: 'C', name: '本地磁盘 (C:)', letter: 'C', label: 'Windows', isVolume: true,
+    total: 512 * GB, used: 412 * GB, cat: 'system',
+    kids: [
+      dir('Windows', 62 * GB, 'system', null, [['WinSxS\\ComponentStore', 8.4 * GB], ['System32\\ntoskrnl.exe', 12.1 * MB], ['Installer\\patch.msp', 980 * MB]]),
+      dir('Program Files', 41 * GB, 'system', null, [['Adobe\\Photoshop\\Photoshop.exe', 420 * MB], ['dotnet\\shared\\core.dll', 88 * MB]]),
+      dir('ProgramData', 9.6 * GB, 'system', null, [['Package Cache\\vs.exe', 1.2 * GB]]),
+      dir('Users', 186 * GB, 'other', [
+        dir('Stone', 171 * GB, 'other', [
+          dir('AppData', 42 * GB, 'system', null, [['Local\\Temp\\dump.dmp', 3.4 * GB], ['Local\\npm-cache', 4.8 * GB]]),
+          dir('Downloads', 38 * GB, 'archive', null, [['ubuntu-24.04.iso', 6.1 * GB], ['models.zip', 2.8 * GB]]),
+          dir('Pictures', 26 * GB, 'image', null, [['2026-旅行\\DSC_0421.RAW', 74 * MB], ['截图合集.png', 120 * MB]]),
+          dir('Videos', 21 * GB, 'video', null, [['录屏 2026-10-18.mp4', 4.2 * GB], ['会议回放.mkv', 2.6 * GB]]),
+          dir('Documents', 9 * GB, 'doc', null, [['合同\\2026\\年度合同.pdf', 18 * MB]]),
+          dir('source', 12 * GB, 'code', null, [['repos\\NewLife.Core\\.git', 1.8 * GB], ['repos\\XCoder\\bin', 6.2 * GB]]),
+          dir('Desktop', 2 * GB, 'other'),
+          dir('.nuget', 6 * GB, 'archive'),
+          dir('OneDrive', 14 * GB, 'doc'),
+          dir('Music', 1.2 * GB, 'audio'),
+        ], [['AppData\\Local\\Temp\\dump.dmp', 3.4 * GB], ['Downloads\\ubuntu-24.04.iso', 6.1 * GB]]),
+        dir('Public', 12 * GB, 'other'),
+        dir('Default', 3 * GB, 'system'),
+      ], [['Stone\\AppData\\Local\\Temp\\dump.dmp', 3.4 * GB], ['Stone\\Downloads\\ubuntu-24.04.iso', 6.1 * GB]]),
+      dir('Games', 96 * GB, 'archive', null, [['Steam\\steamapps\\common\\Game\\pak01.vpk', 22.4 * GB], ['Epic\\Fortnite\\pakchunk.pak', 18.2 * GB]]),
+      dir('Recovery', 1.8 * GB, 'system'),
+    ],
+    top: [['Users\\Stone\\AppData\\Local\\Temp\\dump.dmp', 3.4 * GB], ['Users\\Stone\\Downloads\\ubuntu-24.04.iso', 6.1 * GB], ['Games\\Steam\\steamapps\\common\\Game\\pak01.vpk', 22.4 * GB]],
+    fileCount: 412_800, dirCount: 38_400,
+  },
+  {
+    id: 'D', name: '数据盘 (D:)', letter: 'D', label: 'Data', isVolume: true,
+    total: 1024 * GB, used: 322 * GB, cat: 'archive',
+    kids: [
+      dir('VMs', 120 * GB, 'system', null, [['Win11-Dev\\virtual.vhdx', 64 * GB], ['Ubuntu\\disk.vmdk', 42 * GB]]),
+      dir('Media', 138 * GB, 'video', null, [['电影\\Dune.2160p.mkv', 32 * GB], ['纪录片\\Planet.mkv', 18 * GB]]),
+      dir('Backups', 40 * GB, 'archive', null, [['2026-10\\full.bak', 12 * GB]]),
+      dir('Projects', 18 * GB, 'code', null, [['legacy\\node_modules', 3.4 * GB]]),
+      dir('Photos', 6 * GB, 'image'),
+    ],
+    top: [['Media\\电影\\Dune.2160p.mkv', 32 * GB], ['VMs\\Win11-Dev\\virtual.vhdx', 64 * GB]],
+    fileCount: 88_200, dirCount: 9_100,
+  },
+  {
+    id: 'E', name: '归档盘 (E:)', letter: 'E', label: 'Archive', isVolume: true,
+    total: 2048 * GB, used: 1147 * GB, cat: 'archive',
+    kids: [
+      dir('Footage', 612 * GB, 'video', null, [['2025\\A001\\A001C012_251012.mov', 42 * GB]]),
+      dir('SteamLibrary', 388 * GB, 'archive', null, [['steamapps\\common\\Game2\\pak02.vpk', 36 * GB]]),
+      dir('Archive', 96 * GB, 'other'),
+      dir('Photos', 51 * GB, 'image'),
+    ],
+    top: [['Footage\\2025\\A001\\A001C012_251012.mov', 42 * GB], ['SteamLibrary\\steamapps\\common\\Game2\\pak02.vpk', 36 * GB]],
+    fileCount: 1_204_000, dirCount: 61_200,
+  },
+];
+
+let stack = [{ id: 'root', name: '此电脑', isRoot: true, cat: 'system', size: volumes.reduce((s, v) => s + v.total, 0), kids: volumes }];
+let current = stack[0];
+let growth = null;
+let selectedId = 0;
+const map = document.getElementById('map');
+const tiles = new Map();   // id -> element
+
+const fmt = (n) => {
+  if (n < 1024) return n + ' B';
+  const u = ['KB', 'MB', 'GB', 'TB', 'PB'];
+  let v = n / 1024, i = 0;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u[i];
+};
+const pct = (n, d) => d > 0 ? Math.round(n / d * 100) : 0;
+
+const rootNode = () => stack[0];
+
+function childrenOf(node) {
+  if (node.isRoot) return volumes;
+  return node.kids || [];
+}
+
+/* ---------- squarified treemap ---------- */
+function squarify(items, rect) {
+  const total = items.reduce((s, i) => s + Math.max(i.weight, 0), 0);
+  if (total <= 0 || rect.w <= 1 || rect.h <= 1) return [];
+  const scale = rect.w * rect.h / total;
+  const nodes = items.map(i => ({ ...i, a: Math.max(i.weight, 0) * scale }));
+  const out = [];
+  let rest = nodes, x = rect.x, y = rect.y, w = rect.w, h = rect.h;
+
+  while (rest.length && w > 0.5 && h > 0.5) {
+    const vertical = w >= h;
+    const side = vertical ? h : w;
+    const row = [];
+    let sum = 0, best = Infinity, i = 0;
+    while (i < rest.length) {
+      const s2 = sum + rest[i].a;
+      const ratio = worst(row.concat(rest[i]), s2, side);
+      if (ratio <= best + 1e-9) { best = ratio; row.push(rest[i]); sum = s2; i++; }
+      else break;
+    }
+    if (!row.length) break;
+    const thickness = sum / side;
+    let off = 0;
+    for (const n of row) {
+      const len = thickness > 0 ? n.a / thickness : 0;
+      if (vertical) out.push({ ...n, x, y: y + off, w: thickness, h: len });
+      else out.push({ ...n, x: x + off, y, w: len, h: thickness });
+      off += len;
+    }
+    if (vertical) { x += thickness; w -= thickness; }
+    else { y += thickness; h -= thickness; }
+    rest = rest.slice(row.length);
+  }
+  return out;
+}
+function worst(row, sum, side) {
+  if (sum <= 0 || side <= 0) return Infinity;
+  let max = 0;
+  for (const n of row) {
+    if (n.a <= 0) return Infinity;
+    const r = Math.max(side * side * n.a / (sum * sum), (sum * sum) / (side * side * n.a));
+    if (r > max) max = r;
+  }
+  return max;
+}
+
+/* ---------- 渲染 ---------- */
+function paint() {
+  const ch = childrenOf(current);
+  const w = map.clientWidth, h = map.clientHeight;
+  if (w < 8 || h < 8) return;
+
+  const isVolume = current.isRoot;
+  const weights = ch.map((c, i) => ({
+    node: c,
+    weight: isVolume ? c.total : Math.max(c.size || 0, c.isDir ? MB : 0),
+    order: i,
+  })).filter(x => x.weight > 0);
+
+  // 太小 / 太碎的项目合并为“其他”
+  const total = weights.reduce((s, x) => s + x.weight, 0);
+  const kept = [], merged = [];
+  for (const x of weights) {
+    if (x.weight / total < 0.008 || kept.length >= 90) merged.push(x); else kept.push(x);
+  }
+  if (merged.length > 1) {
+    kept.push({
+      node: { id: -merged.length, name: `其他 ${merged.length} 项`, size: merged.reduce((s, x) => s + x.weight, 0), isDir: false, cat: 'other', isOther: true },
+      weight: merged.reduce((s, x) => s + x.weight, 0),
+    });
+  }
+  kept.sort((a, b) => b.weight - a.weight);
+
+  const rects = squarify(kept, { x: 0, y: 0, w, h });
+  const alive = new Set();
+
+  for (const r of rects) {
+    const n = r.node;
+    alive.add(n.id);
+    let el = tiles.get(n.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'tile' + (n.isDir || n.isVolume ? ' dir' : '') + (n.isVolume ? ' volume' : '');
+      el.innerHTML = n.isVolume
+        ? '<div class="veil"></div><div class="letter"></div><div class="volbody">'
+          + '<div class="voltitle"><div class="tag"></div><div><div class="nm"></div><div class="lb"></div></div></div>'
+          + '<div class="bigpct"></div><div class="volsub"></div>'
+          + '<div class="meter"><div class="used"></div><div class="knob"></div></div>'
+          + '<div class="meterlegend"><span>已用</span><span class="cap"></span></div>'
+          + '<div class="mini"></div><div class="volfoot"></div>'
+          + '</div><div class="enter">进入 →</div>'
+        : '<div class="veil"></div><div class="label"><div class="name"></div><div class="meta"></div></div>'
+          + '<div class="badge"><i></i>估算中</div>' + (n.isDir ? '<div class="growbar"><i></i></div>' : '');
+      el.addEventListener('click', (e) => { e.stopPropagation(); onTileClick(n); });
+      el.addEventListener('dblclick', (e) => { e.stopPropagation(); if (!n.isDir) openNode(n); });
+      el.addEventListener('pointerenter', () => showTip(n, el));
+      el.addEventListener('pointerleave', hideTip);
+      el.addEventListener('pointermove', (e) => moveTip(e));
+      map.appendChild(el);
+      tiles.set(n.id, el);
+    }
+    el.dataset.category = n.cat || 'other';
+    el.style.left = (r.x + 1.5) + 'px';
+    el.style.top = (r.y + 1.5) + 'px';
+    el.style.width = Math.max(0, r.w - 3) + 'px';
+    el.style.height = Math.max(0, r.h - 3) + 'px';
+    el.classList.toggle('pending', isPending(n));
+    el.classList.toggle('selected', n.id === selectedId);
+    const gb = el.querySelector('.growbar');
+    if (gb) gb.style.display = isPending(n) ? 'block' : 'none';
+
+    if (isVolume) {
+      paintVolume(el, n);
+    } else {
+      el.querySelector('.label .name').textContent = nodeLabel(n);
+      el.querySelector('.label .meta').textContent = nodeMeta(n, isVolume);
+      applyCategory(el, n.cat, isPending(n));
+    }
+    fitTile(el);
+  }
+
+  for (const [id, el] of tiles) {
+    if (!alive.has(id)) { el.remove(); tiles.delete(id); }
+  }
+  updateInsights(ch, isVolume);
+  if (tipNode && tip.classList.contains('on')) renderTip(tipNode);
+}
+
+function applyCategory(el, cat, pending) {
+  const [a, b] = catFill(cat);
+  el.style.setProperty('--fill-a', a);
+  el.style.setProperty('--fill-b', b);
+  el.style.opacity = pending ? '.94' : '1';
+}
+function paintVolume(el, n) {
+  const p = pct(n.used, n.total);
+  // 磁盘层不按文件类型着色，改用状态色突出告警（>=70% 黄，>=88% 红）
+  el.style.setProperty('--fill-a', isDark() ? 'hsl(215 26% 21%)' : 'hsl(215 44% 98%)');
+  el.style.setProperty('--fill-b', isDark() ? 'hsl(215 30% 13%)' : 'hsl(215 44% 93%)');
+  const state = p >= 88 ? 'var(--danger)' : p >= 70 ? 'var(--warning)' : 'var(--accent)';
+  el.querySelector('.bigpct').style.color = p >= 70 ? state : '';
+  const used = el.querySelector('.meter .used');
+  if (used) used.style.background = `linear-gradient(90deg, ${state}, color-mix(in srgb, ${state} 55%, #fff))`;
+  el.querySelector('.letter').textContent = n.letter;
+  el.querySelector('.voltitle .tag').textContent = n.letter;
+  el.querySelector('.voltitle .nm').textContent = n.label;
+  el.querySelector('.voltitle .lb').textContent = n.name;
+  el.querySelector('.bigpct').innerHTML = `${p}<small>% 已用</small>`;
+  el.querySelector('.volsub').textContent = `${fmt(n.used)} / ${fmt(n.total)} · 可用 ${fmt(n.total - n.used)}`;
+  el.querySelector('.cap').textContent = '总容量 ' + fmt(n.total);
+  el.querySelector('.volfoot').textContent = `${shortCount(n.fileCount || 0)} 个文件 · ${shortCount(n.dirCount || 0)} 个目录 · 点击进入`;
+
+  // 迷你预览：上次扫描的顶层目录分布，提示下钻后会看到什么
+  const mini = el.querySelector('.mini');
+  mini.innerHTML = '';
+  const kids = (n.kids || []).filter(k => k.size > 0).slice(0, 24);
+  if (kids.length) {
+    const mw = mini.clientWidth || 240, mh = mini.clientHeight || 80;
+    const rects = squarify(kids.map(k => ({ node: k, weight: k.size })), { x: 0, y: 0, w: mw, h: mh });
+    for (const r of rects) {
+      const i = document.createElement('i');
+      const [a, b] = catFill(r.node.cat);
+      i.style.cssText = `left:${r.x}px;top:${r.y}px;width:${Math.max(0, r.w - 2)}px;height:${Math.max(0, r.h - 2)}px;`
+        + `background:linear-gradient(158deg, ${a}, ${b});`;
+      i.title = `${r.node.name} · ${fmt(r.node.size)}`;
+      mini.appendChild(i);
+    }
+  } else {
+    mini.innerHTML = '<div class="hint">尚未扫描 · 进入后逐层统计</div>';
+  }
+
+  const u = el.querySelector('.meter .used'), k = el.querySelector('.meter .knob');
+  if (u.style.width === '') requestAnimationFrame(() => { u.style.width = p + '%'; k.style.left = p + '%'; });
+  else { u.style.width = p + '%'; k.style.left = p + '%'; }
+}
+function nodeLabel(n) {
+  if (n.isVolume) return n.label || n.name;
+  return n.name;
+}
+function nodeMeta(n, isVolume) {
+  if (isVolume) return '容量 ' + fmt(n.total);
+  const s = fmt(n.size || 0);
+  const parentTotal = childrenOf(current).reduce((a, c) => a + Math.max(c.size || 0, 0), 0);
+  return s + (parentTotal > 0 ? ' · ' + pct(n.size || 0, parentTotal) + '%' : '');
+}
+function isPending(n) {
+  return !!n.isDir && !n.isVolume && n.size < (n.target || 0) - 1;
+}
+function fitTile(el) {
+  const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
+  const label = el.querySelector('.label');
+  const meta = el.querySelector('.meta');
+  if (!label) return;
+  label.style.display = w > 46 && h > 22 ? 'flex' : 'none';
+  if (meta) meta.style.display = h > 40 ? 'block' : 'none';
+  const name = el.querySelector('.name');
+  if (name) name.style.fontSize = (w > 200 && h > 90 ? 14 : 12.5) + 'px';
+}
+
+/* ---------- 交互 ---------- */
+function onTileClick(n) {
+  selectedId = n.id;
+  if (n.isDir && !n.isVolume && !n.isOther) { enter(n); return; }
+  if (n.isVolume) { enter(n); return; }
+  if (n.isOther) { toast('“其他”是合并的零碎项目，进入上级可查看明细'); return; }
+  paint();
+}
+function enter(node) {
+  const kids = node.isVolume ? node.kids : node.kids;
+  if (!kids || !kids.length) { toast('该目录没有可显示的子项'); return; }
+  stack.push(node);
+  current = node;
+  selectedId = 0;
+  animateMap('in');
+  loadLevel(node);
+}
+function goUp() {
+  if (stack.length <= 1) return;
+  stack.pop(); current = stack[stack.length - 1]; selectedId = 0;
+  animateMap('out');
+  loadLevel(current);
+}
+function animateMap(kind) {
+  map.classList.remove('in', 'out');
+  void map.offsetWidth;
+  map.classList.add(kind);
+}
+function loadLevel(node) {
+  const ch = childrenOf(node);
+  hideTip();
+  tiles.forEach(el => el.remove()); tiles.clear();
+  const isVolumeLevel = node.isRoot;
+  if (!isVolumeLevel) {
+    // 目录层：目录先给 1MB 占位，文件立即得到真实大小
+    for (const c of ch) if (c.isDir) c.size = Math.min(c.size || 0, MB) || MB;
+    startGrowth(ch);
+  } else {
+    setScan('空闲 · 全部卷已就绪', 0, '', false);
+  }
+  paint();
+  updateCrumbs();
+}
+function startGrowth(children) {
+  const dirs = children.filter(c => c.isDir);
+  if (!dirs.length) { setScan('扫描完成', 1, '', false); return; }
+  const now = performance.now();
+  const items = dirs.map(c => ({
+    node: c, from: Math.min(c.size || MB, MB),
+    delay: Math.random() * 450, dur: 900 + Math.random() * 1500,
+  }));
+  growth = { start: now, items, total: items.length };
+  requestAnimationFrame(tickGrowth);
+  setScan('正在递归统计子目录…', 0.02, '目录大小先按 1 MB 占位', true);
+}
+function tickGrowth(now) {
+  if (!growth) return;
+  const t = now - growth.start;
+  let done = 0;
+  for (const it of growth.items) {
+    const u = Math.max(0, Math.min(1, (t - it.delay) / it.dur));
+    const e = 1 - Math.pow(1 - u, 3);
+    it.node.size = Math.round(it.from + (it.node.target - it.from) * e);
+    if (u >= 1) done++;
+  }
+  const p = done / growth.total;
+  setScan('正在递归统计子目录…', Math.max(0.02, p), `已统计 ${Math.round(p * 100)}%`, true);
+  paint();
+  if (done < growth.total) requestAnimationFrame(tickGrowth);
+  else {
+    growth = null;
+    for (const c of childrenOf(current)) if (c.isDir) c.size = c.target;
+    paint();
+    setScan('扫描完成', 1, '', false);
+  }
+}
+function setScan(text, p, rate, busy) {
+  document.getElementById('scanStat').textContent = text;
+  document.getElementById('scanBar').style.width = Math.round(p * 100) + '%';
+  document.getElementById('scanRate').textContent = rate || '';
+  const dot = document.getElementById('scanDot');
+  dot.classList.toggle('busy', !!busy);
+}
+function updateCrumbs() {
+  const bar = document.getElementById('crumbs');
+  bar.innerHTML = '';
+  stack.forEach((n, i) => {
+    if (i) { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '›'; bar.appendChild(s); }
+    const b = document.createElement('button');
+    b.className = 'crumb' + (i === stack.length - 1 ? ' current' : '');
+    const size = n.isRoot ? fmt(volumes.reduce((s, v) => s + v.total, 0)) : fmt(n.isVolume ? n.total : (n.target || n.size));
+    b.innerHTML = `${n.isRoot ? '此电脑' : (n.isVolume ? n.letter + ':' : n.name)}<span class="sub">${size}</span>`;
+    b.onclick = () => { stack = stack.slice(0, i + 1); current = n; selectedId = 0; animateMap('out'); loadLevel(n); };
+    bar.appendChild(b);
+  });
+}
+function updateInsights(ch, isVolume) {
+  const total = ch.reduce((s, c) => s + (isVolume ? c.total : Math.max(c.size || 0, 0)), 0);
+  document.getElementById('kSize').textContent = fmt(total);
+  const files = ch.reduce((s, c) => s + (isVolume ? c.fileCount || 0 : (c.isDir ? 0 : 1)), 0);
+  const dirs = ch.reduce((s, c) => s + (isVolume ? c.dirCount || 0 : (c.isDir ? 1 : 0)), 0);
+  document.getElementById('kFiles').textContent = files > 0 ? shortCount(files) : '—';
+  document.getElementById('kDirs').textContent = shortCount(dirs);
+
+  let segments;
+  if (isVolume) {
+    segments = ch.map(v => ({ label: v.letter + ':', size: v.used, color: catColor(v.cat) }));
+  } else {
+    const sums = {};
+    for (const c of ch) sums[c.cat || 'other'] = (sums[c.cat || 'other'] || 0) + Math.max(c.size || 0, 0);
+    segments = Object.entries(sums).sort((a, b) => b[1] - a[1])
+      .map(([cat, size]) => ({ label: (CATS[cat] || CATS.other).name, size, color: catColor(cat) }));
+  }
+  const sumAll = segments.reduce((a, b) => a + b.size, 0) || 1;
+  const ribbon = document.getElementById('ribbon');
+  ribbon.innerHTML = '';
+  const legend = document.getElementById('legend');
+  legend.innerHTML = '';
+  segments.forEach(({ label, size, color }) => {
+    const seg = document.createElement('i');
+    seg.style.background = color;
+    seg.style.width = (size / sumAll * 100) + '%';
+    ribbon.appendChild(seg);
+    const l = document.createElement('span');
+    l.innerHTML = `<b style="background:${color}"></b>${label} ${Math.round(size / sumAll * 100)}%`;
+    legend.appendChild(l);
+  });
+
+  document.getElementById('typesTitle').textContent = isVolume ? '各卷已用' : '类型构成';
+  const tops = (current.isRoot
+    ? volumes.flatMap(v => v.top || []).sort((a, b) => b[1] - a[1])
+    : (current.top || [])).slice(0, 8);
+  const box = document.getElementById('topFiles');
+  box.innerHTML = '';
+  if (!tops.length) { box.innerHTML = '<div class="hint">当前层没有文件级明细</div>'; return; }
+  const max = tops[0][1] || 1;
+  for (const [name, size] of tops) {
+    const row = document.createElement('div');
+    row.className = 'file';
+    row.innerHTML = `<div class="fn" title="${name}">${name}</div><div class="fs">${fmt(size)}</div><div class="fb"><i style="width:${Math.round(size / max * 100)}%"></i></div>`;
+    box.appendChild(row);
+  }
+}
+function shortCount(n) {
+  if (n >= 10000) return (n / 10000).toFixed(1) + ' 万';
+  return String(n);
+}
+
+/* ---------- 提示 & 其它 ---------- */
+const tip = document.getElementById('tip');
+let tipNode = null;
+function renderTip(n) {
+  const isVolume = n.isVolume;
+  tip.querySelector('.t1').textContent = n.isRoot ? '此电脑' : n.name;
+  const size = isVolume ? n.total : (n.size || 0);
+  tip.querySelector('.t2').textContent = isVolume
+    ? `容量 ${fmt(n.total)} · 已用 ${fmt(n.used)}（${pct(n.used, n.total)}%）`
+    : `${fmt(size)}${n.isDir ? ' · 目录' : ' · 文件'}${isPending(n) ? ' · 仍在估算' : ''}`;
+  tip.querySelector('.t3').textContent = (n.isDir || isVolume) ? (isVolume ? '点击进入磁盘' : '点击进入下一层') : '双击在资源管理器中显示';
+}
+function showTip(n) {
+  tipNode = n;
+  renderTip(n);
+  tip.classList.add('on');
+}
+function moveTip(e) {
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('on'); tipNode = null; }
+let toastTimer = 0;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+}
+function openNode(n) { toast('打开：' + n.name); }
+
+document.getElementById('upBtn').onclick = goUp;
+document.getElementById('replayBtn').onclick = () => {
+  if (current.isRoot) { toast('磁盘层没有增长动画'); return; }
+  const ch = childrenOf(current);
+  for (const c of ch) if (c.isDir) c.size = MB;
+  paint(); startGrowth(ch);
+};
+document.getElementById('exportBtn').onclick = () => toast('导出当前层的 CSV（原型示意）');
+document.getElementById('themeBtn').onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  paint();
+};
+document.addEventListener('keydown', (e) => {
+  if (e.altKey && e.key === 'ArrowUp') { e.preventDefault(); goUp(); }
+});
+addEventListener('resize', paint);
+
+/* ---------- 启动 ---------- */
+loadLevel(stack[0]);
+setTimeout(() => { if (current.isRoot) toast('点击任意磁盘块，进入目录树图'); }, 700);
+</script>
+</body>
+</html>
