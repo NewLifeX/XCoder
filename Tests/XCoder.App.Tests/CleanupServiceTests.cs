@@ -84,4 +84,82 @@ public class CleanupServiceTests : IDisposable
         Assert.False(target.CanClear);
         Assert.NotEmpty(target.Hint);
     }
+
+    [Theory]
+    [DisplayName("轮转日志归档识别")]
+    [InlineData("syslog.1", true)]
+    [InlineData("daemon.log.3", true)]
+    [InlineData("dpkg.log.2.gz", true)]
+    [InlineData("kern.log.gz", true)]
+    [InlineData("messages.xz", true)]
+    [InlineData("boot.log.old", true)]
+    [InlineData("syslog", false)]
+    [InlineData("auth.log", false)]
+    [InlineData("lastlog", false)]
+    [InlineData("app.log", false)]
+    [InlineData("", false)]
+    public void IsLogArchive_DetectsRotatedFiles(String name, Boolean expected)
+        => Assert.Equal(expected, CleanupService.IsLogArchive(name));
+
+    [Theory]
+    [DisplayName("journal 占用输出解析")]
+    [InlineData("Archived and active journals take up 147.3M in the file system.", 147.3 * 1024 * 1024)]
+    [InlineData("Archived and active journals take up 1.5G in the file system.", 1.5 * 1024 * 1024 * 1024)]
+    [InlineData("Archived and active journals take up 0B in the file system.", 0)]
+    public void ParseJournalDiskUsage_ReadsSize(String output, Double expected)
+        => Assert.Equal((Int64)expected, CleanupService.ParseJournalDiskUsage(output));
+
+    [Fact]
+    [DisplayName("无法解析的 journal 输出返回 -1")]
+    public void ParseJournalDiskUsage_UnknownOutput()
+    {
+        Assert.Equal(-1, CleanupService.ParseJournalDiskUsage(""));
+        Assert.Equal(-1, CleanupService.ParseJournalDiskUsage("journalctl: command not found"));
+    }
+
+    [Fact]
+    [DisplayName("日志归档只清理轮转文件，正在写入的日志保留")]
+    public async Task MeasureAndClearLogArchives_KeepsActiveLog()
+    {
+        var sub = Path.Combine(_root, "old");
+        Directory.CreateDirectory(sub);
+        File.WriteAllBytes(Path.Combine(_root, "app.log"), new Byte[10]);
+        File.WriteAllBytes(Path.Combine(_root, "app.log.1"), new Byte[20]);
+        File.WriteAllBytes(Path.Combine(_root, "app.log.2.gz"), new Byte[30]);
+        File.WriteAllBytes(Path.Combine(sub, "worker.log.old"), new Byte[40]);
+
+        var target = new CleanupTarget
+        {
+            Key = "log:archive",
+            Name = "日志归档",
+            Path = _root,
+            Kind = CleanupKind.LogArchive,
+        };
+
+        await CleanupService.MeasureAsync(target);
+
+        Assert.True(target.Measured);
+        Assert.Equal(90, target.Size);
+        Assert.Equal(3, target.Files);
+        Assert.True(target.CanClear);
+
+        var result = await CleanupService.ClearAsync(target);
+
+        Assert.Equal(90, result.FreedSize);
+        Assert.Equal(0, result.Failed);
+        Assert.True(File.Exists(Path.Combine(_root, "app.log")));
+        Assert.False(File.Exists(Path.Combine(_root, "app.log.1")));
+        Assert.False(File.Exists(Path.Combine(sub, "worker.log.old")));
+        Assert.Equal(0, target.Size);
+        Assert.False(target.CanClear);
+    }
+
+    [Fact]
+    [DisplayName("可清理项键值唯一")]
+    public void CreateTargets_KeysAreUnique()
+    {
+        var targets = CleanupService.CreateTargets();
+
+        Assert.Equal(targets.Count, targets.Select(e => e.Key).Distinct().Count());
+    }
 }

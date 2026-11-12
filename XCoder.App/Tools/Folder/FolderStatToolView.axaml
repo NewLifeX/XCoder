@@ -185,7 +185,7 @@
                     <TextBlock Name="CleanupMetaText" Classes="dim" TextWrapping="Wrap" />
                     <Border Background="{DynamicResource BgSubtle}" CornerRadius="10" Padding="12">
                         <StackPanel Spacing="8">
-                            <TextBlock Name="CleanupHintText" Classes="dim" FontSize="11" TextWrapping="Wrap" />
+                            <SelectableTextBlock Name="CleanupHintText" Classes="dim" FontSize="11" TextWrapping="Wrap" />
                             <CheckBox Name="CleanupConfirmCheck" FontSize="12"
                                       Content="{loc:Tr 'I understand this cannot be undone'}" />
                         </StackPanel>

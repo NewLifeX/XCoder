@@ -874,7 +874,19 @@ public partial class FolderStatToolView : UserControl
         _cleanupCts = cts;
         var generation = ++_cleanupVersion;
 
-        var targets = CleanupService.CreateTargets();
+        IReadOnlyList<CleanupTarget> targets;
+        try
+        {
+            // 解析 NuGet 位置要调用 dotnet CLI，放到后台避免卡住首屏
+            targets = await Task.Run(CleanupService.CreateTargets, cts.Token);
+        }
+        catch (OperationCanceledException) { return; }
+        catch
+        {
+            targets = [];
+        }
+
+        if (generation != _cleanupVersion || cts.IsCancellationRequested) return;
         BuildCleanupRows(targets);
 
         try
@@ -937,10 +949,18 @@ public partial class FolderStatToolView : UserControl
                 TextTrimming = TextTrimming.CharacterEllipsis,
             };
             info.Children.Add(detail);
+            var extra = new TextBlock
+            {
+                FontSize = 10,
+                Classes = { "dim" },
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                IsVisible = false,
+            };
+            info.Children.Add(extra);
 
             var action = new Button
             {
-                Content = target.Kind == CleanupKind.RecycleBin ? "清空" : "清理",
+                Content = target.Kind == CleanupKind.RecycleBin ? "清空" : target.Kind == CleanupKind.Journal ? "收缩" : "清理",
                 FontSize = 10.5,
                 Classes = { "secondary" },
                 Padding = new Thickness(8, 3),
@@ -955,7 +975,7 @@ public partial class FolderStatToolView : UserControl
             ToolTip.SetTip(grid, target.Path.Length > 0 ? target.Path : "全部磁盘");
             CleanupPanel.Children.Add(grid);
 
-            _cleanupRows[target.Key] = new CleanupRow(target, detail, action);
+            _cleanupRows[target.Key] = new CleanupRow(target, detail, action, grid, extra);
         }
 
         UpdateCleanupActions();
@@ -971,8 +991,18 @@ public partial class FolderStatToolView : UserControl
                 ? target.Hint.Length > 0 ? target.Hint : "空"
                 : !target.CanClear
                     ? target.Hint.Length > 0 ? target.Hint : "不可清理"
-                    : $"{FolderScanner.FormatSize(target.Size)} · {FormatCount(target.Files)} 项";
-        ToolTip.SetTip(row.Detail, target.Hint);
+                    : target.Files > 0
+                        ? $"{FolderScanner.FormatSize(target.Size)} · {FormatCount(target.Files)} 项"
+                        : FolderScanner.FormatSize(target.Size);
+
+        var tip = target.Path.Length > 0 ? target.Path : "全部磁盘";
+        if (target.Hint.Length > 0) tip += "\n" + target.Hint;
+        if (target.Suggestion.Length > 0) tip += "\n" + target.Suggestion;
+        ToolTip.SetTip(row.Detail, tip);
+        ToolTip.SetTip(row.Grid, tip);
+
+        row.Extra.Text = target.Suggestion;
+        row.Extra.IsVisible = target.Suggestion.Length > 0;
         UpdateCleanupActions();
     }
 
@@ -996,15 +1026,26 @@ public partial class FolderStatToolView : UserControl
         _cleanupPending = target;
         CleanupTargetText.Text = target.Name;
         CleanupPathText.Text = target.Path.Length > 0 ? target.Path : "全部磁盘";
-        CleanupMetaText.Text = $"{FolderScanner.FormatSize(target.Size)} · {FormatCount(target.Files)} 项";
-        CleanupHintText.Text = target.Kind == CleanupKind.RecycleBin
-            ? "将清空回收站，清空后无法恢复。"
-            : "将删除该目录下的内容，正在使用的文件会跳过；清理后无法恢复。";
+        CleanupMetaText.Text = target.Files > 0
+            ? $"{FolderScanner.FormatSize(target.Size)} · {FormatCount(target.Files)} 项"
+            : FolderScanner.FormatSize(target.Size);
+        CleanupHintText.Text = target.Suggestion.Length > 0
+            ? DescribeCleanup(target) + "\n" + target.Suggestion
+            : DescribeCleanup(target);
         CleanupConfirmCheck.IsChecked = false;
         CleanupConfirmButton.IsEnabled = false;
         CleanupOverlay.IsVisible = true;
         CleanupCancelButton.Focus();
     }
+
+    private static String DescribeCleanup(CleanupTarget target) => target.Kind switch
+    {
+        CleanupKind.RecycleBin => "将清空回收站，清空后无法恢复。",
+        CleanupKind.Journal => "将收缩系统日志，只保留最近 3 天，清理后无法恢复。",
+        CleanupKind.LogArchive => "将删除轮转的旧日志归档，正在写入的日志保持不动；清理后无法恢复。",
+        CleanupKind.NuGet => "将删除已还原的包缓存，下次还原会重新下载；清理后无法恢复。",
+        _ => "将删除该目录下的内容，正在使用的文件会跳过；清理后无法恢复。",
+    };
 
     private void CloseCleanupDialog(Boolean force = false)
     {
@@ -1241,12 +1282,16 @@ public partial class FolderStatToolView : UserControl
         public CleanupTarget Target { get; }
         public TextBlock Detail { get; }
         public Button Action { get; }
+        public Grid Grid { get; }
+        public TextBlock Extra { get; }
 
-        public CleanupRow(CleanupTarget target, TextBlock detail, Button action)
+        public CleanupRow(CleanupTarget target, TextBlock detail, Button action, Grid grid, TextBlock extra)
         {
             Target = target;
             Detail = detail;
             Action = action;
+            Grid = grid;
+            Extra = extra;
         }
     }
 
