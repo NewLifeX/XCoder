@@ -8,7 +8,7 @@
         <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="2">
-                <TextBlock Text="{loc:Tr 'CAN DBC viewer'}" Classes="sectionTitle" />
+                <TextBlock Text="{loc:Tr 'CAN DBC Viewer'}" Classes="sectionTitle" />
                 <TextBlock Text="{loc:Tr 'Parse DBC messages and signal definitions and decode physical values from HEX frames (supports Intel / Motorola and signed signals).'}"
                            Classes="dim" TextWrapping="Wrap" />
             </StackPanel>

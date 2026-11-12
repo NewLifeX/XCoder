@@ -8,7 +8,7 @@ using Xunit;
 namespace XCoder.App.UiTests;
 
 /// <summary>外壳品牌区：左上角名称与左下角版本号</summary>
-/// <remarks>两者都跟随 <see cref="AppInfo"/>，回归时防止又写死成固定文案而与发布包脱节。</remarks>
+/// <remarks>品牌名走词表（<c>XCoder</c> 键），版本号跟随 <see cref="AppInfo"/>，回归时防止又写死成固定文案而与发布包脱节。</remarks>
 public class ShellBrandTests
 {
     [Fact]
@@ -18,14 +18,14 @@ public class ShellBrandTests
         var window = new ShellWindow();
 
         Assert.Equal(AppInfo.DisplayName, window.Title);
-        Assert.Equal(AppInfo.DisplayName, window.FindControl<TextBlock>("BrandName")!.Text);
+        Assert.Equal(LocalizationService.T("XCoder"), window.FindControl<TextBlock>("BrandName")!.Text);
         Assert.Equal(AppInfo.VersionText, window.FindControl<TextBlock>("VersionText")!.Text);
 
         return Task.CompletedTask;
     });
 
     [Fact]
-    [DisplayName("语言切换后版本号仍在，不会被词表只留标签")]
+    [DisplayName("语言切换后版本号仍在，品牌名跟随词表")]
     public Task Sidebar_KeepsVersionAfterLanguageSwitch() => UiSession.Run(() =>
     {
         var old = LocalizationService.Preference;
@@ -35,7 +35,7 @@ public class ShellBrandTests
         {
             LocalizationService.Apply("en-US", false);
 
-            Assert.Equal(AppInfo.DisplayName, window.FindControl<TextBlock>("BrandName")!.Text);
+            Assert.Equal("XCoder", window.FindControl<TextBlock>("BrandName")!.Text);
             Assert.Equal(AppInfo.VersionText, window.FindControl<TextBlock>("VersionText")!.Text);
         }
         finally

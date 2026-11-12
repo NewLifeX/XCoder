@@ -15,6 +15,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Folder;
 
@@ -263,7 +264,7 @@ public partial class FolderStatToolView : UserControl
 
         var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "选择要统计的文件夹",
+            Title = LocalizationService.T("Select the folder to analyze"),
             AllowMultiple = false,
         });
         var folder = folders.FirstOrDefault();
@@ -658,17 +659,17 @@ public partial class FolderStatToolView : UserControl
     {
         var node = e.Node;
 
-        var open = new MenuItem { Header = node.IsDirectory ? "进入" : "打开" };
+        var open = new MenuItem { Header = node.IsDirectory ? LocalizationService.T("Enter") : LocalizationService.T("Open") };
         open.Click += (s, args) =>
         {
             if (node.IsDirectory) _ = EnterAsync(node, Map.GetTileBounds(node));
             else Reveal(node);
         };
 
-        var reveal = new MenuItem { Header = "在资源管理器中显示" };
+        var reveal = new MenuItem { Header = LocalizationService.T("Reveal in file manager") };
         reveal.Click += (s, args) => Reveal(node);
 
-        var copy = new MenuItem { Header = "复制路径" };
+        var copy = new MenuItem { Header = LocalizationService.T("Copy path") };
         copy.Click += async (s, args) =>
         {
             var top = TopLevel.GetTopLevel(this);
@@ -680,7 +681,7 @@ public partial class FolderStatToolView : UserControl
         {
             var delete = new MenuItem
             {
-                Header = "删除…",
+                Header = LocalizationService.T("Delete…"),
                 Foreground = TryGet("Danger", out var danger) && danger is IBrush brush ? brush : Brushes.Red,
             };
             delete.Click += (s, args) => RequestDelete(node);
@@ -909,7 +910,7 @@ public partial class FolderStatToolView : UserControl
 
         if (targets.Count == 0)
         {
-            CleanupPanel.Children.Add(new TextBlock { Text = "暂无可清理项", Classes = { "dim" } });
+            CleanupPanel.Children.Add(new TextBlock { Text = LocalizationService.T("Nothing to clean up"), Classes = { "dim" } });
             return;
         }
 
@@ -930,7 +931,7 @@ public partial class FolderStatToolView : UserControl
             });
             var detail = new TextBlock
             {
-                Text = "统计中…",
+                Text = LocalizationService.T("Calculating…"),
                 FontSize = 10.5,
                 Classes = { "dim" },
                 TextTrimming = TextTrimming.CharacterEllipsis,
@@ -1192,7 +1193,7 @@ public partial class FolderStatToolView : UserControl
 
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "导出统计结果",
+            Title = LocalizationService.T("Export statistics"),
             SuggestedFileName = "folder-stat.csv",
             DefaultExtension = "csv",
             FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],

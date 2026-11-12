@@ -208,7 +208,7 @@ public partial class CryptoToolView : UserControl
         GenerateKeyButton.IsVisible = info.UsesRsaKey;
 
         if (info.UsesRsaKey)
-            ParamLabel.Text = info.UsesSignature ? LocalizationService.T("RSA 密钥与签名") : LocalizationService.T("RSA 密钥（私钥解密 / 签名，公钥加密 / 验签）");
+            ParamLabel.Text = info.UsesSignature ? LocalizationService.T("RSA key and signature") : LocalizationService.T("RSA key (private key decrypt / sign, public key encrypt / verify)");
         else if (info.UsesParameter)
             ParamLabel.Text = info.DisplayParameterTitle;
         else
@@ -493,26 +493,26 @@ public partial class CryptoToolView : UserControl
 
         var copy = new Button
         {
-            Content = "复制",
+            Content = LocalizationService.T("Copy"),
             FontSize = 11,
             Padding = new Thickness(6, 2),
             VerticalAlignment = VerticalAlignment.Center,
         };
         copy.Classes.Add("ghost");
-        ToolTip.SetTip(copy, "复制此结果");
+        ToolTip.SetTip(copy, LocalizationService.T("Copy this result"));
         copy.Click += async (_, _) => await CopyTextAsync(valueBox.Text ?? "", output.Label);
         grid.Children.Add(copy);
         Grid.SetColumn(copy, column++);
 
         var toInput = new Button
         {
-            Content = "↑ 原文",
+            Content = LocalizationService.T("↑ Original"),
             FontSize = 11,
             Padding = new Thickness(6, 2),
             VerticalAlignment = VerticalAlignment.Center,
         };
         toInput.Classes.Add("ghost");
-        ToolTip.SetTip(toInput, "回填原文并自动切换为该格式，可继续下一步");
+        ToolTip.SetTip(toInput, LocalizationService.T("Fill the original back and switch to this format automatically; continue with the next step"));
         toInput.Click += (_, _) => SendToInput(valueBox.Text ?? "", output.Format);
         grid.Children.Add(toInput);
         Grid.SetColumn(toInput, column);

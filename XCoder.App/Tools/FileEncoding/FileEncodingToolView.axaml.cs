@@ -29,7 +29,7 @@ public partial class FileEncodingToolView : UserControl
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "选择要处理编码的文件",
+            Title = LocalizationService.T("Select the file whose encoding to process"),
             AllowMultiple = false,
         });
         var file = files.FirstOrDefault();

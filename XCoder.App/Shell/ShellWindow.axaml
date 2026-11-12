@@ -36,7 +36,7 @@
                         <Image Width="34" Height="34" Source="avares://XCoder/Assets/leaf.png"
                                VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Name="BrandName" Text="码神工具" FontSize="14" FontWeight="SemiBold"
+                            <TextBlock Name="BrandName" Text="{loc:Tr 'XCoder'}" FontSize="14" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary}" />
                             <TextBlock Text="NEWLIFE.XCODER" FontSize="9"
                                        Foreground="{DynamicResource TextTertiary}" />

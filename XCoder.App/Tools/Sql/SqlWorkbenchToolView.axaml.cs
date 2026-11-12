@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Sql;
 
@@ -96,7 +97,7 @@ public partial class SqlWorkbenchToolView : UserControl
 
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "导出查询结果",
+            Title = LocalizationService.T("Export query results"),
             SuggestedFileName = "query-result.csv",
             DefaultExtension = "csv",
             FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
