@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using NewLife.XCoder.Tools.Folder;
+
+namespace XCoder.App.Tests;
+
+/// <summary>磁盘扫描器测试</summary>
+public class DiskScannerTests
+{
+    [Fact]
+    [DisplayName("扫描结果与 FolderScanner 完全一致")]
+    public async Task Scan_MatchesFolderScanner()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+
+            var expected = FolderScanner.Scan(root);
+            Assert.Equal(expected.TotalSize, volume.Size);
+            Assert.Equal(expected.TotalFiles, volume.FileCount);
+            Assert.Equal(expected.TotalDirectories, volume.DirCount);
+            Assert.True(volume.IsComplete);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("按层加载立即给出文件与子目录")]
+    public async Task LoadLevel_ListsEntries()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+
+            Assert.True(volume.IsLoaded);
+            Assert.Equal(2, volume.Files.Count);
+            Assert.Equal(2, volume.Children.Count);
+            Assert.Equal(150, volume.OwnSize);
+            Assert.False(volume.IsComplete);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("扫描进度单调递增并最终等于总量")]
+    public async Task Scan_ProgressMonotonic()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        var sizes = new ConcurrentQueue<Int64>();
+        scanner.Changed += (s, e) => sizes.Enqueue(scanner.Progress.Size);
+
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+
+            var list = sizes.ToArray();
+            Assert.NotEmpty(list);
+            for (var i = 1; i < list.Length; i++)
+            {
+                Assert.True(list[i] >= list[i - 1], $"进度回退：{list[i - 1]} -> {list[i]}");
+            }
+
+            Assert.Equal(volume.Size, list[^1]);
+            Assert.Equal(175, list[^1]);
+            Assert.True(scanner.Progress.IsComplete);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("重复加载与扫描不会重复累计")]
+    public async Task Scan_Twice_DoesNotDoubleCount()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+            var first = volume.Size;
+
+            await scanner.LoadLevelAsync(volume);
+            await scanner.ScanAsync(volume);
+
+            Assert.Equal(first, volume.Size);
+            Assert.Equal(175, volume.Size);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("重置后重新扫描恢复同样结果")]
+    public async Task Reset_ThenRescan()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+            Assert.Equal(175, volume.Size);
+
+            await scanner.ResetAsync(volume);
+            Assert.Equal(0, volume.Size);
+            Assert.False(volume.IsLoaded);
+            Assert.Empty(volume.Children);
+
+            await scanner.LoadLevelAsync(volume);
+            await scanner.ScanAsync(volume);
+
+            Assert.Equal(175, volume.Size);
+            Assert.True(volume.IsComplete);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("汇总包含扩展名分布与最大文件")]
+    public async Task Summary_ExtensionsAndLargest()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+
+            var extensions = scanner.Summary.GetExtensions();
+            Assert.Contains(extensions, e => e.Extension == ".txt" && e.Size == 100);
+            Assert.Contains(extensions, e => e.Extension == ".bin" && e.Size == 25);
+
+            var largest = scanner.Summary.GetLargestFiles();
+            Assert.NotEmpty(largest);
+            Assert.EndsWith("a.txt", largest[0].Path);
+            Assert.Equal(100, largest[0].Size);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("取消令牌立即生效")]
+    public async Task LoadLevel_CanceledToken_Throws()
+    {
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => scanner.LoadLevelAsync(volume, new CancellationToken(true)));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("隐藏文件也计入统计")]
+    public async Task Scan_IncludesHiddenFiles()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        var root = CreateTempTree();
+        using var scanner = new DiskScanner();
+        try
+        {
+            var hidden = Path.Combine(root, "hidden.tmp");
+            File.WriteAllBytes(hidden, new Byte[7]);
+            File.SetAttributes(hidden, FileAttributes.Hidden);
+
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+
+            Assert.Equal(182, volume.Size);
+            Assert.Equal(4, volume.FileCount);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    [DisplayName("空目录扫描后立即完成")]
+    public async Task Scan_EmptyDirectory_Completes()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "xcoder-empty-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+
+        using var scanner = new DiskScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume);
+
+            Assert.True(volume.IsComplete);
+            Assert.Equal(0, volume.Size);
+            Assert.Equal(0, volume.FileCount);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    private static async Task<DiskNode> LoadVolumeAsync(DiskScanner scanner, String root)
+    {
+        var tree = scanner.BuildTree([new FolderDrive(root, "", 0, 0, true)]);
+        var volume = tree.Children[0];
+        await scanner.LoadLevelAsync(volume);
+        return volume;
+    }
+
+    private static String CreateTempTree()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "xcoder-disk-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        Directory.CreateDirectory(Path.Combine(root, "sub"));
+        Directory.CreateDirectory(Path.Combine(root, "empty"));
+
+        File.WriteAllBytes(Path.Combine(root, "a.txt"), new Byte[100]);
+        File.WriteAllBytes(Path.Combine(root, "b.log"), new Byte[50]);
+        File.WriteAllBytes(Path.Combine(root, "sub", "c.bin"), new Byte[25]);
+
+        return root;
+    }
+}
