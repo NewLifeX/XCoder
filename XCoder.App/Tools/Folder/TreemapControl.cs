@@ -21,7 +21,7 @@ public sealed class TreemapControl : Control
 {
     #region 常量
     private const Double PlaceholderSize = 1024 * 1024;
-    private const Double TileRadius = 12;
+    private const Double TileRadius = 14;
     private const Double GrowSeconds = 0.24;
     private const Double EnterSeconds = 0.28;
     private const Double ExitSeconds = 0.18;
@@ -364,7 +364,7 @@ public sealed class TreemapControl : Control
         return TreemapLayout.Arrange(
             items,
             new Rect(0, 0, size.Width, size.Height),
-            gap: 2,
+            gap: 3,
             minRatio: 0.003,
             maxTiles: 96).ToList();
     }
@@ -495,7 +495,7 @@ public sealed class TreemapControl : Control
         var textX = rect.X + pad + (showIcon ? 17 : 0);
         if (showIcon && _iconPen != null)
         {
-            using (context.PushTransform(Matrix.CreateTranslation(rect.X + pad, rect.Y + 7)))
+            using (context.PushTransform(Matrix.CreateTranslation(rect.X + pad, rect.Y + 8)))
             {
                 context.DrawGeometry(_iconFill, _iconPen, node.IsDirectory ? _folderGeometry : _fileGeometry);
             }
@@ -508,7 +508,7 @@ public sealed class TreemapControl : Control
         var name = GetText(item, "name", node.Name, nameSize, FontWeight.SemiBold, Brush("TextPrimary"), nameWidth);
         if (name != null && rect.Width > 34 && rect.Height > 22)
         {
-            context.DrawText(name, new Point(textX, rect.Y + 6));
+            context.DrawText(name, new Point(textX, rect.Y + 8));
 
             if (rect.Height > 40)
             {
@@ -522,7 +522,7 @@ public sealed class TreemapControl : Control
                             ? node.Size > 0 ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 统计中" : "目录 · 统计中…"
                             : $"目录 · {FolderScanner.FormatSize((Int64)shown)} · {percent:0}%";
                 var meta = GetText(item, "meta", metaText, 11, FontWeight.Normal, Brush("TextSecondary"), rect.Right - pad - textX);
-                if (meta != null) context.DrawText(meta, new Point(textX, rect.Y + 8 + name.Height));
+                if (meta != null) context.DrawText(meta, new Point(textX, rect.Y + 10 + name.Height));
             }
         }
 
@@ -846,7 +846,11 @@ public sealed class TreemapControl : Control
         _knobPen = new Pen(Brush("BorderStrong"), 1);
         _tooltipPen = new Pen(Brush("BorderStrong"), 1);
         _hatchPen = new Pen(new SolidColorBrush(dark ? Color.FromArgb(0x18, 255, 255, 255) : Color.FromArgb(0x20, 0, 0, 0)), 1);
-        _cachePen = new Pen(Brush("Accent"), 1.1, new DashStyle([3, 3], 0));
+        var accentColor = GetColor("Accent", Color.FromRgb(61, 155, 240));
+        _cachePen = new Pen(
+            new SolidColorBrush(Color.FromArgb(dark ? (Byte)0xAA : (Byte)0x88, accentColor.R, accentColor.G, accentColor.B)),
+            1,
+            new DashStyle([3, 3], 0));
         _badgeFill = new SolidColorBrush(dark ? Color.FromArgb(0x3A, 255, 255, 255) : Color.FromArgb(0x18, 22, 40, 63));
         _watermark = new SolidColorBrush(dark ? Color.FromArgb(0x18, 230, 237, 247) : Color.FromArgb(0x0F, 22, 40, 63));
         _hoverFill = new SolidColorBrush(dark ? Color.FromArgb(0x12, 255, 255, 255) : Color.FromArgb(0x0A, 22, 40, 63));
@@ -893,8 +897,19 @@ public sealed class TreemapControl : Control
         if (_categoryFills.TryGetValue(category, out var brush)) return brush;
 
         var color = GetColor(FileCategoryHelper.GetColorKey(category), Color.FromRgb(90, 110, 134));
-        var alpha = _theme == ThemeVariant.Dark ? (Byte)0x66 : (Byte)0x3A;
-        brush = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
+        var dark = _theme == ThemeVariant.Dark;
+        var alphaA = dark ? (Byte)0x78 : (Byte)0x22;
+        var alphaB = dark ? (Byte)0x52 : (Byte)0x3A;
+        brush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.4, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(alphaA, color.R, color.G, color.B), 0),
+                new GradientStop(Color.FromArgb(alphaB, color.R, color.G, color.B), 1),
+            },
+        };
         _categoryFills[category] = brush;
         return brush;
     }

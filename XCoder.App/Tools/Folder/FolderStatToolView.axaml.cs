@@ -384,7 +384,6 @@ public partial class FolderStatToolView : UserControl
             var border = new Border
             {
                 Background = brush,
-                Margin = new Thickness(0, 0, i == segments.Count - 1 ? 0 : 1, 0),
             };
             Grid.SetColumn(border, RibbonGrid.ColumnDefinitions.Count - 1);
             RibbonGrid.Children.Add(border);
@@ -409,7 +408,7 @@ public partial class FolderStatToolView : UserControl
             legend.Children.Add(new TextBlock
             {
                 Text = $"{label} {Math.Round(size * 100 / total)}%",
-                FontSize = 10,
+                FontSize = 11,
                 Classes = { "dim" },
                 VerticalAlignment = VerticalAlignment.Center,
             });
