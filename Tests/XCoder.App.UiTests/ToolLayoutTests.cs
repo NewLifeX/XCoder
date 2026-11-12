@@ -144,6 +144,10 @@ public class ToolLayoutTests
             Assert.NotNull(hint);
             Assert.False(String.IsNullOrWhiteSpace(hint!.Text));
 
+            var queue = view.FindControl<TextBlock>("DeleteQueueText");
+            Assert.NotNull(queue);
+            Assert.False(queue!.IsVisible);
+
             var cleanup = view.FindControl<Border>("CleanupOverlay");
             Assert.NotNull(cleanup);
             Assert.False(cleanup!.IsVisible);

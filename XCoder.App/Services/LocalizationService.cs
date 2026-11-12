@@ -206,7 +206,7 @@ public static class LocalizationService
         "计算失败：", "写入成功：", "已导出：", "错误：", "已选择 ", "密钥对已生成：",
         "生成 RSA 密钥失败：", "端口超出范围：", "异常响应：", "写入成功：地址=",
         "批量处理失败：", "连接成功：", "已保存 ", "已添加节点：", "已删除节点：",
-        "已检测到 ", "文件不存在：", "频谱计算完成：", "正在枚举",
+        "已检测到 ", "文件不存在：", "目录不存在：", "频谱计算完成：", "正在枚举",
     ];
 
     private static readonly (Regex Pattern, String Template)[] _dynamicPatterns =

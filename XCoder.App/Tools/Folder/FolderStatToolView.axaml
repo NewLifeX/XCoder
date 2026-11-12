@@ -135,6 +135,7 @@
                     <TextBlock Text="{loc:Tr 'Delete confirmation'}" FontSize="17" FontWeight="SemiBold" />
                     <TextBlock Name="DeleteTargetText" FontSize="12" TextWrapping="Wrap" />
                     <TextBlock Name="DeleteMetaText" Classes="dim" TextWrapping="Wrap" />
+                    <TextBlock Name="DeleteQueueText" Classes="dim" FontSize="11" TextWrapping="Wrap" IsVisible="False" />
                     <Border Background="{DynamicResource BgSubtle}" CornerRadius="10" Padding="12">
                         <StackPanel Spacing="8">
                             <CheckBox Name="DeletePermanentCheck" FontSize="12"

@@ -26,6 +26,8 @@ public partial class FolderStatToolView : UserControl
     private readonly DispatcherTimer _timer;
     private readonly Dictionary<FileCategory, IBrush> _categoryBrushes = [];
     private readonly Dictionary<String, CleanupRow> _cleanupRows = [];
+    private readonly Queue<PendingDelete> _deletes = new();
+    private readonly HashSet<String> _deletePaths = new(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
     private DiskNode? _root;
     private DiskNode? _current;
     private DiskNode? _deleteNode;
@@ -62,7 +64,7 @@ public partial class FolderStatToolView : UserControl
         DeleteRecycleButton.Click += (s, e) => _ = ConfirmDeleteAsync(DeleteMode.Recycle);
         DeletePermanentButton.Click += (s, e) => _ = ConfirmDeleteAsync(DeleteMode.Permanent);
         DeletePermanentCheck.IsCheckedChanged += (s, e) =>
-            DeletePermanentButton.IsEnabled = !_deleteBusy && DeletePermanentCheck.IsChecked == true;
+            DeletePermanentButton.IsEnabled = DeletePermanentCheck.IsChecked == true;
         CleanupRefreshButton.Click += (s, e) => _ = LoadCleanupAsync();
         CleanupCancelButton.Click += (s, e) => CloseCleanupDialog();
         CleanupConfirmButton.Click += (s, e) => _ = ConfirmCleanupAsync();
@@ -543,7 +545,7 @@ public partial class FolderStatToolView : UserControl
                 FontSize = 11,
                 TextTrimming = TextTrimming.CharacterEllipsis,
             };
-            ToolTip.SetTip(name, file.Path);
+            ToolTip.SetTip(name, file.Path + "\n" + LocalizationService.T("Double-click to open; right-click for more"));
             grid.Children.Add(name);
 
             var size = new TextBlock
@@ -566,6 +568,23 @@ public partial class FolderStatToolView : UserControl
             Grid.SetRow(bar, 1);
             Grid.SetColumnSpan(bar, 2);
             grid.Children.Add(bar);
+
+            var open = new MenuItem { Header = LocalizationService.T("Open") };
+            open.Click += (s, e) => OpenPath(file.Path, false);
+            var reveal = new MenuItem { Header = LocalizationService.T("Reveal in file manager") };
+            reveal.Click += (s, e) => RevealPath(file.Path, false);
+            var copy = new MenuItem { Header = LocalizationService.T("Copy path") };
+            copy.Click += async (s, e) =>
+            {
+                var top = TopLevel.GetTopLevel(this);
+                if (top?.Clipboard != null) await top.Clipboard.SetTextAsync(file.Path);
+            };
+            grid.ContextMenu = new ContextMenu { ItemsSource = new List<Object> { open, reveal, copy } };
+            grid.DoubleTapped += (s, e) =>
+            {
+                OpenPath(file.Path, false);
+                e.Handled = true;
+            };
 
             TopFilesPanel.Children.Add(grid);
         }
@@ -708,9 +727,9 @@ public partial class FolderStatToolView : UserControl
     private void RequestDelete(DiskNode node)
     {
         if (node == null || node.IsGroup || node.IsVolume) return;
-        if (_deleteBusy || _cleanupBusy)
+        if (_cleanupBusy)
         {
-            ShowToast("正在处理其他任务，请稍候…", true);
+            ShowToast("正在清理，请稍候…", true);
             return;
         }
         if (!DeleteService.CanDelete(node.FullPath, out var reason))
@@ -718,9 +737,19 @@ public partial class FolderStatToolView : UserControl
             SetStatus(reason, StatusKind.Error);
             return;
         }
+        if (_deletePaths.Contains(DiskCache.Normalize(node.FullPath)))
+        {
+            ShowToast(LocalizationService.T("Already queued for deletion"), true);
+            return;
+        }
 
         _deleteNode = node;
         DeleteTargetText.Text = node.FullPath;
+
+        // 已有删除任务时仍可继续确认，确认后进入队列依次执行
+        var pending = _deletes.Count + (_deleteBusy ? 1 : 0);
+        DeleteQueueText.IsVisible = pending > 0;
+        DeleteQueueText.Text = pending > 0 ? LocalizationService.Format("Pending deletions: {0}. Confirm to queue this one as well.", pending) : "";
 
         var size = node.DisplaySize;
         var meta = node.IsDirectory ? "目录" : "文件";
@@ -740,12 +769,11 @@ public partial class FolderStatToolView : UserControl
         else DeletePermanentCheck.Focus();
     }
 
-    private void CloseDeleteDialog(Boolean force = false)
+    private void CloseDeleteDialog()
     {
-        if (_deleteBusy && !force) return;
-
         DeleteOverlay.IsVisible = false;
         _deleteNode = null;
+        DeleteQueueText.IsVisible = false;
         DeletePermanentCheck.IsChecked = false;
         DeletePermanentButton.IsEnabled = false;
         DeleteRecycleButton.IsEnabled = true;
@@ -755,12 +783,82 @@ public partial class FolderStatToolView : UserControl
     private async Task ConfirmDeleteAsync(DeleteMode mode)
     {
         var node = _deleteNode;
-        if (node == null || _deleteBusy) return;
+        if (node == null) return;
         if (mode == DeleteMode.Permanent && DeletePermanentCheck.IsChecked != true) return;
 
-        // 用户已确认：立刻关框，改成非阻塞忙碌条 + 完成提示
+        CloseDeleteDialog();
+
+        // 同一路径只保留一个删除任务，避免重复确认
+        if (!_deletePaths.Add(DiskCache.Normalize(node.FullPath)))
+        {
+            ShowToast(LocalizationService.T("Already queued for deletion"), true);
+            return;
+        }
+
+        _deletes.Enqueue(new PendingDelete(node, mode));
+
+        // 已有删除在进行：加入队列后立即返回，由队列依次执行
+        if (_deleteBusy)
+        {
+            ShowToast(LocalizationService.Format("Added to delete queue: {0}", node.Name), false);
+            return;
+        }
+
+        await ProcessDeletesAsync();
+    }
+
+    private async Task ProcessDeletesAsync()
+    {
+        if (_deleteBusy) return;
+
         _deleteBusy = true;
-        CloseDeleteDialog(force: true);
+        try
+        {
+            while (_deletes.Count > 0)
+            {
+                var item = _deletes.Dequeue();
+                var node = item.Node;
+                try
+                {
+                    // 前面的删除可能已经带走了它（例如先删了父目录）
+                    if (!Directory.Exists(node.FullPath) && !File.Exists(node.FullPath))
+                    {
+                        ShowToast(LocalizationService.Format("Skipped (no longer exists): {0}", node.Name), true);
+                        continue;
+                    }
+
+                    await DeleteOneAsync(node, item.Mode);
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("删除失败：" + ex.Message, StatusKind.Error);
+                    ShowToast("删除失败：" + ex.Message, true);
+                    _statusHoldUntil = Int64.MaxValue;
+                }
+                finally
+                {
+                    _deletePaths.Remove(DiskCache.Normalize(node.FullPath));
+                }
+            }
+        }
+        finally
+        {
+            _deleteBusy = false;
+            CancelButton.IsEnabled = false;
+            RefreshButton.IsEnabled = true;
+            ScanBar.IsVisible = false;
+
+            if (_pendingRescan)
+            {
+                _pendingRescan = false;
+                _statusHoldUntil = 0;
+                if (_current is { IsGroup: false }) _ = _scanner.ScanAsync(_current);
+            }
+        }
+    }
+
+    private async Task DeleteOneAsync(DiskNode node, DeleteMode mode)
+    {
         ShowDeleting(node, mode);
 
         var scanTask = _scanner.WaitAsync();
@@ -800,26 +898,6 @@ public partial class FolderStatToolView : UserControl
             SetStatus("已取消删除", StatusKind.Ok);
             ShowToast("已取消删除", true);
             _statusHoldUntil = Int64.MaxValue;
-        }
-        catch (Exception ex)
-        {
-            SetStatus("删除失败：" + ex.Message, StatusKind.Error);
-            ShowToast("删除失败：" + ex.Message, true);
-            _statusHoldUntil = Int64.MaxValue;
-        }
-        finally
-        {
-            _deleteBusy = false;
-            CancelButton.IsEnabled = false;
-            RefreshButton.IsEnabled = true;
-            ScanBar.IsVisible = false;
-
-            if (_pendingRescan)
-            {
-                _pendingRescan = false;
-                _statusHoldUntil = 0;
-                if (_current is { IsGroup: false }) _ = _scanner.ScanAsync(_current);
-            }
         }
     }
 
@@ -977,9 +1055,31 @@ public partial class FolderStatToolView : UserControl
             };
             action.Click += (s, e) => RequestCleanup(target);
 
-            Grid.SetColumn(action, 1);
+            // 有具体路径的清理项提供打开目录入口，方便先人工确认再清理
+            var open = new Button
+            {
+                Content = LocalizationService.T("Open"),
+                FontSize = 10.5,
+                Classes = { "ghost" },
+                Padding = new Thickness(6, 3),
+                VerticalAlignment = VerticalAlignment.Center,
+                IsVisible = target.Path.Length > 0,
+            };
+            ToolTip.SetTip(open, LocalizationService.T("Open folder"));
+            open.Click += (s, e) => OpenPath(target.Path, true);
+
+            var actions = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 4,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            actions.Children.Add(open);
+            actions.Children.Add(action);
+
+            Grid.SetColumn(actions, 1);
             grid.Children.Add(info);
-            grid.Children.Add(action);
+            grid.Children.Add(actions);
             ToolTip.SetTip(grid, target.Path.Length > 0 ? target.Path : "全部磁盘");
             CleanupPanel.Children.Add(grid);
 
@@ -1201,24 +1301,54 @@ public partial class FolderStatToolView : UserControl
     }
     #endregion
 
-    private void Reveal(DiskNode node)
+    private void Reveal(DiskNode node) => RevealPath(node.FullPath, node.IsDirectory);
+
+    private void RevealPath(String path, Boolean isDirectory)
     {
         try
         {
-            var path = node.FullPath;
             if (OperatingSystem.IsWindows())
             {
-                var args = node.IsDirectory ? $"\"{path}\"" : $"/select,\"{path}\"";
+                var args = isDirectory ? $"\"{path}\"" : $"/select,\"{path}\"";
                 Process.Start(new ProcessStartInfo("explorer.exe", args) { UseShellExecute = true });
             }
             else if (OperatingSystem.IsMacOS())
             {
-                Process.Start("open", node.IsDirectory ? $"\"{path}\"" : $"-R \"{path}\"");
+                Process.Start("open", isDirectory ? $"\"{path}\"" : $"-R \"{path}\"");
             }
             else
             {
-                Process.Start("xdg-open", $"\"{(node.IsDirectory ? path : Path.GetDirectoryName(path))}\"");
+                Process.Start("xdg-open", $"\"{(isDirectory ? path : Path.GetDirectoryName(path))}\"");
             }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("打开失败：" + ex.Message, StatusKind.Error);
+        }
+    }
+
+    private void OpenPath(String path, Boolean isDirectory)
+    {
+        if (path.IsNullOrEmpty()) return;
+        if (!isDirectory && !File.Exists(path))
+        {
+            SetStatus("文件不存在：" + path, StatusKind.Error);
+            return;
+        }
+        if (isDirectory && !Directory.Exists(path))
+        {
+            SetStatus("目录不存在：" + path, StatusKind.Error);
+            return;
+        }
+
+        try
+        {
+            if (OperatingSystem.IsWindows())
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            else if (OperatingSystem.IsMacOS())
+                Process.Start("open", $"\"{path}\"");
+            else
+                Process.Start("xdg-open", $"\"{path}\"");
         }
         catch (Exception ex)
         {
@@ -1285,6 +1415,8 @@ public partial class FolderStatToolView : UserControl
     #endregion
 
     #region 内部类型
+    private readonly record struct PendingDelete(DiskNode Node, DeleteMode Mode);
+
     private sealed class CleanupRow
     {
         public CleanupTarget Target { get; }
