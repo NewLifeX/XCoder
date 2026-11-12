@@ -128,6 +128,25 @@ public class ToolLayoutTests
     }
 
     [Fact]
+    [DisplayName("删除确认默认隐藏并提供状态说明")]
+    public async Task FolderStat_DeleteOverlayHidden()
+    {
+        await RunOnUi(() =>
+        {
+            var view = new NewLife.XCoder.Tools.Folder.FolderStatToolView();
+            _ = Measure(view, 1600, 1000);
+
+            var overlay = view.FindControl<Border>("DeleteOverlay");
+            Assert.NotNull(overlay);
+            Assert.False(overlay!.IsVisible);
+
+            var hint = view.FindControl<TextBlock>("StateHintText");
+            Assert.NotNull(hint);
+            Assert.False(String.IsNullOrWhiteSpace(hint!.Text));
+        });
+    }
+
+    [Fact]
     [DisplayName("树图命中测试返回对应磁盘块")]
     public async Task Treemap_HitTest()
     {

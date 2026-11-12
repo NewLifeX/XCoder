@@ -89,6 +89,8 @@
                                 <Grid Name="RibbonGrid" />
                             </Border>
                             <WrapPanel Name="LegendPanel" />
+                            <TextBlock Name="StateHintText" Classes="dim" TextWrapping="Wrap" FontSize="10.5"
+                                       Text="{loc:Tr 'Solid = done · Hatch = scanning · ◷ = cached'}" />
                         </StackPanel>
 
                         <StackPanel Spacing="7">
@@ -98,6 +100,8 @@
 
                         <TextBlock Classes="dim" TextWrapping="Wrap" LineHeight="18"
                                    Text="{loc:Tr 'Click a tile to drill down; striped tiles are still being scanned and grow over time. At disk level, area represents total capacity and the bar shows used/free space.'}" />
+                        <TextBlock Classes="dim" TextWrapping="Wrap" LineHeight="18"
+                                   Text="{loc:Tr 'Right-click a tile to reveal or delete it. Deletions go to the recycle bin by default.'}" />
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -111,5 +115,33 @@
                          VerticalAlignment="Center" IsVisible="False" />
             <TextBlock Name="RateText" Grid.Column="3" Classes="dim" Text="" VerticalAlignment="Center" />
         </Grid>
+
+        <!-- 删除确认：默认回收站，永久删除需要再次勾选 -->
+        <Border Name="DeleteOverlay" Grid.RowSpan="3" IsVisible="False" Background="#99000000" ZIndex="20">
+            <Border MaxWidth="560" Padding="20" CornerRadius="14" Background="{DynamicResource BgSurface}"
+                    BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{loc:Tr 'Delete confirmation'}" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock Name="DeleteTargetText" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Name="DeleteMetaText" Classes="dim" TextWrapping="Wrap" />
+                    <Border Background="{DynamicResource BgSubtle}" CornerRadius="10" Padding="12">
+                        <StackPanel Spacing="8">
+                            <CheckBox Name="DeletePermanentCheck" FontSize="12"
+                                      Content="{loc:Tr 'Permanently delete (not recoverable)'}" />
+                            <TextBlock Name="DeleteHintText" Classes="dim" FontSize="11" TextWrapping="Wrap" />
+                            <TextBlock Classes="dim" FontSize="11" TextWrapping="Wrap"
+                                       Text="{loc:Tr 'Deleting a folder removes all of its contents.'}" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button Name="DeleteCancelButton" Classes="secondary" Content="{loc:Tr 'Cancel'}" />
+                        <Button Name="DeleteRecycleButton" Classes="primary" Content="{loc:Tr 'Move to Recycle Bin'}" />
+                        <Button Name="DeletePermanentButton" Classes="secondary" Foreground="{DynamicResource Danger}"
+                                Content="{loc:Tr 'Delete permanently'}" IsEnabled="False" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </UserControl>

@@ -26,8 +26,10 @@ public partial class FolderStatToolView : UserControl
     private readonly Dictionary<FileCategory, IBrush> _categoryBrushes = [];
     private DiskNode? _root;
     private DiskNode? _current;
+    private DiskNode? _deleteNode;
     private CancellationTokenSource? _enterCts;
-    private Boolean _dirty;
+    private volatile Boolean _dirty;
+    private Boolean _deleteBusy;
     private Boolean _loaded;
     private Int32 _version;
     private Int64 _lastInsights;
@@ -47,6 +49,11 @@ public partial class FolderStatToolView : UserControl
         RefreshButton.Click += (s, e) => _ = RefreshAsync();
         ExportButton.Click += (s, e) => _ = ExportAsync();
         InsightsButton.Click += (s, e) => InsightsPanel.IsVisible = !InsightsPanel.IsVisible;
+        DeleteCancelButton.Click += (s, e) => CloseDeleteDialog();
+        DeleteRecycleButton.Click += (s, e) => _ = ConfirmDeleteAsync(DeleteMode.Recycle);
+        DeletePermanentButton.Click += (s, e) => _ = ConfirmDeleteAsync(DeleteMode.Permanent);
+        DeletePermanentCheck.IsCheckedChanged += (s, e) =>
+            DeletePermanentButton.IsEnabled = !_deleteBusy && DeletePermanentCheck.IsChecked == true;
 
         _scanner.Changed += (s, e) => _dirty = true;
 
@@ -293,7 +300,7 @@ public partial class FolderStatToolView : UserControl
             var name = crumb.IsGroup ? "此电脑" : crumb.IsVolume ? crumb.DriveLetter + ":" : crumb.Name;
             var size = crumb.IsGroup
                 ? crumb.Children.Sum(e => e.TotalCapacity)
-                : crumb.IsVolume ? crumb.TotalCapacity : crumb.Size;
+                : crumb.IsVolume ? crumb.TotalCapacity : crumb.DisplaySize;
 
             var button = new Button
             {
@@ -329,9 +336,10 @@ public partial class FolderStatToolView : UserControl
         }
         else
         {
-            SizeValue.Text = FolderScanner.FormatSize(node.Size);
-            FilesValue.Text = node.FileCount > 0 ? FormatCount(node.FileCount) : "—";
-            DirsValue.Text = FormatCount(node.DirCount);
+            var size = node.DisplaySize;
+            SizeValue.Text = size > 0 ? FolderScanner.FormatSize(size) : _scanner.IsBusy ? "统计中…" : "—";
+            FilesValue.Text = node.DisplayFileCount > 0 ? FormatCount(node.DisplayFileCount) : "—";
+            DirsValue.Text = FormatCount(node.DisplayDirCount);
         }
 
         var segments = new List<(String Label, Int64 Size, IBrush Brush)>();
@@ -346,7 +354,7 @@ public partial class FolderStatToolView : UserControl
         }
         else
         {
-            var sizes = node.GetCategorySizes();
+            var sizes = node.GetDisplayCategorySizes();
             for (var i = 0; i < sizes.Length; i++)
             {
                 if (sizes[i] <= 0) continue;
@@ -533,12 +541,18 @@ public partial class FolderStatToolView : UserControl
         }
         else if (e.Key == Key.Escape)
         {
-            CancelScan();
+            if (DeleteOverlay.IsVisible) CloseDeleteDialog();
+            else CancelScan();
         }
         else if (e.Key == Key.F5)
         {
             e.Handled = true;
             _ = RefreshAsync();
+        }
+        else if (e.Key == Key.Delete && !DeleteOverlay.IsVisible && Map.SelectedNode != null)
+        {
+            e.Handled = true;
+            RequestDelete(Map.SelectedNode);
         }
     }
 
@@ -572,12 +586,128 @@ public partial class FolderStatToolView : UserControl
             if (top?.Clipboard != null) await top.Clipboard.SetTextAsync(node.FullPath);
         };
 
+        var items = new List<Object> { open, reveal, copy };
+        if (!node.IsGroup && !node.IsVolume)
+        {
+            var delete = new MenuItem
+            {
+                Header = "删除…",
+                Foreground = TryGet("Danger", out var danger) && danger is IBrush brush ? brush : Brushes.Red,
+            };
+            delete.Click += (s, args) => RequestDelete(node);
+            items.Add(new Separator());
+            items.Add(delete);
+        }
+
         var menu = new ContextMenu
         {
-            ItemsSource = new[] { open, reveal, copy },
+            ItemsSource = items,
             Placement = PlacementMode.Pointer,
         };
         menu.Open(Map);
+    }
+
+    private void RequestDelete(DiskNode node)
+    {
+        if (node == null || node.IsGroup || node.IsVolume) return;
+        if (!DeleteService.CanDelete(node.FullPath, out var reason))
+        {
+            SetStatus(reason, StatusKind.Error);
+            return;
+        }
+
+        _deleteNode = node;
+        DeleteTargetText.Text = node.FullPath;
+
+        var size = node.DisplaySize;
+        var meta = node.IsDirectory ? "目录" : "文件";
+        meta += size > 0 ? " · " + FolderScanner.FormatSize(size) : " · 大小统计中";
+        if (node.IsDirectory) meta += $" · {FormatCount(node.DisplayFileCount)} 文件 · {FormatCount(node.DisplayDirCount)} 目录";
+        DeleteMetaText.Text = meta;
+
+        var canRecycle = DeleteService.CanRecycle(node.FullPath, out var recycleReason);
+        DeleteRecycleButton.IsVisible = canRecycle;
+        DeleteRecycleButton.IsEnabled = canRecycle;
+        DeleteHintText.Text = canRecycle ? DeleteService.GetRecycleHint() : recycleReason + "，只能永久删除。";
+        DeletePermanentCheck.IsChecked = false;
+        DeletePermanentButton.IsEnabled = false;
+        DeleteOverlay.IsVisible = true;
+
+        if (canRecycle) DeleteRecycleButton.Focus();
+        else DeletePermanentCheck.Focus();
+    }
+
+    private void CloseDeleteDialog()
+    {
+        if (_deleteBusy) return;
+
+        DeleteOverlay.IsVisible = false;
+        _deleteNode = null;
+        DeletePermanentCheck.IsChecked = false;
+        DeletePermanentButton.IsEnabled = false;
+        DeleteRecycleButton.IsEnabled = true;
+        DeleteCancelButton.IsEnabled = true;
+    }
+
+    private async Task ConfirmDeleteAsync(DeleteMode mode)
+    {
+        var node = _deleteNode;
+        if (node == null || _deleteBusy) return;
+        if (mode == DeleteMode.Permanent && DeletePermanentCheck.IsChecked != true) return;
+
+        _deleteBusy = true;
+        DeleteRecycleButton.IsEnabled = false;
+        DeletePermanentButton.IsEnabled = false;
+        DeleteCancelButton.IsEnabled = false;
+        try
+        {
+            // 先停掉扫描，避免统计线程继续写入即将被移除的节点
+            _scanner.Cancel();
+            await _scanner.WaitAsync();
+
+            SetStatus(mode == DeleteMode.Recycle ? "正在移入回收站…" : "正在永久删除…", StatusKind.Busy);
+            await DeleteService.DeleteAsync(node.FullPath, node.IsDirectory, mode);
+
+            _scanner.RemoveNode(node);
+            _deleteBusy = false;
+            CloseDeleteDialog();
+            RefreshLevel();
+            SetStatus((mode == DeleteMode.Recycle ? "已移入回收站：" : "已永久删除：") + node.Name, StatusKind.Ok);
+        }
+        catch (OperationCanceledException)
+        {
+            SetStatus("已取消删除", StatusKind.Ok);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("删除失败：" + ex.Message, StatusKind.Error);
+        }
+        finally
+        {
+            _deleteBusy = false;
+            DeleteCancelButton.IsEnabled = true;
+            if (DeleteOverlay.IsVisible)
+            {
+                DeleteRecycleButton.IsEnabled = DeleteRecycleButton.IsVisible;
+                DeletePermanentButton.IsEnabled = DeletePermanentCheck.IsChecked == true;
+            }
+        }
+    }
+
+    private void RefreshLevel()
+    {
+        var node = _current;
+        if (node == null) return;
+
+        var items = node.Children
+            .Concat(node.Files)
+            .OrderByDescending(TreemapControl.DisplaySize)
+            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        Map.SetLevel(node, items);
+        UpdateChrome();
+        UpdateInsights();
+        Map.Refresh();
     }
 
     private void Reveal(DiskNode node)
