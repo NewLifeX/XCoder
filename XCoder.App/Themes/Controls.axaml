@@ -2,6 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 工作台外壳的控件样式；工具窗口内部的既有样式不受影响 -->
 
+    <!-- 界面字体：按语言动态切换 CJK 回退字体，避免繁体/日文/韩文落到简体字形 -->
+    <Style Selector="TemplatedControl">
+        <Setter Property="FontFamily" Value="{DynamicResource FontUI}" />
+    </Style>
+    <Style Selector="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource FontUI}" />
+    </Style>
+
     <!-- 基础控件皮肤：让工具页的按钮、输入框、下拉框与外壳保持同一套圆角与焦点态 -->
     <Style Selector="Button">
         <Setter Property="MinHeight" Value="32" />

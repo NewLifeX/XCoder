@@ -23,4 +23,28 @@ public static class FontOptions
             ["Consolas"] = new(MonoFallback),
         },
     };
+
+    /// <summary>按界面语言选择 UI 字体回退链</summary>
+    /// <param name="language">语言代码，如 zh-CN / zh-TW / ja-JP</param>
+    /// <returns>以 Inter 为拉丁字体、按语言选择 CJK 字体的回退链</returns>
+    public static String GetUiFontFamily(String language) => language switch
+    {
+        "zh-TW" => "Inter, Microsoft JhengHei UI, Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, Noto Sans TC",
+        "zh-CN" => "Inter, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, Noto Sans SC",
+        "ja-JP" => "Inter, Yu Gothic UI, Yu Gothic, Hiragino Sans, Noto Sans CJK JP, Noto Sans JP",
+        "ko-KR" => "Inter, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, Noto Sans KR",
+        "ar-SA" => "Inter, Segoe UI, Tahoma, Noto Sans Arabic",
+        _ => "Inter, Segoe UI",
+    };
+
+    /// <summary>按界面语言选择等宽字体回退链</summary>
+    /// <param name="language">语言代码，如 zh-CN / zh-TW / ja-JP</param>
+    /// <returns>等宽字体链；CJK 回退字体与界面语言一致</returns>
+    public static String GetMonoFallback(String language) => language switch
+    {
+        "zh-TW" => "Cascadia Code, JetBrains Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Noto Sans Mono, Noto Sans Mono CJK TC, Microsoft JhengHei UI, PingFang TC",
+        "ja-JP" => "Cascadia Code, JetBrains Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Noto Sans Mono, Noto Sans Mono CJK JP, Yu Gothic UI, Hiragino Sans",
+        "ko-KR" => "Cascadia Code, JetBrains Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Noto Sans Mono, Noto Sans Mono CJK KR, Malgun Gothic, Apple SD Gothic Neo",
+        _ => MonoFallback,
+    };
 }

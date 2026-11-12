@@ -71,6 +71,9 @@
     <SolidColorBrush x:Key="ConsoleSelection" Color="#1E4C7A" />
     <SolidColorBrush x:Key="ConsoleMuted" Color="#7C8FA6" />
 
+    <!-- 界面字体回退链：拉丁用 Inter，CJK 按界面语言在运行时切换简繁/日/韩字体 -->
+    <FontFamily x:Key="FontUI">Inter, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, Noto Sans SC</FontFamily>
+
     <!-- 等宽字体回退链：优先设计稿字体，缺失时逐级回退到跨平台等宽字体与中文回退 -->
     <FontFamily x:Key="FontMono">Cascadia Code, JetBrains Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Noto Sans Mono, Noto Sans Mono CJK SC, Microsoft YaHei UI, PingFang SC</FontFamily>
 

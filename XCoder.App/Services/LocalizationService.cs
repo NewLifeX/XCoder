@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Avalonia.Media;
 using Avalonia.Threading;
 using NewLife;
 using NewLife.Log;
@@ -151,6 +152,7 @@ public static class LocalizationService
         }
 
         _preference = preference;
+        ApplyFontResources();
 
         if (save)
         {
@@ -314,6 +316,15 @@ public static class LocalizationService
         }
 
         return text;
+    }
+
+    private static void ApplyFontResources()
+    {
+        var app = Avalonia.Application.Current;
+        if (app == null) return;
+
+        app.Resources["FontUI"] = new FontFamily(FontOptions.GetUiFontFamily(Language));
+        app.Resources["FontMono"] = new FontFamily(FontOptions.GetMonoFallback(Language));
     }
 
     private static void RestoreSystemCulture()

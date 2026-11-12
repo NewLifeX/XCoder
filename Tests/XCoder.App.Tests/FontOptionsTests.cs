@@ -24,6 +24,19 @@ public class FontOptionsTests
     }
 
     [Fact]
+    [DisplayName("界面与等宽字体按语言选择 CJK 回退")]
+    public void LanguageFonts_UseMatchingCjkFamilies()
+    {
+        Assert.Contains("Microsoft YaHei UI", new FontFamily(FontOptions.GetUiFontFamily("zh-CN")).FamilyNames);
+        Assert.Contains("Microsoft JhengHei UI", new FontFamily(FontOptions.GetUiFontFamily("zh-TW")).FamilyNames);
+        Assert.Contains("Yu Gothic UI", new FontFamily(FontOptions.GetUiFontFamily("ja-JP")).FamilyNames);
+        Assert.Contains("Malgun Gothic", new FontFamily(FontOptions.GetUiFontFamily("ko-KR")).FamilyNames);
+
+        Assert.Contains("Noto Sans Mono CJK TC", new FontFamily(FontOptions.GetMonoFallback("zh-TW")).FamilyNames);
+        Assert.Contains("Malgun Gothic", new FontFamily(FontOptions.GetMonoFallback("ko-KR")).FamilyNames);
+    }
+
+    [Fact]
     [DisplayName("字体管理器把缺失的 Consolas 映射到等宽回退链")]
     public void Create_MapsConsolasToMonoFallback()
     {
