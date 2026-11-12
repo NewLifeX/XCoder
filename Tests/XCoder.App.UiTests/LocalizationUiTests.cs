@@ -79,25 +79,30 @@ public class LocalizationUiTests
         {
             await UiSession.Run(() =>
             {
-                LocalizationService.Apply("zh-TW", false);
-
-                var font = Avalonia.Application.Current!.Resources["FontUI"] as Avalonia.Media.FontFamily;
-                Assert.NotNull(font);
-                Assert.Contains("Microsoft JhengHei UI", font!.FamilyNames);
+                LocalizationService.Apply("zh-CN", false);
 
                 var view = new SettingsToolView();
                 var window = new Window { Content = view };
                 window.Show();
                 var titleFont = view.FindControl<TextBlock>("TitleText")?.FontFamily;
                 var quickFont = view.FindControl<TextBox>("QuickBox")?.FontFamily;
-                Assert.Contains("Microsoft JhengHei UI", titleFont!.FamilyNames);
+                Assert.Contains("Microsoft YaHei UI", titleFont!.FamilyNames);
                 Assert.Contains("Cascadia Code", quickFont!.FamilyNames);
-                window.Close();
+
+                LocalizationService.Apply("zh-TW", false);
+                titleFont = view.FindControl<TextBlock>("TitleText")?.FontFamily;
+                Assert.Contains("Microsoft JhengHei UI", titleFont!.FamilyNames);
+                var font = Avalonia.Application.Current!.Resources["FontUI"] as Avalonia.Media.FontFamily;
+                Assert.NotNull(font);
+                Assert.Contains("Microsoft JhengHei UI", font!.FamilyNames);
 
                 LocalizationService.Apply("zh-CN", false);
+                titleFont = view.FindControl<TextBlock>("TitleText")?.FontFamily;
+                Assert.Contains("Microsoft YaHei UI", titleFont!.FamilyNames);
                 font = Avalonia.Application.Current!.Resources["FontUI"] as Avalonia.Media.FontFamily;
                 Assert.NotNull(font);
                 Assert.Contains("Microsoft YaHei UI", font!.FamilyNames);
+                window.Close();
             });
         }
         finally
