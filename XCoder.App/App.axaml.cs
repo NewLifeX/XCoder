@@ -29,6 +29,7 @@ public partial class App : Application
             AppPaths.EnsureCreated();
             ThemeService.Initialize();
             LocalizationService.Initialize();
+            SystemAppearance.Initialize();
 
             desktop.MainWindow = new ShellWindow();
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
