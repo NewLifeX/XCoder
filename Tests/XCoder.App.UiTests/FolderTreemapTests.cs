@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -53,6 +54,44 @@ public class FolderTreemapTests
         {
             Directory.Delete(root, true);
         }
+    }
+
+    [Fact]
+    [DisplayName("零碎项目合并成的“其他”方块参与渲染并可命中")]
+    public async Task OtherTile_IsRenderedAndHitTestable()
+    {
+        await UiSession.Run(() =>
+        {
+            var parent = DiskNode.CreateDirectory("root", Path.Combine(Path.GetTempPath(), "xcoder-other"), null);
+            var items = new List<DiskNode>
+            {
+                DiskNode.CreateFile("big.bin", Path.Combine(parent.FullPath, "big.bin"), 1000, FileCategory.Video, parent),
+            };
+            for (var i = 0; i < 200; i++)
+            {
+                items.Add(DiskNode.CreateFile("s" + i + ".tmp", Path.Combine(parent.FullPath, "s" + i + ".tmp"), 1, FileCategory.Other, parent));
+            }
+
+            var map = new TreemapControl();
+            var window = new Window { Width = 900, Height = 600, Content = map };
+            window.Show();
+            try
+            {
+                map.SetLevel(parent, items);
+
+                var other = map.Tiles.SingleOrDefault(e => e.IsOther);
+                Assert.True(other != default, $"tiles={map.Tiles.Count}, bounds={map.Bounds.Width}x{map.Bounds.Height}");
+                Assert.True(other.Bounds.Width * other.Bounds.Height > 0);
+
+                var hit = map.HitTest(other.Bounds.Center);
+                Assert.NotNull(hit);
+                Assert.True(hit!.IsOther);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
     }
 
     [Fact]

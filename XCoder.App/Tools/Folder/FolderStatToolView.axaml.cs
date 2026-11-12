@@ -508,7 +508,15 @@ public partial class FolderStatToolView : UserControl
     {
         TopFilesPanel.Children.Clear();
 
-        var files = _scanner.Summary.GetLargestFiles(8);
+        // 正在统计的当前根直接读实时汇总；已完成目录读节点自身记录，不受汇总清空影响
+        IReadOnlyList<FileStat> files;
+        var summary = _scanner.Summary;
+        if (_current == null)
+            files = [];
+        else if (ReferenceEquals(_scanner.SummaryRoot, _current) && summary.GetLargestFiles(8) is { Count: > 0 } top)
+            files = top;
+        else
+            files = _current.GetLargestFiles(8);
         if (files.Count == 0)
         {
             TopFilesPanel.Children.Add(new TextBlock
@@ -1244,9 +1252,9 @@ public partial class FolderStatToolView : UserControl
         try
         {
             FolderStatResult result;
-            if (ReferenceEquals(_scanner.SummaryRoot, node))
+            var summary = _scanner.Summary;
+            if (ReferenceEquals(_scanner.SummaryRoot, node) && summary.GetExtensions().Count > 0)
             {
-                var summary = _scanner.Summary;
                 result = new FolderStatResult(
                     node.FullPath,
                     node.FileCount,

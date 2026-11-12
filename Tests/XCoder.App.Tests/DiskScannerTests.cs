@@ -179,6 +179,44 @@ public class DiskScannerTests : IDisposable
     }
 
     [Fact]
+    [DisplayName("进入已完成目录后仍能列出子树最大文件")]
+    public async Task LargestFiles_PerNode_SurviveCompletedNavigation()
+    {
+        var root = CreateTempTree();
+        using var scanner = CreateScanner();
+        try
+        {
+            var volume = await LoadVolumeAsync(scanner, root);
+            await scanner.ScanAsync(volume, 4);
+
+            var volumeTop = volume.GetLargestFiles();
+            Assert.Equal(3, volumeTop.Count);
+            Assert.EndsWith("a.txt", volumeTop[0].Path);
+            Assert.Equal(100, volumeTop[0].Size);
+            Assert.EndsWith("b.log", volumeTop[1].Path);
+            Assert.EndsWith("c.bin", volumeTop[2].Path);
+            Assert.Equal(25, volumeTop[2].Size);
+
+            // 界面进入已完成的子目录：LoadLevel 重新枚举后，扫描器对已完成节点直接返回，
+            // 最大文件必须仍然来自节点自身记录，而不是被清空的本轮扫描汇总
+            var sub = volume.Children.First(e => e.Name == "sub");
+            await scanner.LoadLevelAsync(sub);
+            await scanner.ScanAsync(sub);
+            Assert.True(sub.IsComplete);
+
+            var subTop = sub.GetLargestFiles();
+            var only = Assert.Single(subTop);
+            Assert.EndsWith("c.bin", only.Path);
+            Assert.Equal(25, only.Size);
+            Assert.Empty(volume.Children.First(e => e.Name == "empty").GetLargestFiles());
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
     [DisplayName("取消令牌立即生效")]
     public async Task LoadLevel_CanceledToken_Throws()
     {

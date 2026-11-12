@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Folder;
 
@@ -47,6 +48,7 @@ public sealed class TreemapControl : Control
     private Point _pointer;
     private Size _layoutSize;
     private Double _parentSize;
+    private Double _otherSize;
     private Boolean _frameScheduled;
     private ThemeVariant? _theme;
     private IBrush? _veil;
@@ -230,10 +232,16 @@ public sealed class TreemapControl : Control
         var next = new List<TileVisual>(layout.Count);
         foreach (var tile in layout)
         {
+            // 零碎项目合并成的“其他”没有对应节点，补一个虚拟节点参与渲染与命中测试
+            if (tile.IsOther && !byKey.ContainsKey(TreemapLayout.OtherKey))
+                byKey[TreemapLayout.OtherKey] = DiskNode.CreateOther(
+                    LocalizationService.Format("Other {0} items", tile.Count), (Int64)_otherSize, tile.Count);
+
             if (!byKey.TryGetValue(tile.Key, out var node)) continue;
 
             if (old.Remove(tile.Key, out var visual))
             {
+                visual.Node = node;
                 visual.From = visual.Current;
                 visual.To = tile.Bounds;
                 visual.Start = now;
@@ -260,6 +268,9 @@ public sealed class TreemapControl : Control
                 });
             }
         }
+
+        // “其他”节点每次重建都会换实例，悬停对象需要指向新实例
+        if (_hover is { IsOther: true } && byKey.TryGetValue(TreemapLayout.OtherKey, out var hoverOther)) _hover = hoverOther;
 
         // 旧的全部淡出
         foreach (var visual in old.Values)
@@ -361,12 +372,28 @@ public sealed class TreemapControl : Control
             }
         }
 
-        return TreemapLayout.Arrange(
+        var tiles = TreemapLayout.Arrange(
             items,
             new Rect(0, 0, size.Width, size.Height),
             gap: 3,
             minRatio: 0.003,
             maxTiles: 96).ToList();
+
+        // 布局权重在“待统计目录按份额占位”时并不等于字节数，合并项按真实展示大小另算
+        _otherSize = 0;
+        if (tiles.Exists(static e => e.IsOther))
+        {
+            var kept = new HashSet<String>(tiles.Where(e => !e.IsOther).Select(e => e.Key), StringComparer.Ordinal);
+            foreach (var node in _items)
+            {
+                if (kept.Contains(node.FullPath)) continue;
+
+                var display = DisplaySize(node);
+                if (display > 0) _otherSize += display;
+            }
+        }
+
+        return tiles;
     }
     #endregion
 
@@ -502,7 +529,7 @@ public sealed class TreemapControl : Control
         }
 
         // 只有空间足够时才显示状态徽标，避免压住名称
-        var showBadge = (scanning || cached || isFile) && rect.Width > 140 && rect.Height > 40;
+        var showBadge = !node.IsOther && (scanning || cached || isFile) && rect.Width > 140 && rect.Height > 40;
         var nameSize = rect.Width > 240 && rect.Height > 110 ? 14.0 : 12.5;
         var nameWidth = rect.Right - pad - textX - (showBadge ? 72 : 0);
         var name = GetText(item, "name", node.Name, nameSize, FontWeight.SemiBold, Brush("TextPrimary"), nameWidth);
@@ -514,13 +541,15 @@ public sealed class TreemapControl : Control
             {
                 var shown = DisplaySize(node);
                 var percent = _parentSize > 0 ? Math.Round(shown / _parentSize * 100) : 0;
-                var metaText = isFile
-                    ? $"文件 · {FolderScanner.FormatSize(node.Size)} · {FileCategoryHelper.GetName(node.DominantCategory)}"
-                    : cached
-                        ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 缓存"
-                        : scanning
-                            ? node.Size > 0 ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 统计中" : "目录 · 统计中…"
-                            : $"目录 · {FolderScanner.FormatSize((Int64)shown)} · {percent:0}%";
+                var metaText = node.IsOther
+                    ? FolderScanner.FormatSize(node.Size)
+                    : isFile
+                        ? $"文件 · {FolderScanner.FormatSize(node.Size)} · {FileCategoryHelper.GetName(node.DominantCategory)}"
+                        : cached
+                            ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 缓存"
+                            : scanning
+                                ? node.Size > 0 ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 统计中" : "目录 · 统计中…"
+                                : $"目录 · {FolderScanner.FormatSize((Int64)shown)} · {percent:0}%";
                 var meta = GetText(item, "meta", metaText, 11, FontWeight.Normal, Brush("TextSecondary"), rect.Right - pad - textX);
                 if (meta != null) context.DrawText(meta, new Point(textX, rect.Y + 10 + name.Height));
             }
@@ -761,13 +790,17 @@ public sealed class TreemapControl : Control
         var state = node.IsCachePending ? " · 缓存复核" : node.IsPending ? node.Size > 0 ? " · 统计中" : " · 统计中…" : "";
         var meta = isVolume
             ? $"容量 {FolderScanner.FormatSize(node.TotalCapacity)} · 已用 {FolderScanner.FormatSize(node.UsedSize)}（{percent:0}%）"
-            : node.IsDirectory
-                ? $"{FolderScanner.FormatSize((Int64)size)} · 目录 · 占本层 {percent:0}%{state}"
-                : $"{FolderScanner.FormatSize((Int64)size)} · 文件 · {FileCategoryHelper.GetName(node.DominantCategory)}";
+            : node.IsOther
+                ? $"{FolderScanner.FormatSize((Int64)size)} · 合并的零碎项目"
+                : node.IsDirectory
+                    ? $"{FolderScanner.FormatSize((Int64)size)} · 目录 · 占本层 {percent:0}%{state}"
+                    : $"{FolderScanner.FormatSize((Int64)size)} · 文件 · {FileCategoryHelper.GetName(node.DominantCategory)}";
         lines.Add(NewText(meta, 11, FontWeight.Normal, Brush("TextSecondary"), maxWidth));
 
-        var hint = node.IsDirectory ? node.FullPath : node.FullPath;
-        lines.Add(NewText(hint, 10, FontWeight.Normal, Brush("TextTertiary"), maxWidth));
+        if (!node.IsOther)
+        {
+            lines.Add(NewText(node.FullPath, 10, FontWeight.Normal, Brush("TextTertiary"), maxWidth));
+        }
 
         _tooltipLines = [.. lines];
     }
@@ -955,7 +988,7 @@ public sealed class TreemapControl : Control
 
         var point = e.GetCurrentPoint(this);
         var node = HitTest(point.Position);
-        if (node == null) return;
+        if (node == null || node.IsOther) return;
 
         if (point.Properties.IsRightButtonPressed)
         {

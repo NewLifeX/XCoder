@@ -398,6 +398,7 @@ public sealed class DiskScanner : IDisposable
         var dirs = node.IsDirectory ? node.DirCount + 1 : 0;
         var categories = node.GetCategorySizes();
         if (!node.RemoveFromParent()) return false;
+        if (!node.IsDirectory) node.Parent?.RemoveTopFile(node.Name);
 
         if (cache != null)
         {
@@ -551,6 +552,7 @@ public sealed class DiskScanner : IDisposable
     private LevelScan Enumerate(DiskNode dir, DiskScanSummary? summary, Boolean materialize, CancellationToken token)
     {
         var result = new LevelScan();
+        dir.ResetTopFiles();
         try
         {
             var enumerable = new FileSystemEnumerable<Entry>(
@@ -585,6 +587,7 @@ public sealed class DiskScanner : IDisposable
                 result.FileCount++;
                 result.Categories[(Int32)category] += entry.Size;
                 summary?.AddFile(entry.Path, entry.Size);
+                dir.AddTopFile(entry.Name, entry.Size);
 
                 if (materialize) result.Files.Add(new FileEntry(entry.Name, entry.Path, entry.Size, category));
             }

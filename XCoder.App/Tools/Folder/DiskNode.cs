@@ -1,13 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using NewLife;
 
 namespace NewLife.XCoder.Tools.Folder;
 
+/// <summary>目录直属文件条目</summary>
+/// <param name="Name">文件名（不含目录）</param>
+/// <param name="Size">字节数</param>
+public readonly record struct TopFile(String Name, Int64 Size);
+
 /// <summary>磁盘节点：目录（含卷与“此电脑”）或当前层的文件</summary>
 /// <remarks>
-/// 扫描树只长期保留目录节点，文件节点仅在当前显示层物化，离开后释放。
+/// 扫描树只长期保留目录节点，文件节点仅在当前显示层物化，离开后释放；
+/// 每个目录额外保留直属的最大若干文件名与大小（<see cref="TopFiles"/>），用于汇总层级最大文件而不保留全部文件节点。
 /// 大小与计数允许后台线程用 <see cref="Interlocked"/> 累加，界面线程直接读取。
 /// </remarks>
 public sealed class DiskNode
@@ -29,6 +37,11 @@ public sealed class DiskNode
     private Int32 _pending;
     private List<DiskNode>? _children;
     private List<DiskNode>? _files;
+    private readonly Object _topLock = new();
+    private TopFile[] _topFiles = [];
+
+    /// <summary>每个目录保留的直属最大文件数</summary>
+    public const Int32 TopFileLimit = 8;
 
     /// <summary>名称</summary>
     public String Name { get; }
@@ -44,6 +57,9 @@ public sealed class DiskNode
 
     /// <summary>是否为磁盘卷</summary>
     public Boolean IsVolume { get; init; }
+
+    /// <summary>是否为树图合并的“其他”项（虚拟节点，不对应磁盘条目）</summary>
+    public Boolean IsOther { get; init; }
 
     /// <summary>父节点</summary>
     public DiskNode? Parent { get; }
@@ -208,6 +224,26 @@ public sealed class DiskNode
         return node;
     }
 
+    /// <summary>创建树图合并的“其他”节点（虚拟节点，仅用于显示）</summary>
+    /// <param name="name">显示名称，通常为“其他 N 项”</param>
+    /// <param name="size">合并后的总字节数</param>
+    /// <param name="count">合并的条目数</param>
+    public static DiskNode CreateOther(String name, Int64 size, Int32 count)
+    {
+        var node = new DiskNode(name, TreemapLayout.OtherKey, null, false, false)
+        {
+            IsOther = true,
+        };
+        node._ownSize = Math.Max(0, size);
+        node._size = Math.Max(0, size);
+        node._fileCount = count;
+        node._categories[(Int32)FileCategory.Other] = Math.Max(0, size);
+        node._isLoaded = 1;
+        node._complete = 1;
+        node._hasStats = 1;
+        return node;
+    }
+
     /// <summary>创建磁盘卷节点</summary>
     /// <param name="drive">驱动器信息</param>
     /// <param name="parent">父节点</param>
@@ -350,6 +386,97 @@ public sealed class DiskNode
         return result;
     }
 
+    /// <summary>目录直属的最大文件（按大小倒序，最多 <see cref="TopFileLimit"/> 个）</summary>
+    public IReadOnlyList<TopFile> TopFiles => Volatile.Read(ref _topFiles);
+
+    /// <summary>清空直属文件记录，重新枚举本层前调用</summary>
+    internal void ResetTopFiles() => Volatile.Write(ref _topFiles, []);
+
+    /// <summary>记录一个直属文件，只保留最大的若干个</summary>
+    /// <param name="name">文件名</param>
+    /// <param name="size">字节数</param>
+    internal void AddTopFile(String name, Int64 size)
+    {
+        lock (_topLock)
+        {
+            var current = _topFiles;
+            if (current.Length >= TopFileLimit && size <= current[^1].Size) return;
+
+            var next = new TopFile[Math.Min(current.Length + 1, TopFileLimit)];
+            var index = 0;
+            var inserted = false;
+            foreach (var item in current)
+            {
+                if (index >= next.Length) break;
+                if (!inserted && size > item.Size)
+                {
+                    next[index++] = new TopFile(name, size);
+                    inserted = true;
+                }
+                if (index < next.Length) next[index++] = item;
+            }
+            if (!inserted && index < next.Length) next[index] = new TopFile(name, size);
+
+            Volatile.Write(ref _topFiles, next);
+        }
+    }
+
+    /// <summary>移除一个直属文件记录（删除后同步显示）</summary>
+    /// <param name="name">文件名</param>
+    internal void RemoveTopFile(String name)
+    {
+        lock (_topLock)
+        {
+            var current = _topFiles;
+            var index = Array.FindIndex(current, e => String.Equals(e.Name, name, StringComparison.Ordinal));
+            if (index < 0) return;
+
+            var next = new TopFile[current.Length - 1];
+            Array.Copy(current, 0, next, 0, index);
+            Array.Copy(current, index + 1, next, index, current.Length - index - 1);
+            Volatile.Write(ref _topFiles, next);
+        }
+    }
+
+    /// <summary>汇总子树内最大的若干文件</summary>
+    /// <param name="top">返回数量</param>
+    /// <returns>按大小倒序的文件列表，路径为完整路径；没有文件时返回空列表</returns>
+    /// <remarks>
+    /// 每个目录只保留直属的最大 <see cref="TopFileLimit"/> 个文件；
+    /// 某个文件若不在其所在目录的前若干名，就不可能进入整棵子树的前若干名，因此合并结果准确。
+    /// </remarks>
+    public IReadOnlyList<FileStat> GetLargestFiles(Int32 top = 20)
+    {
+        if (top <= 0) return [];
+
+        var heap = new PriorityQueue<(DiskNode Dir, TopFile File), Int64>();
+        var stack = new Stack<DiskNode>();
+        stack.Push(this);
+        while (stack.Count > 0)
+        {
+            var dir = stack.Pop();
+            foreach (var file in dir.TopFiles)
+            {
+                if (heap.Count < top)
+                {
+                    heap.Enqueue((dir, file), file.Size);
+                }
+                else if (heap.TryPeek(out _, out var min) && file.Size > min)
+                {
+                    heap.Dequeue();
+                    heap.Enqueue((dir, file), file.Size);
+                }
+            }
+
+            foreach (var child in dir.Children) stack.Push(child);
+        }
+
+        return heap.UnorderedItems
+            .Select(e => new FileStat(Path.Combine(e.Element.Dir.FullPath, e.Element.File.Name), e.Element.File.Size))
+            .OrderByDescending(e => e.Size)
+            .ToList();
+    }
+
     /// <summary>标记本层已枚举并入统计</summary>
     /// <param name="files">文件节点，未物化时为 null</param>
     /// <param name="children">子目录节点</param>
@@ -455,6 +582,7 @@ public sealed class DiskNode
         Volatile.Write(ref _pending, 0);
         Volatile.Write(ref _children, (List<DiskNode>?)null);
         Volatile.Write(ref _files, (List<DiskNode>?)null);
+        Volatile.Write(ref _topFiles, []);
 
         var categories = new Int64[_categories.Length];
         for (var i = 0; i < categories.Length; i++)
