@@ -71,14 +71,35 @@ public static class LocalizationService
         _systemLanguage = Localization.NormalizeCulture(culture.Name) ?? (culture.Name.IsNullOrEmpty() ? "en-US" : culture.Name);
     }
 
-    /// <summary>语言代码的本地名称</summary>
+    /// <summary>语言代码的自称</summary>
     /// <param name="code">语言代码，如 zh-CN</param>
-    /// <returns>本地名称；未知代码原样返回</returns>
+    /// <returns>自称；未知代码原样返回</returns>
     public static String Name(String code)
     {
         if (code.IsNullOrEmpty()) return "";
 
         return _infos.TryGetValue(code, out var info) && !info.NativeName.IsNullOrEmpty() ? info.NativeName : code;
+    }
+
+    /// <summary>语言代码在当前界面语言下的名称</summary>
+    /// <param name="code">语言代码，如 zh-CN</param>
+    /// <returns>当前界面语言下的名称；无法解析时回退自称</returns>
+    public static String DisplayName(String code)
+    {
+        if (code.IsNullOrEmpty()) return "";
+
+        try
+        {
+            return CultureInfo.GetCultureInfo(code).DisplayName;
+        }
+        catch (CultureNotFoundException)
+        {
+            return Name(code);
+        }
+        catch (ArgumentException)
+        {
+            return Name(code);
+        }
     }
 
     /// <summary>启动时加载语言偏好</summary>
@@ -124,6 +145,7 @@ public static class LocalizationService
             if (code.IsNullOrEmpty()) return false;
 
             Localization.SetLanguage(code);
+            SetCurrentCulture(code);
             preference = code;
             effective = code;
         }
@@ -297,8 +319,11 @@ public static class LocalizationService
     private static void RestoreSystemCulture()
     {
         var code = SystemLanguage;
-        if (code.IsNullOrEmpty()) return;
+        if (!code.IsNullOrEmpty()) SetCurrentCulture(code);
+    }
 
+    private static void SetCurrentCulture(String code)
+    {
         try
         {
             var culture = new CultureInfo(code);

@@ -322,6 +322,44 @@ public class LocalizationServiceTests
     }
 
     [Fact]
+    [DisplayName("显式语言同步当前 UI 语言")]
+    public void Apply_Explicit_SetsCurrentUICulture()
+    {
+        var old = LocalizationService.Preference;
+        try
+        {
+            Assert.True(LocalizationService.Apply("zh-TW", false));
+            Assert.Equal("zh-TW", CultureInfo.CurrentUICulture.Name);
+
+            Assert.True(LocalizationService.Apply("zh-CN", false));
+            Assert.Equal("zh-CN", CultureInfo.CurrentUICulture.Name);
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("语言名称按当前界面语言显示")]
+    public void DisplayName_FollowsCurrentLanguage()
+    {
+        var old = LocalizationService.Preference;
+        try
+        {
+            Assert.True(LocalizationService.Apply("zh-CN", false));
+            Assert.NotEqual("繁體中文", LocalizationService.DisplayName("zh-TW"));
+
+            Assert.True(LocalizationService.Apply("zh-TW", false));
+            Assert.NotEqual("简体中文", LocalizationService.DisplayName("zh-CN"));
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
     [DisplayName("语言切换会通知订阅者")]
     public void Apply_RaisesChanged()
     {

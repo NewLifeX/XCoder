@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -15,9 +16,11 @@ namespace NewLife.XCoder.Tools.Settings;
 public partial class SettingsToolView : UserControl
 {
     private readonly List<String> _languageCodes = [LocalizationService.Auto, .. LocalizationService.Languages];
+    private readonly ObservableCollection<String> _languageNames = [];
     private UpdateManifest? _update;
     private Boolean _loadingShell;
     private Boolean _loadingLanguage;
+    private Boolean _refreshingLocalizedState;
     private Boolean _localizationSubscribed;
     private String _downloadedPath = "";
 
@@ -67,7 +70,12 @@ public partial class SettingsToolView : UserControl
         };
 
         SubscribeLocalization();
-        AttachedToVisualTree += (_, _) => SubscribeLocalization();
+        AttachedToVisualTree += (_, _) =>
+        {
+            // 视图在后台时可能错过语言切换，重新显示时统一刷新一次
+            SubscribeLocalization();
+            RefreshLocalizedState();
+        };
         DetachedFromVisualTree += (_, _) => UnsubscribeLocalization();
     }
 
@@ -97,11 +105,25 @@ public partial class SettingsToolView : UserControl
             foreach (var code in codes)
             {
                 names.Add(code == LocalizationService.Auto
-                    ? LocalizationService.Format("Follow system ({0})", LocalizationService.Name(LocalizationService.AutoLanguage))
-                    : $"{LocalizationService.Name(code)}（{code}）");
+                    ? LocalizationService.Format("Follow system ({0})", LocalizationService.DisplayName(LocalizationService.AutoLanguage))
+                    : $"{LocalizationService.DisplayName(code)}（{code}）");
             }
 
-            LanguageBox.ItemsSource = names;
+            // 原地更新条目，避免替换 ItemsSource 触发 ComboBox 重选并反噬语言切换
+            if (LanguageBox.ItemsSource == null) LanguageBox.ItemsSource = _languageNames;
+            if (_languageNames.Count == names.Count)
+            {
+                for (var i = 0; i < names.Count; i++)
+                {
+                    if (_languageNames[i] != names[i]) _languageNames[i] = names[i];
+                }
+            }
+            else
+            {
+                _languageNames.Clear();
+                foreach (var name in names) _languageNames.Add(name);
+            }
+
             var index = codes.IndexOf(LocalizationService.Preference);
             LanguageBox.SelectedIndex = index >= 0 ? index : 0;
         }
@@ -113,7 +135,7 @@ public partial class SettingsToolView : UserControl
 
     private void OnLanguageSelectionChanged(Object? sender, SelectionChangedEventArgs e)
     {
-        if (_loadingLanguage) return;
+        if (_loadingLanguage || _refreshingLocalizedState) return;
 
         var index = LanguageBox.SelectedIndex;
         if (index < 0 || index >= _languageCodes.Count) return;
@@ -136,11 +158,26 @@ public partial class SettingsToolView : UserControl
             return;
         }
 
-        RefreshLanguageBox();
-        RefreshTexts();
-        RefreshCredentials();
-        RefreshQuickTools();
-        RefreshShellPreference();
+        RefreshLocalizedState();
+    }
+
+    private void RefreshLocalizedState()
+    {
+        if (_refreshingLocalizedState) return;
+
+        _refreshingLocalizedState = true;
+        try
+        {
+            RefreshLanguageBox();
+            RefreshTexts();
+            RefreshCredentials();
+            RefreshQuickTools();
+            RefreshShellPreference();
+        }
+        finally
+        {
+            _refreshingLocalizedState = false;
+        }
     }
 
     private void RefreshCredentials()

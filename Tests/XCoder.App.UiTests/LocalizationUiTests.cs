@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using NewLife.XCoder.Services;
 using NewLife.XCoder.Shell;
 using NewLife.XCoder.Tools.Platform;
+using NewLife.XCoder.Tools.Settings;
 using NewLife.XCoder.Tools.Symmetric;
 using Xunit;
 
@@ -30,6 +31,70 @@ public class LocalizationUiTests
 
                 Assert.NotNull(title);
                 Assert.Equal("대칭 암호화", title!.Text);
+            });
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("设置页在后台错过语言切换后重新显示会刷新")]
+    public async Task SettingsView_RefreshAfterReattach()
+    {
+        var old = LocalizationService.Preference;
+        try
+        {
+            await UiSession.Run(() =>
+            {
+                var view = new SettingsToolView();
+                var window = new Window { Content = view };
+                window.Show();
+
+                LocalizationService.Apply("zh-TW", false);
+                var label = view.FindControl<TextBlock>("LanguageText");
+                Assert.Equal("繁體中文", label!.Text);
+
+                window.Content = null;
+                LocalizationService.Apply("zh-CN", false);
+                window.Content = view;
+
+                Assert.Equal("简体中文", label!.Text);
+                window.Close();
+            });
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("语言下拉按当前界面语言显示名称")]
+    public async Task LanguageOptions_UseCurrentLanguageNames()
+    {
+        var old = LocalizationService.Preference;
+        try
+        {
+            await UiSession.Run(() =>
+            {
+                LocalizationService.Apply("zh-CN", false);
+
+                var view = new SettingsToolView();
+                var box = view.FindControl<ComboBox>("LanguageBox");
+
+                Assert.NotNull(box);
+                var items = box!.Items.Cast<Object>().Select(e => e?.ToString() ?? "").ToList();
+                Assert.DoesNotContain("繁體中文", items);
+                Assert.Contains(items, e => e.Contains("zh-TW"));
+
+                LocalizationService.Apply("zh-TW", false);
+                view = new SettingsToolView();
+                box = view.FindControl<ComboBox>("LanguageBox");
+                items = box!.Items.Cast<Object>().Select(e => e?.ToString() ?? "").ToList();
+                Assert.DoesNotContain("简体中文", items);
+                Assert.Contains(items, e => e.Contains("zh-CN"));
             });
         }
         finally
