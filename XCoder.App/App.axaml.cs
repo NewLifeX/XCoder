@@ -112,6 +112,8 @@ public partial class App : Application
         if (items[3] is NativeMenuItem exit) exit.Header = LocalizationService.T("Exit");
     }
 
+    private void OnTrayClicked(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(ShowMainWindow);
+
     private void OnTrayShow(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(ShowMainWindow);
 
     private void OnTraySettings(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>

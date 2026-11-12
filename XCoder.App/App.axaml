@@ -17,7 +17,7 @@
     </Application.Styles>
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon Icon="/Assets/leaf.ico" ToolTipText="{loc:Tr 'XCoder'}">
+            <TrayIcon Icon="/Assets/leaf.ico" ToolTipText="{loc:Tr 'XCoder'}" Clicked="OnTrayClicked">
                 <TrayIcon.Menu>
                     <NativeMenu>
                         <NativeMenuItem Header="{loc:Tr 'Show main window'}" Click="OnTrayShow" />
