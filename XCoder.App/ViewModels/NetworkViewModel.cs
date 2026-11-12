@@ -4,7 +4,6 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
@@ -13,7 +12,7 @@ using NewLife.Log;
 using NewLife.Net;
 using NewLife.Threading;
 using NewLife.XCoder.Tools.Net;
-
+using NewLife.XCoder.Models;
 using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.ViewModels;
@@ -213,11 +212,11 @@ public partial class NetworkViewModel : ObservableObject
 
             if (!_client.Open())
             {
-                WriteLog("连接失败");
+                WriteLog("连接失败", LogKind.Error);
                 return;
             }
 
-            WriteLog("已连接服务器");
+            WriteLog("已连接服务器", LogKind.System);
         }
         else if (_server != null)
         {
@@ -233,7 +232,7 @@ public partial class NetworkViewModel : ObservableObject
 
             _server.Start();
 
-            WriteLog($"正在监听 {port}");
+            WriteLog($"正在监听 {port}", LogKind.System);
         }
 
         IsConnected = true;
@@ -248,12 +247,12 @@ public partial class NetworkViewModel : ObservableObject
         {
             _client.Dispose();
             _client = null;
-            WriteLog("关闭连接");
+            WriteLog("关闭连接", LogKind.System);
         }
 
         if (_server != null)
         {
-            WriteLog($"停止监听 {_server.Port}");
+            WriteLog($"停止监听 {_server.Port}", LogKind.System);
             _server.Dispose();
             _server = null;
         }
@@ -298,7 +297,7 @@ public partial class NetworkViewModel : ObservableObject
         if (ShowReceiveString)
         {
             var line = NetDebugFormatter.FormatReceive(e.Packet.ToArray(), true, true);
-            if (!line.IsNullOrEmpty()) WriteLog(line);
+            if (!line.IsNullOrEmpty()) WriteLog(line, LogKind.Rx);
         }
 
         ReceivedBytes += e.Packet.Total;
@@ -311,7 +310,7 @@ public partial class NetworkViewModel : ObservableObject
         var str = SendText;
         if (String.IsNullOrEmpty(str))
         {
-            WriteLog("发送内容不能为空！");
+            WriteLog("发送内容不能为空！", LogKind.Warning);
             return;
         }
 
@@ -329,17 +328,17 @@ public partial class NetworkViewModel : ObservableObject
         }
         catch (ArgumentException ex)
         {
-            WriteLog(ex.Message);
+            WriteLog(ex.Message, LogKind.Error);
             return;
         }
 
         if (buf.Length == 0)
         {
-            WriteLog("发送内容为空");
+            WriteLog("发送内容为空", LogKind.Warning);
             return;
         }
 
-        WriteLog($"发[{buf.Length}] {NetDebugFormatter.ToHexText(buf)}");
+        WriteLog($"发[{buf.Length}] {NetDebugFormatter.ToHexText(buf)}", LogKind.Tx);
         var pk = new ArrayPacket(buf);
 
         if (_client != null)
@@ -372,13 +371,13 @@ public partial class NetworkViewModel : ObservableObject
         }
         else if (_server != null)
         {
-            WriteLog($"准备向[{_server.SessionCount}]个客户端发送[{count}]次[{buf.Length}]的数据");
+            WriteLog($"准备向[{_server.SessionCount}]个客户端发送[{count}]次[{buf.Length}]的数据", LogKind.Info);
             for (var i = 0; i < count && _server != null; i++)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 var cs = await _server.SendAllAsync(pk);
                 sw.Stop();
-                WriteLog($"{i + 1}/{count} 已向[{cs}]个客户端发送[{buf.Length}]数据 {sw.ElapsedMilliseconds}ms");
+                WriteLog($"{i + 1}/{count} 已向[{cs}]个客户端发送[{buf.Length}]数据 {sw.ElapsedMilliseconds}ms", LogKind.Tx);
                 if (sleep > 0) await Task.Delay(sleep);
             }
 
@@ -400,11 +399,16 @@ public partial class NetworkViewModel : ObservableObject
         return TextFileLog.Create(null, "Net_{0:yyyy_MM_dd}.log");
     }
 
+    /// <summary>彩色日志条目</summary>
+    public ObservableCollection<LogEntry> LogEntries { get; } = [];
+
     /// <summary>写入日志到UI</summary>
     /// <param name="msg">日志消息</param>
-    public void WriteLog(String msg)
+    /// <param name="kind">日志类别</param>
+    public void WriteLog(String msg, LogKind kind = LogKind.Info)
     {
-        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
+        msg = LocalizationService.Translate(msg);
+        LogBuffer.Post(LogEntries, msg, kind);
         OnLog?.Invoke(msg);
     }
     #endregion

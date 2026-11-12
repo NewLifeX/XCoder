@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using NewLife.XCoder.Controls;
 using NewLife.XCoder.Shell;
 using Xunit;
 
@@ -13,7 +14,7 @@ namespace XCoder.App.UiTests;
 /// <summary>工具页面的响应式布局测试</summary>
 /// <remarks>
 /// 工具页曾用固定高度的文本框与左对齐的窄容器，窗口最大化后内容不跟随放大。
-/// 这里在无头环境中以两种尺寸走布局，确保页面铺满宽度、可伸缩的文本框随窗口变高，
+/// 这里在无头环境中以两种尺寸走布局，确保页面铺满宽度、可伸缩的文本框/日志视图随窗口变高，
 /// 同时覆盖文件夹统计的驱动器快捷入口。
 /// </remarks>
 public class ToolLayoutTests
@@ -37,8 +38,8 @@ public class ToolLayoutTests
             var pageRoot = view is UserControl ? view.FindControl<Control>("PageRoot") : null;
             var root = pageRoot ?? view;
             var textHeight = view.GetVisualDescendants()
-                .OfType<TextBox>()
-                .Where(e => e.AcceptsReturn)
+                .OfType<Control>()
+                .Where(e => e is LogView || (e is TextBox box && box.AcceptsReturn))
                 .Select(e => e.Bounds.Height)
                 .DefaultIfEmpty(0)
                 .Max();

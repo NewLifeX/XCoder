@@ -9,7 +9,7 @@ using NewLife;
 using NewLife.Threading;
 using NewLife.XCoder.Tools.Net;
 using NewLife.XCoder.Tools.Platform;
-
+using NewLife.XCoder.Models;
 using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.ViewModels;
@@ -154,7 +154,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
             IsConnected = true;
             ConnectButtonText = LocalizationService.T("关闭");
 
-            WriteLog($"串口 {PortName} 已打开，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}");
+            WriteLog($"串口 {PortName} 已打开，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}", LogKind.System);
 
             BytesSent = 0;
             BytesReceived = 0;
@@ -163,14 +163,14 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            WriteLog($"打开失败：{ex.Message}");
+            WriteLog($"打开失败：{ex.Message}", LogKind.Error);
 
             // Linux 上被拒几乎都是没进 dialout 组，直接给出可执行的修复命令
             if (PlatformCapabilities.IsLinux && ex is UnauthorizedAccessException or IOException)
             {
                 var check = SerialPermissionProbe.Check();
-                WriteLog($"权限提示：{check.Reason}");
-                WriteLog($"也可临时授权：sudo chmod 666 {PortName}");
+                WriteLog($"权限提示：{check.Reason}", LogKind.Warning);
+                WriteLog($"也可临时授权：sudo chmod 666 {PortName}", LogKind.Warning);
             }
         }
     }
@@ -188,7 +188,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex)
             {
-                WriteLog($"关闭异常：{ex.Message}");
+                WriteLog($"关闭异常：{ex.Message}", LogKind.Error);
             }
             _port.Dispose();
             _port = null;
@@ -197,7 +197,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         IsConnected = false;
         ConnectButtonText = LocalizationService.T("打开");
 
-        WriteLog($"串口 {PortName} 已关闭");
+        WriteLog($"串口 {PortName} 已关闭", LogKind.System);
     }
 
     private void OnTimer(Object? state)
@@ -207,7 +207,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         {
             if (IsConnected)
             {
-                WriteLog("串口已断开");
+                WriteLog("串口已断开", LogKind.System);
                 Disconnect();
             }
             return;
@@ -234,19 +234,19 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
             var str = Encoding.UTF8.GetString(buf, 0, n);
 
             if (HexDisplay)
-                WriteLog($"[接收] [{n}字节] {hex}");
+                WriteLog($"[接收] [{n}字节] {hex}", LogKind.Rx);
             else
-                WriteLog($"[接收] [{n}字节] {str}");
+                WriteLog($"[接收] [{n}字节] {str}", LogKind.Rx);
         }
         catch (Exception ex)
         {
-            WriteLog($"接收异常：{ex.Message}");
+            WriteLog($"接收异常：{ex.Message}", LogKind.Error);
         }
     }
 
     private void OnErrorReceived(Object sender, SerialErrorReceivedEventArgs e)
     {
-        WriteLog($"串口错误：{e.EventType}");
+        WriteLog($"串口错误：{e.EventType}", LogKind.Error);
     }
     #endregion
 
@@ -258,14 +258,14 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
         var port = _port;
         if (port == null || !port.IsOpen)
         {
-            WriteLog("串口未打开");
+            WriteLog("串口未打开", LogKind.Warning);
             return;
         }
 
         var str = SendText;
         if (String.IsNullOrEmpty(str))
         {
-            WriteLog("发送内容不能为空！");
+            WriteLog("发送内容不能为空！", LogKind.Warning);
             return;
         }
 
@@ -280,7 +280,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
                 }
                 catch (ArgumentException ex)
                 {
-                    WriteLog(ex.Message);
+                    WriteLog(ex.Message, LogKind.Error);
                     return;
                 }
 
@@ -288,7 +288,7 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
                 {
                     port.Write(buf, 0, buf.Length);
                     BytesSent += buf.Length;
-                    WriteLog($"[发送] [{buf.Length}字节] {NetDebugFormatter.ToHexText(buf)}");
+                    WriteLog($"[发送] [{buf.Length}字节] {NetDebugFormatter.ToHexText(buf)}", LogKind.Tx);
                 }
             }
             else
@@ -296,12 +296,12 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
                 var data = Encoding.UTF8.GetBytes(str);
                 port.Write(data, 0, data.Length);
                 BytesSent += data.Length;
-                WriteLog($"[发送] [{data.Length}字节] {str}");
+                WriteLog($"[发送] [{data.Length}字节] {str}", LogKind.Tx);
             }
         }
         catch (Exception ex)
         {
-            WriteLog($"发送失败：{ex.Message}");
+            WriteLog($"发送失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -314,14 +314,19 @@ public partial class SerialPortViewModel : ObservableObject, IDisposable
     #endregion
 
     #region 日志
-    private void WriteLog(String msg)
+    /// <summary>彩色日志条目</summary>
+    public ObservableCollection<LogEntry> LogEntries { get; } = [];
+
+    private void WriteLog(String msg, LogKind kind = LogKind.Info)
     {
-        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
+        msg = LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";
         else
             Log += msg + "\r\n";
+
+        LogBuffer.Post(LogEntries, msg, kind);
     }
     #endregion
 

@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using NewLife;
 using NewLife.Log;
 using NewLife.Serial.Protocols;
-
+using NewLife.XCoder.Models;
 using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.ViewModels;
@@ -220,13 +220,13 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             IsConnected = true;
             ConnectButtonText = LocalizationService.T("断开");
 
-            WriteLog($"已连接 {PortName}，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}");
+            WriteLog($"已连接 {PortName}，{BaudRate}/{DataBits}/{ParityOptions[ParityIndex]}/{StopBitsOptions[StopBitsIndex]}", LogKind.System);
 
             ReadDeviceInfo();
         }
         catch (Exception ex)
         {
-            WriteLog($"连接失败：{ex.Message}");
+            WriteLog($"连接失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -241,7 +241,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
         IsConnected = false;
         ConnectButtonText = LocalizationService.T("连接");
 
-        WriteLog("已断开连接");
+        WriteLog("已断开连接", LogKind.System);
     }
     #endregion
 
@@ -258,7 +258,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             var data = mb.ReadRegister(SlaveAddress, 0x1000, 14);
             if (data == null || data.Length < 8)
             {
-                WriteLog("读取设备信息失败：无返回数据");
+                WriteLog("读取设备信息失败：无返回数据", LogKind.Warning);
                 return;
             }
 
@@ -271,11 +271,11 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
 
             ProductType = Encoding.ASCII.GetString(buf, 0, 4);
             FirmwareVersion = Encoding.ASCII.GetString(buf, 4, 4);
-            WriteLog($"设备信息：型号={ProductType} 版本={FirmwareVersion}");
+            WriteLog($"设备信息：型号={ProductType} 版本={FirmwareVersion}", LogKind.System);
         }
         catch (Exception ex)
         {
-            WriteLog($"读取设备信息失败：{ex.Message}");
+            WriteLog($"读取设备信息失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -294,12 +294,12 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             else
                 mb.WriteCoil(SlaveAddress, (UInt16)addr, 0xFF00);
 
-            WriteLog($"输出 {index} 已打开 (地址={addr})");
+            WriteLog($"输出 {index} 已打开 (地址={addr})", LogKind.Tx);
             UpdateOutputProperty(index, true);
         }
         catch (Exception ex)
         {
-            WriteLog($"打开输出 {index} 失败：{ex.Message}");
+            WriteLog($"打开输出 {index} 失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -318,12 +318,12 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             else
                 mb.WriteCoil(SlaveAddress, (UInt16)addr, 0);
 
-            WriteLog($"输出 {index} 已关闭 (地址={addr})");
+            WriteLog($"输出 {index} 已关闭 (地址={addr})", LogKind.Tx);
             UpdateOutputProperty(index, false);
         }
         catch (Exception ex)
         {
-            WriteLog($"关闭输出 {index} 失败：{ex.Message}");
+            WriteLog($"关闭输出 {index} 失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -337,12 +337,12 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
         try
         {
             mb.WriteCoils(SlaveAddress, 0, [0xFF00, 0xFF00, 0xFF00, 0xFF00, 0xFF00, 0xFF00, 0xFF00, 0xFF00]);
-            WriteLog("所有输出已打开");
+            WriteLog("所有输出已打开", LogKind.Tx);
             for (var i = 1; i <= 8; i++) UpdateOutputProperty(i.ToString(), true);
         }
         catch (Exception ex)
         {
-            WriteLog($"打开所有输出失败：{ex.Message}");
+            WriteLog($"打开所有输出失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -356,12 +356,12 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
         try
         {
             mb.WriteCoils(SlaveAddress, 0, [0, 0, 0, 0, 0, 0, 0, 0]);
-            WriteLog("所有输出已关闭");
+            WriteLog("所有输出已关闭", LogKind.Tx);
             for (var i = 1; i <= 8; i++) UpdateOutputProperty(i.ToString(), false);
         }
         catch (Exception ex)
         {
-            WriteLog($"关闭所有输出失败：{ex.Message}");
+            WriteLog($"关闭所有输出失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -377,7 +377,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             var data = mb.ReadDiscrete(SlaveAddress, 0x0100, 8);
             if (data == null || data.Length == 0)
             {
-                WriteLog("读取输入失败：无返回数据");
+                WriteLog("读取输入失败：无返回数据", LogKind.Warning);
                 return;
             }
 
@@ -386,11 +386,11 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
                 UpdateInputProperty((i + 1).ToString(), data[i]);
             }
             var bits = String.Join(" ", data.Select(e => e ? "1" : "0"));
-            WriteLog($"输入已读取：{bits}");
+            WriteLog($"输入已读取：{bits}", LogKind.Rx);
         }
         catch (Exception ex)
         {
-            WriteLog($"读取输入失败：{ex.Message}");
+            WriteLog($"读取输入失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -406,7 +406,7 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
             var data = mb.ReadCoil(SlaveAddress, 0, 8);
             if (data == null || data.Length == 0)
             {
-                WriteLog("读取输出失败：无返回数据");
+                WriteLog("读取输出失败：无返回数据", LogKind.Warning);
                 return;
             }
 
@@ -415,11 +415,11 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
                 UpdateOutputProperty((i + 1).ToString(), data[i]);
             }
             var bits = String.Join(" ", data.Select(e => e ? "1" : "0"));
-            WriteLog($"输出已读取：{bits}");
+            WriteLog($"输出已读取：{bits}", LogKind.Rx);
         }
         catch (Exception ex)
         {
-            WriteLog($"读取输出失败：{ex.Message}");
+            WriteLog($"读取输出失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -462,16 +462,19 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
         WriteLog("__CLEAR__");
     }
 
-    private void WriteLog(String msg)
+    /// <summary>彩色日志条目</summary>
+    public ObservableCollection<LogEntry> LogEntries { get; } = [];
 
+    private void WriteLog(String msg, LogKind kind = LogKind.Info)
     {
-
-        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
+        msg = LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";
         else
             Log += msg + "\r\n";
+
+        LogBuffer.Post(LogEntries, msg, kind);
     }
 
     private class IoControlLog : Logger
@@ -481,7 +484,13 @@ public partial class IoControlViewModel : ObservableObject, IDisposable
         protected override void OnWrite(LogLevel level, String format, params Object?[] args)
         {
             var msg = args is { Length: > 0 } ? String.Format(format, args) : format;
-            _vm.WriteLog(msg);
+            var kind = level switch
+            {
+                LogLevel.Error or LogLevel.Fatal => LogKind.Error,
+                LogLevel.Warn => LogKind.Warning,
+                _ => LogKind.Info,
+            };
+            _vm.WriteLog(msg, kind);
         }
     }
     #endregion

@@ -10,6 +10,7 @@ using NewLife.Net;
 using NewLife.Security;
 using NewLife.Threading;
 using NewLife.XCoder.Tools.Modbus;
+using NewLife.XCoder.Models;
 
 using NewLife.XCoder.Services;
 
@@ -192,7 +193,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            WriteLog($"连接失败：{ex.Message}");
+            WriteLog($"连接失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -202,7 +203,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         IsConnected = true;
         ConnectButtonText = LocalizationService.T("断开");
 
-        WriteLog($"Modbus TCP 主站已就绪 {ServerAddress}:{Port}");
+        WriteLog($"Modbus TCP 主站已就绪 {ServerAddress}:{Port}", LogKind.System);
     }
 
     private void ConnectSlave()
@@ -211,7 +212,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
 
         // 用真实从站服务响应 03/04/06/16，界面负责给它填寄存器初值
         var svc = new ModbusSlaveService(Port) { Unit = SlaveAddress };
-        svc.Log += WriteLog;
+        svc.Log += msg => WriteLog(msg);
         FillSlaveRegisters(svc.Registers);
         svc.Start();
 
@@ -226,7 +227,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         IsConnected = true;
         ConnectButtonText = LocalizationService.T("停止");
 
-        WriteLog($"Modbus TCP 从站已启动，监听 127.0.0.1:{svc.Port}，站号 {svc.Unit}");
+        WriteLog($"Modbus TCP 从站已启动，监听 127.0.0.1:{svc.Port}，站号 {svc.Unit}", LogKind.System);
     }
 
     private void Disconnect()
@@ -248,7 +249,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         IsConnected = false;
         ConnectButtonText = LocalizationService.T("打开");
 
-        WriteLog("连接已关闭");
+        WriteLog("连接已关闭", LogKind.System);
     }
     #endregion
 
@@ -259,7 +260,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
     {
         if (!IsConnected || SelectedMode != 0)
         {
-            WriteLog("主站未连接");
+            WriteLog("主站未连接", LogKind.Warning);
             return;
         }
 
@@ -291,7 +292,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
                         Report(response.IsError, $"读{(code == 2 ? "保持寄存器" : "输入寄存器")}");
 
                         var text = String.Join(", ", response.Values);
-                        WriteLog($"[{response.Values.Count}个] {text}");
+                        WriteLog($"[{response.Values.Count}个] {text}", LogKind.Rx);
                         ReadResult = text;
                         break;
                     }
@@ -302,7 +303,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
                         Report(response.IsError, "写单线圈");
 
                         ReadResult = response.IsError ? ReadResult : $"写入成功：地址={address} 值={(on ? "ON" : "OFF")}";
-                        if (!response.IsError) WriteLog(ReadResult);
+                        if (!response.IsError) WriteLog(ReadResult, LogKind.Rx);
                         break;
                     }
                 case 5: // 06 写单寄存器
@@ -312,7 +313,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
                         Report(response.IsError, "写单寄存器");
 
                         ReadResult = response.IsError ? ReadResult : $"写入成功：地址={address} 值=0x{value:X4}";
-                        if (!response.IsError) WriteLog(ReadResult);
+                        if (!response.IsError) WriteLog(ReadResult, LogKind.Rx);
                         break;
                     }
                 case 6: // 0F 写多线圈
@@ -324,7 +325,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
                         Report(response.IsError, "写多线圈");
 
                         ReadResult = response.IsError ? ReadResult : $"写入成功：地址={address} 数量={values.Length}";
-                        if (!response.IsError) WriteLog(ReadResult);
+                        if (!response.IsError) WriteLog(ReadResult, LogKind.Rx);
                         break;
                     }
                 case 7: // 10 写多寄存器
@@ -337,14 +338,14 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
                         Report(response.IsError, "写多寄存器");
 
                         ReadResult = response.IsError ? ReadResult : $"写入成功：地址={address} 数量={values.Length}";
-                        if (!response.IsError) WriteLog(ReadResult);
+                        if (!response.IsError) WriteLog(ReadResult, LogKind.Rx);
                         break;
                     }
             }
         }
         catch (Exception ex)
         {
-            WriteLog($"操作失败：{ex.Message}");
+            WriteLog($"操作失败：{ex.Message}", LogKind.Error);
             ReadResult = $"操作失败：{ex.Message}";
         }
     }
@@ -363,7 +364,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         if (isError)
         {
             ReadResult = $"{action}异常响应";
-            WriteLog($"{action}：从站返回异常帧");
+            WriteLog($"{action}：从站返回异常帧", LogKind.Error);
         }
     }
     #endregion
@@ -397,7 +398,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
 
         if (_slaveService != null) FillSlaveRegisters(_slaveService.Registers);
 
-        WriteLog($"从站数据已刷新：起始 {SlaveDataAddress}，数量 {SlaveDataCount}");
+        WriteLog($"从站数据已刷新：起始 {SlaveDataAddress}，数量 {SlaveDataCount}", LogKind.Info);
     }
 
     /// <summary>刷新界面表格，与服务寄存器保持一致</summary>
@@ -442,13 +443,13 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
             _timer = null;
             IsPolling = false;
             PollButtonText = LocalizationService.T("开始轮询");
-            WriteLog($"轮询已停止，共 {PollCount} 次");
+            WriteLog($"轮询已停止，共 {PollCount} 次", LogKind.System);
             return;
         }
 
         if (!IsConnected || SelectedMode != 0)
         {
-            WriteLog("请先以主站身份连接后再轮询");
+            WriteLog("请先以主站身份连接后再轮询", LogKind.Warning);
             return;
         }
 
@@ -457,7 +458,7 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         _timer = new TimerX(DoPoll, null, 0, interval) { Async = true };
         IsPolling = true;
         PollButtonText = LocalizationService.T("停止轮询");
-        WriteLog($"开始轮询，间隔 {interval} ms，读 {ReadCount} 个寄存器 @ {StartAddress}");
+        WriteLog($"开始轮询，间隔 {interval} ms，读 {ReadCount} 个寄存器 @ {StartAddress}", LogKind.Info);
     }
 
     /// <summary>定时读取保持寄存器并记录结果</summary>
@@ -474,12 +475,12 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
 
             var text = response.Values.Count == 0 ? "无数据" : String.Join(", ", response.Values);
             ReadResult = text;
-            WriteLog($"[轮询 {PollCount}] {text}");
+            WriteLog($"[轮询 {PollCount}] {text}", LogKind.Rx);
         }
         catch (Exception ex)
         {
             PollCount++;
-            WriteLog($"[轮询 {PollCount}] 失败：{ex.Message}");
+            WriteLog($"[轮询 {PollCount}] 失败：{ex.Message}", LogKind.Error);
         }
     }
     #endregion
@@ -492,16 +493,19 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         WriteLog("__CLEAR__");
     }
 
-    private void WriteLog(String msg)
+    /// <summary>彩色日志条目</summary>
+    public ObservableCollection<LogEntry> LogEntries { get; } = [];
 
+    private void WriteLog(String msg, LogKind kind = LogKind.Info)
     {
-
-        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
+        msg = LocalizationService.Translate(msg);
         OnLog?.Invoke(msg);
         if (msg == "__CLEAR__")
             Log = "";
         else
             Log += msg + "\r\n";
+
+        LogBuffer.Post(LogEntries, msg, kind);
     }
 
     private class ModbusTcpLog : Logger
@@ -511,7 +515,13 @@ public partial class ModbusTcpViewModel : ObservableObject, IDisposable
         protected override void OnWrite(LogLevel level, String format, params Object?[] args)
         {
             var msg = args is { Length: > 0 } ? String.Format(format, args) : format;
-            _vm.WriteLog(msg);
+            var kind = level switch
+            {
+                LogLevel.Error or LogLevel.Fatal => LogKind.Error,
+                LogLevel.Warn => LogKind.Warning,
+                _ => LogKind.Info,
+            };
+            _vm.WriteLog(msg, kind);
         }
     }
     #endregion

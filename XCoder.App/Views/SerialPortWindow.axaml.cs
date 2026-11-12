@@ -11,13 +11,6 @@ public partial class SerialPortWindow : Window
     {
         InitializeComponent();
 
-        var vm = new SerialPortViewModel();
-        vm.OnLog = OnLog;
-        DataContext = vm;
-    }
-
-    private void OnLog(String msg)
-    {
-        // ViewModel 已处理日志写入 _log 属性
+        DataContext = new SerialPortViewModel();
     }
 }

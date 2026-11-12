@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ using NewLife.MQTT.Messaging;
 using NewLife.Net;
 using NewLife.XCoder.Tools.Mqtt;
 using NewLife.XCoder.Tools.Net;
-
+using NewLife.XCoder.Models;
 using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.ViewModels;
@@ -117,7 +118,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         }
         catch (ArgumentException ex)
         {
-            WriteLog($"服务器地址无效：{ex.Message}");
+            WriteLog($"服务器地址无效：{ex.Message}", LogKind.Error);
             return;
         }
 
@@ -130,8 +131,8 @@ public partial class MqttViewModel : ObservableObject, IDisposable
             Log = _log,
         };
         client.Received += OnReceived;
-        client.Connected += (s, e) => WriteLog("连接成功");
-        client.Disconnected += (s, e) => WriteLog("连接断开");
+        client.Connected += (s, e) => WriteLog("连接成功", LogKind.System);
+        client.Disconnected += (s, e) => WriteLog("连接断开", LogKind.System);
 
         try
         {
@@ -141,11 +142,11 @@ public partial class MqttViewModel : ObservableObject, IDisposable
             IsConnected = true;
             ConnectButtonText = LocalizationService.T("断开");
 
-            WriteLog("已连接服务器");
+            WriteLog("已连接服务器", LogKind.System);
         }
         catch (Exception ex)
         {
-            WriteLog($"连接失败：{ex.Message}");
+            WriteLog($"连接失败：{ex.Message}", LogKind.Error);
             client.Dispose();
         }
     }
@@ -161,7 +162,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex)
             {
-                WriteLog($"断开异常：{ex.Message}");
+                WriteLog($"断开异常：{ex.Message}", LogKind.Error);
             }
             _client.Dispose();
             _client = null;
@@ -169,14 +170,14 @@ public partial class MqttViewModel : ObservableObject, IDisposable
 
         IsConnected = false;
         ConnectButtonText = LocalizationService.T("连接");
-        WriteLog("已断开连接");
+        WriteLog("已断开连接", LogKind.System);
     }
 
     private void OnReceived(Object? sender, EventArgs<PublishMessage> e)
     {
         var msg = e.Arg;
         var payload = msg.Payload?.ToStr() ?? "";
-        WriteLog($"[{msg.Topic}] {payload}");
+        WriteLog($"[{msg.Topic}] {payload}", LogKind.Rx);
     }
     #endregion
 
@@ -187,7 +188,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
     {
         if (_client == null)
         {
-            WriteLog("未连接服务器，请先连接");
+            WriteLog("未连接服务器，请先连接", LogKind.Warning);
             return;
         }
 
@@ -195,7 +196,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         var error = MqttTopicValidator.Validate(topic, true);
         if (error != null)
         {
-            WriteLog($"订阅主题无效：{error}");
+            WriteLog($"订阅主题无效：{error}", LogKind.Warning);
             return;
         }
 
@@ -204,11 +205,11 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         try
         {
             var rs = await _client.SubscribeAsync([topic], qos);
-            WriteLog($"订阅成功，Id={rs?.Id}");
+            WriteLog($"订阅成功，Id={rs?.Id}", LogKind.System);
         }
         catch (Exception ex)
         {
-            WriteLog($"订阅失败：{ex.Message}");
+            WriteLog($"订阅失败：{ex.Message}", LogKind.Error);
         }
     }
 
@@ -218,7 +219,7 @@ public partial class MqttViewModel : ObservableObject, IDisposable
     {
         if (_client == null)
         {
-            WriteLog("未连接服务器，请先连接");
+            WriteLog("未连接服务器，请先连接", LogKind.Warning);
             return;
         }
 
@@ -228,12 +229,12 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         var error = MqttTopicValidator.Validate(topic, false);
         if (error != null)
         {
-            WriteLog($"发布主题无效：{error}");
+            WriteLog($"发布主题无效：{error}", LogKind.Warning);
             return;
         }
         if (str.IsNullOrEmpty())
         {
-            WriteLog("请输入发布内容！");
+            WriteLog("请输入发布内容！", LogKind.Warning);
             return;
         }
 
@@ -241,30 +242,31 @@ public partial class MqttViewModel : ObservableObject, IDisposable
 
         try
         {
-            WriteLog(str);
+            WriteLog(str, LogKind.Tx);
             var rs = await _client.PublishAsync(topic, str, qos);
             if (rs != null)
-                WriteLog($"发布成功，Id={rs.Id}");
+                WriteLog($"发布成功，Id={rs.Id}", LogKind.System);
         }
         catch (Exception ex)
         {
-            WriteLog($"发布失败：{ex.Message}");
+            WriteLog($"发布失败：{ex.Message}", LogKind.Error);
         }
     }
 
     /// <summary>清空日志</summary>
     [RelayCommand]
-    private void ClearLog()
-    {
-        LogText = "";
-        OnLog?.Invoke("__CLEAR__");
-    }
+    private void ClearLog() => WriteLog("__CLEAR__");
     #endregion
 
     #region 日志
-    private void WriteLog(String msg)
+    /// <summary>彩色日志条目</summary>
+    public ObservableCollection<LogEntry> LogEntries { get; } = [];
+
+    private void WriteLog(String msg, LogKind kind = LogKind.Info)
     {
-        msg = NewLife.XCoder.Services.LocalizationService.Translate(msg);
+        msg = LocalizationService.Translate(msg);
+        if (msg == "__CLEAR__") LogText = "";
+        LogBuffer.Post(LogEntries, msg, kind);
         OnLog?.Invoke(msg);
     }
 
@@ -275,7 +277,13 @@ public partial class MqttViewModel : ObservableObject, IDisposable
         protected override void OnWrite(LogLevel level, String format, params Object?[] args)
         {
             var msg = args is { Length: > 0 } ? String.Format(format, args) : format;
-            _vm.WriteLog(msg);
+            var kind = level switch
+            {
+                LogLevel.Error or LogLevel.Fatal => LogKind.Error,
+                LogLevel.Warn => LogKind.Warning,
+                _ => LogKind.Info,
+            };
+            _vm.WriteLog(msg, kind);
         }
     }
     #endregion

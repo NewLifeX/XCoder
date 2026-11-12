@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
+        xmlns:controls="clr-namespace:NewLife.XCoder.Controls"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
         x:Class="NewLife.XCoder.Views.MqttWindow"
         x:DataType="vm:MqttViewModel"
@@ -172,9 +173,7 @@
                         <Button Grid.Column="1" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}"
                                 Height="26" Margin="2" Padding="8,0"/>
                     </Grid>
-                    <TextBox Classes="console" Grid.Row="1" x:Name="txtLog" IsReadOnly="True"
-                             AcceptsReturn="True"
-                             Margin="2"/>
+                    <controls:LogView Grid.Row="1" Entries="{Binding LogEntries}" Margin="2"/>
                 </Grid>
             </Border>
         </Grid>

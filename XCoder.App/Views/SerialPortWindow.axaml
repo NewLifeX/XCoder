@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NewLife.XCoder.ViewModels"
+        xmlns:controls="clr-namespace:NewLife.XCoder.Controls"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="650"
         x:Class="NewLife.XCoder.Views.SerialPortWindow"
         x:DataType="vm:SerialPortViewModel"
@@ -80,9 +81,7 @@
         </Border>
 
         <!-- 日志 -->
-        <TextBox Classes="console" Grid.Row="1" Text="{Binding Log, Converter={x:Static loc:LocalizedTextConverter.Instance}}" AcceptsReturn="True" AcceptsTab="True"
-                 FontFamily="Consolas" FontSize="12" Margin="0,4"
-                 BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
+        <controls:LogView Grid.Row="1" Entries="{Binding LogEntries}" Margin="0,4"/>
 
         <!-- 发送区 -->
         <Border Grid.Row="2" Classes="GroupBorder">

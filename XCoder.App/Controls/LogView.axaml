@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:NewLife.XCoder.Models"
+             x:Class="NewLife.XCoder.Controls.LogView">
+    <Border Background="{DynamicResource ConsoleBg}"
+            BorderBrush="{DynamicResource ConsoleBorder}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="10,8">
+        <ScrollViewer Name="Scroll"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
+            <ItemsControl Name="Items">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:LogEntry">
+                        <Grid ColumnDefinitions="Auto,Auto,*">
+                            <TextBlock Text="{Binding TimeText}"
+                                       Foreground="{DynamicResource ConsoleMuted}"
+                                       FontFamily="{DynamicResource FontMono}"
+                                       FontSize="12"
+                                       Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding KindLabel}"
+                                       Foreground="{Binding KindBrush}"
+                                       FontFamily="{DynamicResource FontMono}"
+                                       FontSize="12"
+                                       Margin="0,0,8,0" />
+                            <SelectableTextBlock Grid.Column="2"
+                                                 Text="{Binding Message}"
+                                                 Foreground="{DynamicResource ConsoleText}"
+                                                 FontFamily="{DynamicResource FontMono}"
+                                                 FontSize="12"
+                                                 TextWrapping="NoWrap" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Border>
+</UserControl>
