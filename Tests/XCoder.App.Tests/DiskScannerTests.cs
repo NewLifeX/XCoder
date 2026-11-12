@@ -283,7 +283,7 @@ public class DiskScannerTests : IDisposable
     }
 
     [Fact]
-    [DisplayName("二次进入优先使用缓存大小，再复核更新")]
+    [DisplayName("先列条目再套缓存大小，最后复核更新")]
     public async Task Cache_ReusesLastSizes_ThenRescans()
     {
         var root = CreateTempTree();
@@ -299,6 +299,12 @@ public class DiskScannerTests : IDisposable
             using var second = CreateScanner();
             var cached = await LoadVolumeAsync(second, root);
             var sub = cached.Children.First(e => e.Name == "sub");
+
+            // 第一帧只来自实时枚举，缓存尚未读取
+            Assert.False(cached.HasCache);
+            Assert.False(sub.HasCache);
+
+            await second.ApplyCacheAsync(cached);
             Assert.True(sub.HasCache);
             Assert.Equal(25, sub.CachedSize);
             Assert.Equal(25, sub.DisplaySize);

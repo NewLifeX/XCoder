@@ -33,6 +33,7 @@ public sealed class DiskScanner : IDisposable
     private readonly Object _sync = new();
     private CancellationTokenSource? _cts;
     private Task? _scanTask;
+    private readonly Object _cacheLock = new();
     private DiskScanSummary _summary = new();
     private DiskNode? _summaryRoot;
     private volatile Boolean _summaryComplete;
@@ -78,7 +79,7 @@ public sealed class DiskScanner : IDisposable
         root.SetLevel(null, volumes);
         root.MarkComplete();
         Root = root;
-        _cache = null;
+        lock (_cacheLock) _cache = null;
         return root;
     }
 
@@ -102,7 +103,7 @@ public sealed class DiskScanner : IDisposable
                 // 已经加载且文件节点仍在，直接复用
                 if (dir.IsLoaded && dir.Files.Count > 0) return;
 
-                var cache = GetCache(dir);
+                // 只做快速枚举，先把子目录与文件撑起来；缓存随后由 ApplyCacheAsync 补齐
                 var scan = Enumerate(dir, null, true, token);
 
                 // 只统计一次；已经扫描过的目录只补文件节点，不重复累计
@@ -116,7 +117,6 @@ public sealed class DiskScanner : IDisposable
                     : dir.Files.Count > 0 ? dir.Files.ToList() : null;
 
                 dir.SetLevel(files, children);
-                ApplyCache(cache, dir, children);
                 if (children.Count == 0 && files is not { Count: > 0 }) dir.MarkComplete();
             }, token).ConfigureAwait(false);
         }
@@ -124,6 +124,26 @@ public sealed class DiskScanner : IDisposable
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>读取并套用当前层的缓存提示，不阻塞界面</summary>
+    /// <param name="dir">目录节点</param>
+    /// <param name="token">取消令牌</param>
+    /// <returns>任务</returns>
+    /// <remarks>只写缓存提示，不改变实时统计；缓存缺失或损坏时保持实时值。</remarks>
+    public async Task ApplyCacheAsync(DiskNode dir, CancellationToken token = default)
+    {
+        if (dir == null) throw new ArgumentNullException(nameof(dir));
+        if (dir.IsGroup || !dir.IsDirectory) return;
+
+        await Task.Run(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            var cache = GetCache(dir);
+            if (cache == null) return;
+
+            ApplyCache(cache, dir, dir.Children.ToList());
+        }, token).ConfigureAwait(false);
     }
 
     /// <summary>扫描子树</summary>
@@ -165,9 +185,8 @@ public sealed class DiskScanner : IDisposable
         _lastReport = 0;
         Progress = new ScanProgress(node.Size, node.FileCount, node.DirCount, summary.Skipped, 0, node.FullPath, false);
 
-        var cache = GetCache(node);
         var workerCount = workers > 0 ? workers : GetWorkerCount(node);
-        var task = Task.Run(() => ScanCore(node, summary, workerCount, cache, cts));
+        var task = Task.Run(() => ScanCore(node, summary, workerCount, cts));
 
         lock (_sync)
         {
@@ -177,16 +196,21 @@ public sealed class DiskScanner : IDisposable
         return task;
     }
 
-    private void ScanCore(DiskNode root, DiskScanSummary summary, Int32 workerCount, DiskCache? cache, CancellationTokenSource cts)
+    private void ScanCore(DiskNode root, DiskScanSummary summary, Int32 workerCount, CancellationTokenSource cts)
     {
         var token = cts.Token;
         var acquired = false;
         var scanned = 0;
         var current = root.FullPath;
+        DiskCache? cache = null;
         try
         {
             _gate.Wait(token);
             acquired = true;
+
+            // 兼容直接调用 ScanAsync 的场景：扫描线程补一次缓存提示，界面早已显示框架
+            cache = GetCache(root);
+            if (cache != null) ApplyCache(cache, root, root.Children.ToList());
 
             using var queue = new BlockingCollection<DiskNode>(new ConcurrentQueue<DiskNode>());
             using var countdown = new CountdownEvent(1);
@@ -349,7 +373,11 @@ public sealed class DiskScanner : IDisposable
             for (var i = 0; i < deltas.Length; i++) deltas[i] = -categories[i];
             cache.RemoveSubtree(node.FullPath);
             cache.AdjustAncestors(node.FullPath, -size, -files, -dirs, deltas);
-            try { cache.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) { }
+            // 大缓存的写入放到后台，删除完成后界面立即返回
+            _ = Task.Run(() =>
+            {
+                try { cache.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) { }
+            });
         }
 
         return true;
@@ -377,10 +405,13 @@ public sealed class DiskScanner : IDisposable
         if (root.IsGroup) return null;
 
         var path = DiskCache.Normalize(root.FullPath);
-        if (_cache != null && String.Equals(_cache.Root, path, StringComparison.Ordinal)) return _cache;
+        lock (_cacheLock)
+        {
+            if (_cache != null && String.Equals(_cache.Root, path, StringComparison.Ordinal)) return _cache;
 
-        _cache = DiskCache.Load(path, CacheDirectory);
-        return _cache;
+            _cache = DiskCache.Load(path, CacheDirectory);
+            return _cache;
+        }
     }
 
     private static void ApplyCache(DiskCache? cache, DiskNode dir, List<DiskNode> children)

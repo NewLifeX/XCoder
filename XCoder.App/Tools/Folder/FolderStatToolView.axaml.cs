@@ -30,9 +30,12 @@ public partial class FolderStatToolView : UserControl
     private CancellationTokenSource? _enterCts;
     private volatile Boolean _dirty;
     private Boolean _deleteBusy;
+    private Boolean _pendingRescan;
     private Boolean _loaded;
+    private DispatcherTimer? _toastTimer;
     private Int32 _version;
     private Int64 _lastInsights;
+    private Int64 _statusHoldUntil;
 
     /// <summary>实例化</summary>
     public FolderStatToolView()
@@ -97,6 +100,7 @@ public partial class FolderStatToolView : UserControl
         _scanner.ClearSummary();
         _root = _scanner.BuildTree(FolderDrive.GetDrives());
         _current = _root;
+        _statusHoldUntil = 0;
 
         Map.SetLevel(_root, _root.Children);
         UpdateChrome();
@@ -130,24 +134,27 @@ public partial class FolderStatToolView : UserControl
             }
             catch (OperationCanceledException)
             {
+                cts.Dispose();
                 return;
             }
             catch (Exception ex)
             {
+                cts.Dispose();
                 CancelButton.IsEnabled = false;
                 SetStatus("读取失败：" + ex.Message, StatusKind.Error);
                 return;
             }
-            finally
-            {
-                cts.Dispose();
-            }
         }
 
         // 连续点击时只认最后一次
-        if (version != _version) return;
+        if (version != _version)
+        {
+            cts.Dispose();
+            return;
+        }
 
         _current = node;
+        _statusHoldUntil = 0;
         var items = node.Children
             .Concat(node.Files)
             .OrderByDescending(TreemapControl.DisplaySize)
@@ -160,20 +167,72 @@ public partial class FolderStatToolView : UserControl
 
         if (node.IsGroup)
         {
-            SetStatus("空闲 · 点击磁盘进入", StatusKind.Ok);
-            ScanBar.IsVisible = false;
+            cts.Dispose();
+            if (!_deleteBusy)
+            {
+                SetStatus("空闲 · 点击磁盘进入", StatusKind.Ok);
+                ScanBar.IsVisible = false;
+            }
             CancelButton.IsEnabled = false;
             return;
         }
 
-        SetStatus("正在统计子目录… 目录大小会逐步填充", StatusKind.Busy);
+        // 删除进行中先保留框架，删除结束后再补缓存并统计
+        if (_deleteBusy)
+        {
+            cts.Dispose();
+            _pendingRescan = true;
+            SetStatus("正在删除… 完成后再统计当前目录", StatusKind.Busy);
+            ScanBar.IsVisible = true;
+            ScanBar.IsIndeterminate = true;
+            CancelButton.IsEnabled = false;
+            return;
+        }
+
+        // 子目录与文件已经在上面撑起框架；现在补缓存，最后启动并行统计
+        SetStatus($"已列出 {items.Count:N0} 项 · 正在读取缓存…", StatusKind.Busy);
         ScanBar.IsVisible = true;
         ScanBar.IsIndeterminate = true;
         CancelButton.IsEnabled = true;
         RateText.Text = "";
         _lastInsights = 0;
 
-        _ = _scanner.ScanAsync(node);
+        _ = PrepareLevelAsync(node, cts, version);
+    }
+
+    private async Task PrepareLevelAsync(DiskNode node, CancellationTokenSource cts, Int32 version)
+    {
+        try
+        {
+            await _scanner.ApplyCacheAsync(node, cts.Token);
+
+            if (version != _version || !ReferenceEquals(_current, node)) return;
+
+            Map.Refresh();
+            UpdateChrome();
+            UpdateInsights();
+
+            if (_deleteBusy)
+            {
+                _pendingRescan = true;
+                SetStatus("等待删除完成…", StatusKind.Busy);
+                return;
+            }
+
+            SetStatus("正在统计子目录… 目录大小会逐步填充", StatusKind.Busy);
+            ScanBar.IsVisible = true;
+            ScanBar.IsIndeterminate = true;
+            CancelButton.IsEnabled = true;
+            RateText.Text = "";
+            _statusHoldUntil = 0;
+
+            _ = _scanner.ScanAsync(node);
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            cts.Dispose();
+        }
     }
 
     private async Task GoUpAsync()
@@ -208,6 +267,11 @@ public partial class FolderStatToolView : UserControl
     private async Task RefreshAsync()
     {
         if (_current == null) return;
+        if (_deleteBusy)
+        {
+            ShowToast("正在删除，请稍候…", true);
+            return;
+        }
 
         if (_current.IsGroup)
         {
@@ -224,6 +288,16 @@ public partial class FolderStatToolView : UserControl
         if (_current == null) return;
 
         Map.Refresh();
+
+        // 删除进行中：保留忙碌状态，不用扫描器的空闲状态覆盖
+        if (_deleteBusy)
+        {
+            CancelButton.IsEnabled = false;
+            return;
+        }
+
+        // 删除完成后短暂保留结果提示，不被扫描器的“已取消”覆盖
+        if (Environment.TickCount64 < _statusHoldUntil) return;
 
         if (_current.IsGroup)
         {
@@ -557,6 +631,8 @@ public partial class FolderStatToolView : UserControl
 
     private void CancelScan()
     {
+        if (_deleteBusy) return;
+
         _scanner.Cancel();
         try { _enterCts?.Cancel(); } catch (ObjectDisposedException) { }
 
@@ -609,6 +685,11 @@ public partial class FolderStatToolView : UserControl
     private void RequestDelete(DiskNode node)
     {
         if (node == null || node.IsGroup || node.IsVolume) return;
+        if (_deleteBusy)
+        {
+            ShowToast("正在删除，请稍候…", true);
+            return;
+        }
         if (!DeleteService.CanDelete(node.FullPath, out var reason))
         {
             SetStatus(reason, StatusKind.Error);
@@ -630,17 +711,15 @@ public partial class FolderStatToolView : UserControl
         DeleteHintText.Text = canRecycle ? DeleteService.GetRecycleHint() : recycleReason + "，只能永久删除。";
         DeletePermanentCheck.IsChecked = false;
         DeletePermanentButton.IsEnabled = false;
-        DeleteErrorText.IsVisible = false;
-        DeleteErrorText.Text = "";
         DeleteOverlay.IsVisible = true;
 
         if (canRecycle) DeleteRecycleButton.Focus();
         else DeletePermanentCheck.Focus();
     }
 
-    private void CloseDeleteDialog()
+    private void CloseDeleteDialog(Boolean force = false)
     {
-        if (_deleteBusy) return;
+        if (_deleteBusy && !force) return;
 
         DeleteOverlay.IsVisible = false;
         _deleteNode = null;
@@ -656,45 +735,102 @@ public partial class FolderStatToolView : UserControl
         if (node == null || _deleteBusy) return;
         if (mode == DeleteMode.Permanent && DeletePermanentCheck.IsChecked != true) return;
 
+        // 用户已确认：立刻关框，改成非阻塞忙碌条 + 完成提示
         _deleteBusy = true;
-        DeleteRecycleButton.IsEnabled = false;
-        DeletePermanentButton.IsEnabled = false;
-        DeleteCancelButton.IsEnabled = false;
+        CloseDeleteDialog(force: true);
+        ShowDeleting(node, mode);
+
+        var scanTask = _scanner.WaitAsync();
+        _scanner.Cancel();
         try
         {
-            // 先停掉扫描，避免统计线程继续写入即将被移除的节点
+            await scanTask;
+
+            // 确认没有新的扫描在删除期间启动，避免统计线程写入待移除节点
             _scanner.Cancel();
             await _scanner.WaitAsync();
 
-            SetStatus(mode == DeleteMode.Recycle ? "正在移入回收站…" : "正在永久删除…", StatusKind.Busy);
+            SetStatus(mode == DeleteMode.Recycle ? "正在移入回收站…（大目录可能需要一会儿）" : "正在永久删除…（大目录可能需要一会儿）", StatusKind.Busy);
+            ScanBar.IsVisible = true;
+            ScanBar.IsIndeterminate = true;
+            CancelButton.IsEnabled = false;
+            RateText.Text = ShortenPath(node.FullPath, 64);
+
             await DeleteService.DeleteAsync(node.FullPath, node.IsDirectory, mode);
 
             _scanner.RemoveNode(node);
-            _deleteBusy = false;
-            CloseDeleteDialog();
-            RefreshLevel();
-            SetStatus((mode == DeleteMode.Recycle ? "已移入回收站：" : "已永久删除：") + node.Name, StatusKind.Ok);
+            if (ReferenceEquals(_current, node.Parent)) RefreshLevel();
+            else
+            {
+                UpdateChrome();
+                UpdateInsights();
+            }
+
+            var text = (mode == DeleteMode.Recycle ? "已移入回收站：" : "已永久删除：") + node.Name;
+            SetStatus(text, StatusKind.Ok);
+            ScanBar.IsVisible = false;
+            ShowToast(text, false);
+            _statusHoldUntil = Int64.MaxValue;
         }
         catch (OperationCanceledException)
         {
             SetStatus("已取消删除", StatusKind.Ok);
+            ShowToast("已取消删除", true);
+            _statusHoldUntil = Int64.MaxValue;
         }
         catch (Exception ex)
         {
             SetStatus("删除失败：" + ex.Message, StatusKind.Error);
-            DeleteErrorText.Text = "删除失败：" + ex.Message;
-            DeleteErrorText.IsVisible = true;
+            ShowToast("删除失败：" + ex.Message, true);
+            _statusHoldUntil = Int64.MaxValue;
         }
         finally
         {
             _deleteBusy = false;
-            DeleteCancelButton.IsEnabled = true;
-            if (DeleteOverlay.IsVisible)
+            CancelButton.IsEnabled = false;
+            RefreshButton.IsEnabled = true;
+            ScanBar.IsVisible = false;
+
+            if (_pendingRescan)
             {
-                DeleteRecycleButton.IsEnabled = DeleteRecycleButton.IsVisible;
-                DeletePermanentButton.IsEnabled = DeletePermanentCheck.IsChecked == true;
+                _pendingRescan = false;
+                _statusHoldUntil = 0;
+                if (_current is { IsGroup: false }) _ = _scanner.ScanAsync(_current);
             }
         }
+    }
+
+    private void ShowDeleting(DiskNode node, DeleteMode mode)
+    {
+        SetStatus(mode == DeleteMode.Recycle ? "正在停止扫描并移入回收站…" : "正在停止扫描并永久删除…", StatusKind.Busy);
+        ScanBar.IsVisible = true;
+        ScanBar.IsIndeterminate = true;
+        CancelButton.IsEnabled = false;
+        RefreshButton.IsEnabled = false;
+        RateText.Text = ShortenPath(node.FullPath, 64);
+    }
+
+    private void ShowToast(String text, Boolean error)
+    {
+        ToastText.Text = NewLife.XCoder.Services.LocalizationService.Translate(text);
+        ToastIcon.Text = error ? "!" : "✓";
+        ToastIcon.Foreground = error
+            ? TryGet("Danger", out var danger) && danger is IBrush dangerBrush ? dangerBrush : Brushes.Red
+            : TryGet("Success", out var success) && success is IBrush successBrush ? successBrush : Brushes.Green;
+
+        Toast.Opacity = 0;
+        Toast.IsVisible = true;
+        Dispatcher.UIThread.Post(() => Toast.Opacity = 1, DispatcherPriority.Render);
+
+        _toastTimer?.Stop();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+        timer.Tick += (s, e) =>
+        {
+            timer.Stop();
+            Toast.IsVisible = false;
+        };
+        _toastTimer = timer;
+        timer.Start();
     }
 
     private void RefreshLevel()

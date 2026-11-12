@@ -132,8 +132,6 @@
                             <TextBlock Name="DeleteHintText" Classes="dim" FontSize="11" TextWrapping="Wrap" />
                             <TextBlock Classes="dim" FontSize="11" TextWrapping="Wrap"
                                        Text="{loc:Tr 'Deleting a folder removes all of its contents.'}" />
-                            <TextBlock Name="DeleteErrorText" IsVisible="False" FontSize="11" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource Danger}" />
                         </StackPanel>
                     </Border>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
@@ -144,6 +142,25 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
+        </Border>
+
+        <!-- 非阻塞完成提示：删除等长任务结束后在右下角淡入 -->
+        <Border Name="Toast" Grid.RowSpan="3" IsVisible="False" ZIndex="18"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,42"
+                MaxWidth="540" Padding="12,9" CornerRadius="10"
+                Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderDefault}"
+                BorderThickness="1">
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+                </Transitions>
+            </Border.Transitions>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Name="ToastIcon" Text="✓" FontSize="13" FontWeight="Bold"
+                           Foreground="{DynamicResource Success}" VerticalAlignment="Center" />
+                <TextBlock Name="ToastText" FontSize="12" TextWrapping="Wrap" MaxWidth="470"
+                           VerticalAlignment="Center" />
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>
