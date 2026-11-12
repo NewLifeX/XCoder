@@ -29,6 +29,10 @@ public sealed class DiskScanner : IDisposable
         MatchType = MatchType.Simple,
     };
 
+    private static readonly StringComparer _pathComparer = OperatingSystem.IsLinux()
+        ? StringComparer.Ordinal
+        : StringComparer.OrdinalIgnoreCase;
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Object _sync = new();
     private CancellationTokenSource? _cts;
@@ -100,21 +104,27 @@ public sealed class DiskScanner : IDisposable
             {
                 if (!dir.IsReady) return;
 
-                // 已经加载且文件节点仍在，直接复用
-                if (dir.IsLoaded && dir.Files.Count > 0) return;
-
-                // 只做快速枚举，先把子目录与文件撑起来；缓存随后由 ApplyCacheAsync 补齐
+                // 每次进入都重新枚举当前层，保证新增/删除的条目立即出现；
+                // 已有子目录按路径复用，保留已统计的大小，缓存随后由 ApplyCacheAsync 补齐。
                 var scan = Enumerate(dir, null, true, token);
 
                 // 只统计一次；已经扫描过的目录只补文件节点，不重复累计
                 ApplyStats(dir, scan);
 
-                var children = dir.Children.Count > 0
-                    ? dir.Children.ToList()
-                    : scan.Directories.Select(e => DiskNode.CreateDirectory(e.Name, e.Path, dir)).ToList();
+                var existing = new Dictionary<String, DiskNode>(_pathComparer);
+                foreach (var child in dir.Children) existing[child.FullPath] = child;
+
+                var children = new List<DiskNode>(scan.Directories.Count);
+                foreach (var entry in scan.Directories)
+                {
+                    if (!existing.TryGetValue(entry.Path, out var child))
+                        child = DiskNode.CreateDirectory(entry.Name, entry.Path, dir);
+                    children.Add(child);
+                }
+
                 var files = scan.Files.Count > 0
                     ? scan.Files.Select(e => DiskNode.CreateFile(e.Name, e.Path, e.Size, e.Category, dir)).ToList()
-                    : dir.Files.Count > 0 ? dir.Files.ToList() : null;
+                    : null;
 
                 dir.SetLevel(files, children);
                 if (children.Count == 0 && files is not { Count: > 0 }) dir.MarkComplete();
