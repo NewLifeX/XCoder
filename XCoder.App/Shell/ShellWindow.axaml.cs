@@ -263,20 +263,21 @@ public partial class ShellWindow : Window
 
         if (!isBrowse)
         {
-            HomePanel.Children.Add(BuildSection("快捷入口", "可自定义 · 最多 8 个", QuickTools()));
+            HomePanel.Children.Add(BuildSection("快捷入口", "可自定义 · 最多 8 个", QuickTools(), true));
 
+            // 最近使用只占一行，避免把分类货架推到首屏之外；快捷入口保持在前，布局更稳定
             var recents = RecentTools();
-            if (recents.Count > 0) HomePanel.Children.Add(BuildSection("最近使用", "按打开顺序排列", recents));
+            if (recents.Count > 0) HomePanel.Children.Add(BuildSection("最近使用", "按打开顺序 · 最多 4 个", recents.Take(4).ToList(), true));
 
             foreach (var category in ToolRegistry.Categories)
             {
-                HomePanel.Children.Add(BuildSection(category.Title, $"{ToolRegistry.GetByCategory(category.Key).Count} 个工具", ToolRegistry.GetByCategory(category.Key)));
+                HomePanel.Children.Add(BuildSection(category.Title, $"{ToolRegistry.GetByCategory(category.Key).Count} 个工具", ToolRegistry.GetByCategory(category.Key), false));
             }
         }
         else
         {
             var title = _keyword.IsNullOrEmpty() ? "全部工具" : $"搜索 “{_keyword}”";
-            HomePanel.Children.Add(BuildSection(title, $"{tools.Count} 个结果", tools));
+            HomePanel.Children.Add(BuildSection(title, $"{tools.Count} 个结果", tools, _category.IsNullOrEmpty()));
             if (tools.Count == 0) HomePanel.Children.Add(BuildEmpty());
         }
     }
@@ -310,30 +311,23 @@ public partial class ShellWindow : Window
         var text = new StackPanel
         {
             Orientation = Orientation.Vertical,
-            Spacing = 8,
+            Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         text.Children.Add(new TextBlock
         {
-            Text = "DEVELOPER TOOLBOX · 三平台统一",
-            FontSize = 10,
-            Opacity = 0.72,
-            Foreground = Brushes.White,
-        });
-        text.Children.Add(new TextBlock
-        {
             Text = "开发者工具，一个入口就够了",
-            FontSize = 26,
+            FontSize = 22,
             FontWeight = FontWeight.Bold,
             Foreground = Brushes.White,
         });
         text.Children.Add(new TextBlock
         {
-            Text = "数据建模、网络协议、工业设备、文本与媒体小工具，" + ToolRegistry.Tools.Count + " 个工具开箱即用。矢量图标与逻辑像素布局，高分屏与远程桌面下同样清晰。",
+            Text = "数据建模、网络协议、工业设备与效率小工具，" + ToolRegistry.Tools.Count + " 个工具开箱即用。",
             FontSize = 12,
-            Opacity = 0.86,
-            MaxWidth = 620,
+            Opacity = 0.84,
+            MaxWidth = 560,
             TextWrapping = TextWrapping.Wrap,
             HorizontalAlignment = HorizontalAlignment.Left,
             Foreground = Brushes.White,
@@ -353,31 +347,46 @@ public partial class ShellWindow : Window
         actions.Children.Add(palette);
         text.Children.Add(actions);
 
-        var stats = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
+        // 统计信息放到右侧，避免把欢迎区拉成一整屏
+        var stats = new WrapPanel
+        {
+            Width = 184,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         foreach (var item in new (String Value, String Key)[] { (ToolRegistry.Tools.Count.ToString(), "工具"), (ToolRegistry.Categories.Count.ToString(), "分类"), ("3", "平台"), (LocalizationService.Languages.Count.ToString(), "语言") })
         {
             var box = new Border
             {
+                Width = 84,
+                Height = 46,
                 Background = new SolidColorBrush(Color.Parse("#1AFFFFFF")),
                 BorderBrush = new SolidColorBrush(Color.Parse("#26FFFFFF")),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(14, 8),
+                Padding = new Thickness(9, 5),
                 Margin = new Thickness(0, 0, 8, 8),
-                MinWidth = 84,
             };
             var stack = new StackPanel { Spacing = 0 };
-            stack.Children.Add(new TextBlock { Text = item.Value, FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Brushes.White });
-            stack.Children.Add(new TextBlock { Text = item.Key, FontSize = 10, Opacity = 0.78, Foreground = Brushes.White });
+            stack.Children.Add(new TextBlock { Text = item.Value, FontSize = 18, FontWeight = FontWeight.Bold, Foreground = Brushes.White });
+            stack.Children.Add(new TextBlock { Text = item.Key, FontSize = 9, Opacity = 0.76, Foreground = Brushes.White });
             box.Child = stack;
             stats.Children.Add(box);
         }
-        text.Children.Add(stats);
+
+        var layout = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+            ColumnSpacing = 24,
+        };
+        layout.Children.Add(text);
+        Grid.SetColumn(stats, 1);
+        layout.Children.Add(stats);
 
         return new Border
         {
             CornerRadius = new CornerRadius(18),
-            Padding = new Thickness(26, 22),
+            Padding = new Thickness(24, 18),
             Margin = new Thickness(0, 0, 0, 2),
             Background = new LinearGradientBrush
             {
@@ -389,20 +398,20 @@ public partial class ShellWindow : Window
                     new GradientStop(Color.Parse("#235F9E"), 1),
                 },
             },
-            Child = text,
+            Child = layout,
         };
     }
 
-    private Control BuildSection(String title, String sub, IReadOnlyList<ToolDescriptor> tools)
+    private Control BuildSection(String title, String sub, IReadOnlyList<ToolDescriptor> tools, Boolean showCategory)
     {
-        var panel = new StackPanel { Spacing = 10 };
+        var panel = new StackPanel { Spacing = 8 };
 
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
         var headText = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
-        headText.Children.Add(new TextBlock { Text = title, Classes = { "sectionTitle" } });
+        headText.Children.Add(new TextBlock { Text = title, Classes = { "sectionTitle" }, FontSize = 16 });
         headText.Children.Add(new TextBlock { Text = sub, Classes = { "dim" }, VerticalAlignment = VerticalAlignment.Center });
         header.Children.Add(headText);
 
@@ -411,64 +420,88 @@ public partial class ShellWindow : Window
         var wrap = new WrapPanel();
         foreach (var tool in tools)
         {
-            wrap.Children.Add(BuildCard(tool));
+            wrap.Children.Add(BuildCard(tool, showCategory));
         }
         panel.Children.Add(wrap);
 
         return panel;
     }
 
-    private Control BuildCard(ToolDescriptor tool)
+    private Control BuildCard(ToolDescriptor tool, Boolean showCategory)
     {
         var migrated = tool.ViewType != null;
         var card = new Border
         {
             Classes = { "card" },
-            Width = 240,
-            Height = 132,
-            Margin = new Thickness(0, 0, 12, 12),
+            Width = 192,
+            Height = 112,
+            Padding = new Thickness(10),
+            Margin = new Thickness(0, 0, 8, 8),
             Opacity = migrated ? 1 : 0.55,
         };
         if (migrated) card.Cursor = new Cursor(StandardCursorType.Hand);
 
-        var stack = new StackPanel { Spacing = 6 };
+        var layout = new Grid
+        {
+            RowDefinitions = new RowDefinitions("Auto,*,Auto"),
+            RowSpacing = 6,
+        };
 
+        // 图标与标题同一行，省出高度给说明文字，192px 宽也能保持可读
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         var iconBorder = new Border
         {
-            Width = 42,
-            Height = 42,
+            Width = 32,
+            Height = 32,
+            CornerRadius = new CornerRadius(9),
             Classes = { "tile" },
             HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
         };
         iconBorder.Child = new TextBlock
         {
             Text = tool.Icon,
-            FontSize = 19,
+            FontSize = 15,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        stack.Children.Add(iconBorder);
+        head.Children.Add(iconBorder);
 
-        stack.Children.Add(new TextBlock
+        var title = new TextBlock
         {
             Text = tool.Title,
             Classes = { "cardTitle" },
-        });
-        stack.Children.Add(new TextBlock
+            FontSize = 13,
+            Margin = new Thickness(8, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        Grid.SetColumn(title, 1);
+        head.Children.Add(title);
+        layout.Children.Add(head);
+
+        var desc = new TextBlock
         {
             Text = tool.Description,
             Classes = { "cardDesc" },
             MaxLines = 2,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        });
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        Grid.SetRow(desc, 1);
+        layout.Children.Add(desc);
 
-        var chips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        chips.Children.Add(BuildChip(CategoryName(tool.Category), false));
+        var chips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Bottom };
+        if (showCategory) chips.Children.Add(BuildChip(CategoryName(tool.Category), false));
         if (!migrated) chips.Children.Add(BuildChip("待迁移", true));
-        stack.Children.Add(chips);
+        if (chips.Children.Count > 0)
+        {
+            Grid.SetRow(chips, 2);
+            layout.Children.Add(chips);
+        }
 
-        card.Child = stack;
+        card.Child = layout;
         if (migrated) card.PointerPressed += (_, _) => OpenTool(tool);
         else card.PointerPressed += (_, _) => SetStatus(tool.Title, "尚未迁移，详见 Doc/功能清单.md");
 

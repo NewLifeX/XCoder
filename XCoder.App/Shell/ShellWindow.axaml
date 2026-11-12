@@ -170,7 +170,7 @@
 
             <Grid Grid.Row="1">
                 <ScrollViewer Name="HomeScroll">
-                    <StackPanel Name="HomePanel" Margin="20,4,20,24" Spacing="18" />
+                    <StackPanel Name="HomePanel" Margin="20,4,20,24" Spacing="14" />
                 </ScrollViewer>
 
                 <Grid Name="WorkspacePanel" IsVisible="False">
