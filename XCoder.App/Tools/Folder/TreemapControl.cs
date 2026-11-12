@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 
 namespace NewLife.XCoder.Tools.Folder;
 
@@ -37,6 +38,8 @@ public sealed class TreemapControl : Control
     private readonly List<TreemapTile> _layout = [];
     private readonly Dictionary<String, IBrush> _brushes = new(StringComparer.Ordinal);
     private readonly Dictionary<FileCategory, IBrush> _categoryFills = [];
+    private readonly DispatcherTimer _pulseTimer;
+    private FontFamily _fontFamily = FontFamily.Default;
     private IReadOnlyList<DiskNode> _items = [];
     private DiskNode? _parent;
     private DiskNode? _hover;
@@ -59,7 +62,9 @@ public sealed class TreemapControl : Control
     private IPen? _accentPen;
     private IPen? _knobPen;
     private IPen? _hatchPen;
+    private IPen? _cachePen;
     private IPen? _tooltipPen;
+    private Double _pulse;
     private String _lastClickKey = "";
     private Int64 _lastClickTime;
     private String _tooltipKey = "";
@@ -106,6 +111,15 @@ public sealed class TreemapControl : Control
             _tooltipKey = "";
             InvalidateVisual();
         };
+
+        _pulseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
+        _pulseTimer.Tick += (s, e) =>
+        {
+            _pulse = (_pulse + 0.14) % 1;
+            InvalidateVisual();
+        };
+        AttachedToVisualTree += (s, e) => UpdatePulseTimer();
+        DetachedFromVisualTree += (s, e) => _pulseTimer.Stop();
     }
     #endregion
 
@@ -169,7 +183,15 @@ public sealed class TreemapControl : Control
         if (node.IsVolume) return node.TotalCapacity;
 
         var size = node.Size;
-        if (node.IsDirectory && node.IsPending && size < PlaceholderSize) return PlaceholderSize;
+        if (!node.IsDirectory) return size;
+        if (node.IsComplete) return size;
+
+        // 有缓存时直接采用真实缓存值，随复核进度取实时值与缓存值的较大者，
+        // 避免方块先从缓存大小塌缩再重新长大；完成后以实时值为准。
+        var cached = node.CachedSize;
+        if (cached > size) return cached;
+        if (node.HasCache) return size;
+        if (node.IsPending) return PlaceholderSize;
 
         return size;
     }
@@ -269,7 +291,30 @@ public sealed class TreemapControl : Control
             RequestFrame();
         }
 
+        UpdatePulseTimer();
         InvalidateVisual();
+    }
+
+    private void UpdatePulseTimer()
+    {
+        var pulse = false;
+        foreach (var node in _items)
+        {
+            if (node.IsDirectory && node.IsPending && !node.IsCachePending)
+            {
+                pulse = true;
+                break;
+            }
+        }
+
+        if (pulse)
+        {
+            if (!_pulseTimer.IsEnabled) _pulseTimer.Start();
+        }
+        else
+        {
+            _pulseTimer.Stop();
+        }
     }
 
     private List<TreemapTile> ComputeLayout(Size size)
@@ -293,22 +338,22 @@ public sealed class TreemapControl : Control
             foreach (var node in _items)
             {
                 _parentSize += DisplaySize(node);
-                if (node.IsDirectory && node.IsPending && node.Size <= 0)
+                if (node.IsDirectory && node.IsPending && node.Size <= 0 && !node.HasCache)
                     pending.Add(node);
                 else
-                    knownTotal += Math.Max(0, node.Size);
+                    knownTotal += Math.Max(0, DisplaySize(node));
             }
 
             // 待统计目录先占一块固定的展示份额（组内均分），使它们从第一帧起就可见；
-            // 已知大小按真实比例分剩下的份额，扫描完成后自然过渡到真实比例。
+            // 有缓存的目录按真实值参与布局，不进入待统计均分。
             var reserve = pending.Count > 0 && knownTotal > 0;
             foreach (var node in _items)
             {
                 Double weight;
-                if (reserve && node.IsDirectory && node.IsPending && node.Size <= 0)
+                if (reserve && node.IsDirectory && node.IsPending && node.Size <= 0 && !node.HasCache)
                     weight = PendingShare / pending.Count;
                 else if (reserve)
-                    weight = node.Size / knownTotal * (1 - PendingShare);
+                    weight = DisplaySize(node) / knownTotal * (1 - PendingShare);
                 else
                     weight = DisplaySize(node);
 
@@ -419,16 +464,18 @@ public sealed class TreemapControl : Control
     {
         var rect = item.Current;
         var node = item.Node;
-        var pending = node.IsPending;
+        var cached = node.IsCachePending;
+        var scanning = node.IsPending && !cached;
+        var isFile = !node.IsDirectory;
 
         context.DrawRectangle(GetCategoryFill(node.DominantCategory), null, rect);
 
         // 文件整体压暗，和目录拉开层次
-        if (!node.IsDirectory && _fileVeil != null) context.DrawRectangle(_fileVeil, null, rect);
+        if (isFile && _fileVeil != null) context.DrawRectangle(_fileVeil, null, rect);
         if (_veil != null) context.DrawRectangle(_veil, null, rect);
         if (_hoverFill != null && ReferenceEquals(node, _hover)) context.DrawRectangle(_hoverFill, null, rect);
 
-        if (pending)
+        if (scanning)
         {
             var step = 14.0;
             if (_hatchPen != null)
@@ -441,6 +488,7 @@ public sealed class TreemapControl : Control
         }
 
         if (_borderPen != null) context.DrawRectangle(null, _borderPen, rect.Deflate(0.5), TileRadius, TileRadius);
+        if (cached && _cachePen != null) context.DrawRectangle(null, _cachePen, rect.Deflate(1), TileRadius, TileRadius);
 
         var pad = rect.Width > 80 ? 10.0 : 6.0;
         var showIcon = rect.Width > 70 && rect.Height > 30;
@@ -453,10 +501,10 @@ public sealed class TreemapControl : Control
             }
         }
 
-        // 只有空间足够时才显示“估算中”徽标，避免压住名称
-        var showBadge = pending && rect.Width > 140 && rect.Height > 40;
+        // 只有空间足够时才显示状态徽标，避免压住名称
+        var showBadge = (scanning || cached || isFile) && rect.Width > 140 && rect.Height > 40;
         var nameSize = rect.Width > 240 && rect.Height > 110 ? 14.0 : 12.5;
-        var nameWidth = rect.Right - pad - textX - (showBadge ? 62 : 0);
+        var nameWidth = rect.Right - pad - textX - (showBadge ? 72 : 0);
         var name = GetText(item, "name", node.Name, nameSize, FontWeight.SemiBold, Brush("TextPrimary"), nameWidth);
         if (name != null && rect.Width > 34 && rect.Height > 22)
         {
@@ -466,11 +514,13 @@ public sealed class TreemapControl : Control
             {
                 var shown = DisplaySize(node);
                 var percent = _parentSize > 0 ? Math.Round(shown / _parentSize * 100) : 0;
-                var metaText = node.IsDirectory
-                    ? node.IsPending && node.Size <= 0
-                        ? "目录 · 统计中…"
-                        : $"目录 · {FolderScanner.FormatSize(node.Size)} · {percent:0}%"
-                    : $"文件 · {FolderScanner.FormatSize(node.Size)}";
+                var metaText = isFile
+                    ? $"文件 · {FolderScanner.FormatSize(node.Size)} · {FileCategoryHelper.GetName(node.DominantCategory)}"
+                    : cached
+                        ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 缓存"
+                        : scanning
+                            ? node.Size > 0 ? $"目录 · {FolderScanner.FormatSize((Int64)shown)} · 统计中" : "目录 · 统计中…"
+                            : $"目录 · {FolderScanner.FormatSize((Int64)shown)} · {percent:0}%";
                 var meta = GetText(item, "meta", metaText, 11, FontWeight.Normal, Brush("TextSecondary"), rect.Right - pad - textX);
                 if (meta != null) context.DrawText(meta, new Point(textX, rect.Y + 8 + name.Height));
             }
@@ -478,15 +528,36 @@ public sealed class TreemapControl : Control
 
         if (showBadge)
         {
-            var text = GetText(item, "pending", "估算中", 10, FontWeight.Normal, Brush("TextSecondary"), 60);
+            var badgeText = scanning ? "统计中" : cached ? "缓存" : FileCategoryHelper.GetName(node.DominantCategory);
+            var badgeBrush = scanning ? Brush("Warning") : cached ? Brush("Accent") : Brush("TextTertiary");
+            var text = GetText(item, "state", badgeText, 10, FontWeight.Normal, badgeBrush, 72);
             if (text != null && _badgeFill != null)
             {
-                var w = text.Width + 14;
+                var symbol = scanning || cached ? 10.0 : 0;
+                var w = text.Width + 14 + symbol;
                 var h = text.Height + 4;
                 var x = rect.Right - w - 8;
                 var y = rect.Y + 8;
                 context.DrawRectangle(_badgeFill, null, new Rect(x, y, w, h), h / 2, h / 2);
-                context.DrawText(text, new Point(x + 7, y + 2));
+
+                if (scanning)
+                {
+                    var alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(_pulse * Math.PI * 2));
+                    using (context.PushOpacity(alpha))
+                    {
+                        context.DrawEllipse(Brush("Warning"), null, new Point(x + 7, y + h / 2), 2.5, 2.5);
+                    }
+                }
+                else if (cached && _cachePen != null)
+                {
+                    var cx = x + 7;
+                    var cy = y + h / 2;
+                    context.DrawEllipse(null, _cachePen, new Point(cx, cy), 3.2, 3.2);
+                    context.DrawLine(_cachePen, new Point(cx, cy), new Point(cx, cy - 2));
+                    context.DrawLine(_cachePen, new Point(cx, cy), new Point(cx + 1.6, cy));
+                }
+
+                context.DrawText(text, new Point(x + 7 + symbol, y + 2));
             }
         }
     }
@@ -606,7 +677,7 @@ public sealed class TreemapControl : Control
         var map = new Dictionary<String, DiskNode>(StringComparer.Ordinal);
         foreach (var child in children)
         {
-            var weight = Math.Max(child.Size, 1);
+            var weight = Math.Max(DisplaySize(child), 1);
             items.Add(new TreemapItem(child.FullPath, weight));
             map[child.FullPath] = child;
         }
@@ -675,8 +746,8 @@ public sealed class TreemapControl : Control
         }
 
         var isVolume = node.IsVolume;
-        var size = isVolume ? node.TotalCapacity : node.Size;
-        var key = node.FullPath + "|" + size + "|" + node.IsPending + "|" + (Int32)(_theme ?? ThemeVariant.Default).GetHashCode();
+        var size = isVolume ? node.TotalCapacity : DisplaySize(node);
+        var key = node.FullPath + "|" + size + "|" + node.Size + "|" + node.CachedSize + "|" + node.IsPending + "|" + node.IsComplete + "|" + (Int32)(_theme ?? ThemeVariant.Default).GetHashCode();
         if (key == _tooltipKey && _tooltipLines != null) return;
         _tooltipKey = key;
 
@@ -687,11 +758,12 @@ public sealed class TreemapControl : Control
         };
 
         var percent = _parentSize > 0 ? Math.Round(size / _parentSize * 100) : 0;
+        var state = node.IsCachePending ? " · 缓存复核" : node.IsPending ? node.Size > 0 ? " · 统计中" : " · 统计中…" : "";
         var meta = isVolume
             ? $"容量 {FolderScanner.FormatSize(node.TotalCapacity)} · 已用 {FolderScanner.FormatSize(node.UsedSize)}（{percent:0}%）"
             : node.IsDirectory
-                ? $"{FolderScanner.FormatSize(size)} · 目录 · 占本层 {percent:0}%{(node.IsPending ? " · 仍在估算" : "")}"
-                : $"{FolderScanner.FormatSize(size)} · 文件";
+                ? $"{FolderScanner.FormatSize((Int64)size)} · 目录 · 占本层 {percent:0}%{state}"
+                : $"{FolderScanner.FormatSize((Int64)size)} · 文件 · {FileCategoryHelper.GetName(node.DominantCategory)}";
         lines.Add(NewText(meta, 11, FontWeight.Normal, Brush("TextSecondary"), maxWidth));
 
         var hint = node.IsDirectory ? node.FullPath : node.FullPath;
@@ -700,10 +772,10 @@ public sealed class TreemapControl : Control
         _tooltipLines = [.. lines];
     }
 
-    private static FormattedText NewText(String text, Double size, FontWeight weight, IBrush brush, Double maxWidth)
+    private FormattedText NewText(String text, Double size, FontWeight weight, IBrush brush, Double maxWidth)
     {
         return new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(FontFamily.Default, FontStyle.Normal, weight), size, brush)
+            new Typeface(_fontFamily, FontStyle.Normal, weight), size, brush)
         {
             MaxTextWidth = Math.Max(1, maxWidth),
             MaxLineCount = 1,
@@ -774,12 +846,15 @@ public sealed class TreemapControl : Control
         _knobPen = new Pen(Brush("BorderStrong"), 1);
         _tooltipPen = new Pen(Brush("BorderStrong"), 1);
         _hatchPen = new Pen(new SolidColorBrush(dark ? Color.FromArgb(0x18, 255, 255, 255) : Color.FromArgb(0x20, 0, 0, 0)), 1);
+        _cachePen = new Pen(Brush("Accent"), 1.1, new DashStyle([3, 3], 0));
         _badgeFill = new SolidColorBrush(dark ? Color.FromArgb(0x3A, 255, 255, 255) : Color.FromArgb(0x18, 22, 40, 63));
         _watermark = new SolidColorBrush(dark ? Color.FromArgb(0x18, 230, 237, 247) : Color.FromArgb(0x0F, 22, 40, 63));
         _hoverFill = new SolidColorBrush(dark ? Color.FromArgb(0x12, 255, 255, 255) : Color.FromArgb(0x0A, 22, 40, 63));
         _fileVeil = new SolidColorBrush(dark ? Color.FromArgb(0x38, 10, 15, 24) : Color.FromArgb(0x38, 248, 250, 253));
         _iconFill = new SolidColorBrush(dark ? Color.FromArgb(0x40, 230, 237, 247) : Color.FromArgb(0x38, 22, 40, 63));
         _iconPen = new Pen(Brush("TextSecondary"), 1);
+
+        if (TryGet("FontUI", out var font) && font is FontFamily family) _fontFamily = family;
 
         _tooltipKey = "";
     }

@@ -13,6 +13,49 @@ namespace XCoder.App.UiTests;
 public class FolderTreemapTests
 {
     [Fact]
+    [DisplayName("有缓存的目录按真实大小参与布局")]
+    public async Task CachedItems_UseRealProportions()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "xcoder-cache-layout-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+
+        var parent = DiskNode.CreateDirectory("root", root, null);
+        var big = DiskNode.CreateDirectory("big", Path.Combine(root, "big"), parent);
+        var small = DiskNode.CreateDirectory("small", Path.Combine(root, "small"), parent);
+        big.ApplyCacheHint(800 * 1024, 10, 2, null);
+        small.ApplyCacheHint(200 * 1024, 2, 1, null);
+
+        try
+        {
+            await UiSession.Run(() =>
+            {
+                var map = new TreemapControl();
+                var window = new Window { Width = 800, Height = 500, Content = map };
+                window.Show();
+                try
+                {
+                    map.SetLevel(parent, [big, small]);
+                    Assert.Equal(2, map.Tiles.Count);
+
+                    var bigTile = map.Tiles.First(e => e.Key.EndsWith("big", StringComparison.Ordinal));
+                    var smallTile = map.Tiles.First(e => e.Key.EndsWith("small", StringComparison.Ordinal));
+                    var total = bigTile.Bounds.Width * bigTile.Bounds.Height + smallTile.Bounds.Width * smallTile.Bounds.Height;
+                    var share = bigTile.Bounds.Width * bigTile.Bounds.Height / total;
+                    Assert.InRange(share, 0.7, 0.9);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
     [DisplayName("单个已知大项不会挤掉待统计目录")]
     public async Task PendingItems_StayVisible()
     {
