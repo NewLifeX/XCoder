@@ -297,6 +297,17 @@
           <div class="cleanuprow"><div><b>回收站</b><span>1.2 GB · 23 项</span></div><button>清空</button></div>
           <div class="cleanuprow"><div><b>临时文件（当前用户）</b><span>860 MB · 1,204 项</span></div><button>清理</button></div>
           <div class="cleanuprow"><div><b>Windows 临时目录</b><span>2.1 GB · 8,442 项</span></div><button>清理</button></div>
+          <div class="cleanuprow" title="清理后首次还原需重新下载；空间紧张时可用 setx NUGET_PACKAGES D:\nuget-packages 迁移">
+            <div><b>NuGet 包缓存</b><span>12.4 GB · 18,206 项</span></div><button>清理</button>
+          </div>
+          <div class="cleanuprow"><div><b>NuGet 下载缓存</b><span>620 MB · 1,530 项</span></div><button>清理</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Linux 日志</h4>
+        <div class="cleanup">
+          <div class="cleanuprow"><div><b>系统日志（journal）</b><span>1.8 GB · 保留最近 3 天</span></div><button>收缩</button></div>
+          <div class="cleanuprow"><div><b>日志归档（/var/log）</b><span>740 MB · 326 项</span></div><button>清理</button></div>
         </div>
       </div>
       <div class="card">
@@ -306,7 +317,7 @@
           进入目录先列子项与文件，再套缓存大小，最后后台计算。<br />
           磁盘层按<b>总容量</b>决定面积，滑条表示已用 / 可用。<br />
           右键方块可定位或删除；删除默认移入回收站，永久删除需二次确认；确认后立即关框，忙碌状态在状态条，完成提示在右下角。<br />
-          可清理卡片展示回收站与临时目录；清空需二次确认，完成后刷新清理项、磁盘可用空间与已加载的相关节点。
+          可清理卡片展示回收站、临时目录、NuGet 包缓存（Windows/.NET）与 Linux 日志（journal、/var/log 轮转归档）；清空需二次确认，完成后刷新清理项、磁盘可用空间与已加载的相关节点。
         </div>
       </div>
     </aside>
