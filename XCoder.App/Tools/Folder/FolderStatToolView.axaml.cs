@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -6,76 +8,611 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
-using NewLife;
+using Avalonia.Threading;
 
 namespace NewLife.XCoder.Tools.Folder;
 
-/// <summary>文件夹统计工具</summary>
+/// <summary>文件夹统计（磁盘星图）</summary>
 public partial class FolderStatToolView : UserControl
 {
-    private CancellationTokenSource? _cancel;
-    private FolderStatResult? _result;
-    private Int32 _scanVersion;
+    private readonly DiskScanner _scanner = new();
+    private readonly DispatcherTimer _timer;
+    private readonly Dictionary<FileCategory, IBrush> _categoryBrushes = [];
+    private DiskNode? _root;
+    private DiskNode? _current;
+    private CancellationTokenSource? _enterCts;
+    private Boolean _dirty;
+    private Boolean _loaded;
+    private Int32 _version;
+    private Int64 _lastInsights;
 
     /// <summary>实例化</summary>
     public FolderStatToolView()
     {
         InitializeComponent();
 
-        ScanButton.Click += (_, _) => _ = ScanAsync();
-        BrowseButton.Click += (_, _) => _ = BrowseAsync();
-        CancelButton.Click += (_, _) => _cancel?.Cancel();
-        ExportButton.Click += (_, _) => _ = ExportAsync();
-        RefreshDriveButton.Click += (_, _) => LoadDrives();
+        Map.NodeActivated += (s, e) => _ = EnterAsync(e.Node, Map.GetTileBounds(e.Node));
+        Map.FileActivated += (s, e) => Reveal(e.Node);
+        Map.NodeContextRequested += OnContextRequested;
 
-        LoadDrives();
+        BackButton.Click += (s, e) => _ = GoUpAsync();
+        OpenFolderButton.Click += (s, e) => _ = OpenFolderAsync();
+        CancelButton.Click += (s, e) => CancelScan();
+        RefreshButton.Click += (s, e) => _ = RefreshAsync();
+        ExportButton.Click += (s, e) => _ = ExportAsync();
+        InsightsButton.Click += (s, e) => InsightsPanel.IsVisible = !InsightsPanel.IsVisible;
+
+        _scanner.Changed += (s, e) => _dirty = true;
+
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+        _timer.Tick += (s, e) =>
+        {
+            if (_dirty)
+            {
+                _dirty = false;
+                OnTick();
+            }
+        };
+
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        ActualThemeVariantChanged += (s, e) =>
+        {
+            _categoryBrushes.Clear();
+            UpdateInsights();
+        };
+
+        AttachedToVisualTree += (s, e) =>
+        {
+            if (!_loaded)
+            {
+                _loaded = true;
+                LoadVolumes();
+            }
+            _timer.Start();
+        };
+        DetachedFromVisualTree += (s, e) =>
+        {
+            _timer.Stop();
+            _scanner.Cancel();
+        };
     }
 
-    private void LoadDrives()
+    #region 导航
+    private void LoadVolumes()
     {
-        DrivePanel.Children.Clear();
+        _scanner.Cancel();
+        _scanner.ClearSummary();
+        _root = _scanner.BuildTree(FolderDrive.GetDrives());
+        _current = _root;
 
-        var drives = FolderDrive.GetDrives();
-        if (drives.Count == 0)
+        Map.SetLevel(_root, _root.Children);
+        UpdateChrome();
+        UpdateInsights();
+
+        SetStatus("空闲 · 点击磁盘进入", StatusKind.Ok);
+        ScanBar.IsVisible = false;
+        CancelButton.IsEnabled = false;
+        RateText.Text = $"{_root.Children.Count} 个卷";
+        _lastInsights = 0;
+    }
+
+    private async Task EnterAsync(DiskNode node, Rect? origin)
+    {
+        if (node == null) return;
+
+        var version = ++_version;
+        _scanner.Cancel();
+
+        try { _enterCts?.Cancel(); } catch (ObjectDisposedException) { }
+        var cts = new CancellationTokenSource();
+        _enterCts = cts;
+
+        if (!node.IsGroup)
         {
-            DrivePanel.Children.Add(new TextBlock { Text = "未发现可用驱动器", Classes = { "dim" } });
+            SetStatus("正在读取目录…", StatusKind.Busy);
+            CancelButton.IsEnabled = true;
+            try
+            {
+                await _scanner.LoadLevelAsync(node, cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                CancelButton.IsEnabled = false;
+                SetStatus("读取失败：" + ex.Message, StatusKind.Error);
+                return;
+            }
+            finally
+            {
+                cts.Dispose();
+            }
+        }
+
+        // 连续点击时只认最后一次
+        if (version != _version) return;
+
+        _current = node;
+        var items = node.Children
+            .Concat(node.Files)
+            .OrderByDescending(TreemapControl.DisplaySize)
+            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        Map.SetLevel(node, items, origin);
+        UpdateChrome();
+        UpdateInsights();
+
+        if (node.IsGroup)
+        {
+            SetStatus("空闲 · 点击磁盘进入", StatusKind.Ok);
+            ScanBar.IsVisible = false;
+            CancelButton.IsEnabled = false;
             return;
         }
 
-        foreach (var drive in drives)
+        SetStatus("正在统计子目录… 目录大小会逐步填充", StatusKind.Busy);
+        ScanBar.IsVisible = true;
+        ScanBar.IsIndeterminate = true;
+        CancelButton.IsEnabled = true;
+        RateText.Text = "";
+        _lastInsights = 0;
+
+        _ = _scanner.ScanAsync(node);
+    }
+
+    private async Task GoUpAsync()
+    {
+        var parent = _current?.Parent;
+        if (parent == null) return;
+
+        await EnterAsync(parent, new Rect(Map.Bounds.Size));
+    }
+
+    private async Task OpenFolderAsync()
+    {
+        var top = TopLevel.GetTopLevel(this);
+        if (top == null || _root == null) return;
+
+        var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            var label = drive.Label.IsNullOrEmpty() ? "" : drive.Label + "  ";
-            var text = drive.IsReady
-                ? $"＋ {drive.Root}  {label}总 {FolderScanner.FormatSize(drive.TotalSize)} / 可用 {FolderScanner.FormatSize(drive.FreeSpace)}"
-                : $"＋ {drive.Root}  未就绪";
+            Title = "选择要统计的文件夹",
+            AllowMultiple = false,
+        });
+        var folder = folders.FirstOrDefault();
+        if (folder == null) return;
+
+        var path = folder.Path.LocalPath;
+        var name = Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        if (String.IsNullOrEmpty(name)) name = path;
+
+        var node = DiskNode.CreateDirectory(name, path, _root);
+        await EnterAsync(node, new Rect(Map.Bounds.Size));
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (_current == null) return;
+
+        if (_current.IsGroup)
+        {
+            LoadVolumes();
+            return;
+        }
+
+        await _scanner.ResetAsync(_current);
+        await EnterAsync(_current, new Rect(Map.Bounds.Size));
+    }
+
+    private void OnTick()
+    {
+        if (_current == null) return;
+
+        Map.Refresh();
+
+        if (_current.IsGroup)
+        {
+            UpdateInsights();
+            SetStatus("空闲 · 点击磁盘进入", StatusKind.Ok);
+            ScanBar.IsVisible = false;
+            CancelButton.IsEnabled = false;
+            return;
+        }
+
+        var now = Environment.TickCount64;
+        if (!_scanner.IsBusy || now - _lastInsights > 350)
+        {
+            UpdateInsights();
+            _lastInsights = now;
+        }
+
+        var progress = _scanner.Progress;
+        CancelButton.IsEnabled = _scanner.IsBusy;
+        if (_scanner.IsBusy)
+        {
+            SetStatus($"正在统计 · 已扫描 {progress.ScannedDirectories:N0} 个目录 · {FolderScanner.FormatSize(progress.Size)}", StatusKind.Busy);
+            ScanBar.IsVisible = true;
+            ScanBar.IsIndeterminate = true;
+            RateText.Text = ShortenPath(progress.CurrentPath, 64);
+        }
+        else if (progress.IsComplete)
+        {
+            ScanBar.IsVisible = false;
+            var text = $"完成 · {progress.Files:N0} 文件 · {FolderScanner.FormatSize(progress.Size)}";
+            if (progress.Skipped > 0) text += $" · 跳过 {progress.Skipped}";
+            SetStatus(text, StatusKind.Ok);
+            RateText.Text = $"{progress.ScannedDirectories:N0} 个目录";
+        }
+        else
+        {
+            ScanBar.IsVisible = false;
+            SetStatus("已取消", StatusKind.Ok);
+        }
+    }
+    #endregion
+
+    #region 界面
+    private void UpdateChrome()
+    {
+        var node = _current;
+        if (node == null) return;
+
+        TitleText.Text = node.IsGroup ? "此电脑" : node.Name;
+        SubtitleText.Text = node.IsGroup
+            ? $"{node.Children.Count} 个卷 · 面积按总容量铺开"
+            : node.FullPath;
+        BackButton.IsEnabled = node.Parent != null;
+
+        CrumbsPanel.Children.Clear();
+        var chain = new List<DiskNode>();
+        for (var item = node; item != null; item = item.Parent) chain.Add(item);
+        chain.Reverse();
+
+        for (var i = 0; i < chain.Count; i++)
+        {
+            if (i > 0)
+            {
+                CrumbsPanel.Children.Add(new TextBlock
+                {
+                    Text = "›",
+                    Classes = { "dim" },
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(2, 0),
+                });
+            }
+
+            var crumb = chain[i];
+            var name = crumb.IsGroup ? "此电脑" : crumb.IsVolume ? crumb.DriveLetter + ":" : crumb.Name;
+            var size = crumb.IsGroup
+                ? crumb.Children.Sum(e => e.TotalCapacity)
+                : crumb.IsVolume ? crumb.TotalCapacity : crumb.Size;
 
             var button = new Button
             {
-                Content = text,
-                Classes = { "secondary" },
-                Margin = new Thickness(0, 0, 8, 8),
-                IsEnabled = drive.IsReady,
+                Content = $"{name}  {FolderScanner.FormatSize(size)}",
+                Classes = { "ghost" },
+                FontSize = 11.5,
+                Padding = new Thickness(7, 3),
+                VerticalAlignment = VerticalAlignment.Center,
             };
-            ToolTip.SetTip(button, "点击立即统计 " + drive.Root);
-            button.Click += (_, _) => _ = ScanDriveAsync(drive.Root);
-            DrivePanel.Children.Add(button);
+            if (i == chain.Count - 1) button.Classes.Add("active");
+            ToolTip.SetTip(button, crumb.FullPath.Length > 0 ? crumb.FullPath : name);
+            button.Click += (s, e) =>
+            {
+                if (!ReferenceEquals(crumb, _current)) _ = EnterAsync(crumb, new Rect(Map.Bounds.Size));
+            };
+            CrumbsPanel.Children.Add(button);
         }
     }
 
-    private async Task ScanDriveAsync(String root)
+    private void UpdateInsights()
     {
-        PathBox.Text = root;
-        await ScanAsync();
+        var node = _current;
+        if (node == null) return;
+
+        var isGroup = node.IsGroup;
+        TypesTitle.Text = isGroup ? "各卷已用" : "类型构成";
+
+        if (isGroup)
+        {
+            SizeValue.Text = FolderScanner.FormatSize(node.Children.Sum(e => e.TotalCapacity));
+            FilesValue.Text = "—";
+            DirsValue.Text = "—";
+        }
+        else
+        {
+            SizeValue.Text = FolderScanner.FormatSize(node.Size);
+            FilesValue.Text = node.FileCount > 0 ? FormatCount(node.FileCount) : "—";
+            DirsValue.Text = FormatCount(node.DirCount);
+        }
+
+        var segments = new List<(String Label, Int64 Size, IBrush Brush)>();
+        if (isGroup)
+        {
+            for (var i = 0; i < node.Children.Count; i++)
+            {
+                var volume = node.Children[i];
+                if (volume.UsedSize <= 0) continue;
+                segments.Add((volume.DriveLetter + ":", volume.UsedSize, VolumeBrush(i)));
+            }
+        }
+        else
+        {
+            var sizes = node.GetCategorySizes();
+            for (var i = 0; i < sizes.Length; i++)
+            {
+                if (sizes[i] <= 0) continue;
+                var category = (FileCategory)i;
+                segments.Add((FileCategoryHelper.GetName(category), sizes[i], CategoryBrush(category)));
+            }
+        }
+
+        BuildRibbon(segments);
+        BuildTopFiles();
     }
 
+    private void BuildRibbon(List<(String Label, Int64 Size, IBrush Brush)> segments)
+    {
+        RibbonGrid.Children.Clear();
+        RibbonGrid.ColumnDefinitions.Clear();
+        LegendPanel.Children.Clear();
+
+        var total = segments.Sum(e => (Double)e.Size);
+        if (total <= 0) return;
+
+        for (var i = 0; i < segments.Count; i++)
+        {
+            var (label, size, brush) = segments[i];
+
+            RibbonGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(size / total, GridUnitType.Star)));
+            var border = new Border
+            {
+                Background = brush,
+                Margin = new Thickness(0, 0, i == segments.Count - 1 ? 0 : 1, 0),
+            };
+            Grid.SetColumn(border, RibbonGrid.ColumnDefinitions.Count - 1);
+            RibbonGrid.Children.Add(border);
+
+            // 占比过小的类别只保留在色带里，避免图例堆满 0%
+            if (size * 100 / total < 1) continue;
+
+            var legend = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 5,
+                Margin = new Thickness(0, 0, 10, 4),
+            };
+            legend.Children.Add(new Border
+            {
+                Width = 7,
+                Height = 7,
+                CornerRadius = new CornerRadius(2),
+                Background = brush,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            legend.Children.Add(new TextBlock
+            {
+                Text = $"{label} {Math.Round(size * 100 / total)}%",
+                FontSize = 10,
+                Classes = { "dim" },
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            LegendPanel.Children.Add(legend);
+        }
+    }
+
+    private void BuildTopFiles()
+    {
+        TopFilesPanel.Children.Clear();
+
+        var files = _scanner.Summary.GetLargestFiles(8);
+        if (files.Count == 0)
+        {
+            TopFilesPanel.Children.Add(new TextBlock
+            {
+                Text = _scanner.IsBusy ? "统计中…" : "暂无数据",
+                Classes = { "dim" },
+            });
+            return;
+        }
+
+        var max = files[0].Size;
+        foreach (var file in files)
+        {
+            var grid = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                RowDefinitions = new RowDefinitions("Auto,Auto"),
+                ColumnSpacing = 8,
+            };
+
+            var name = new TextBlock
+            {
+                Text = Path.GetFileName(file.Path),
+                FontSize = 11,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            };
+            ToolTip.SetTip(name, file.Path);
+            grid.Children.Add(name);
+
+            var size = new TextBlock
+            {
+                Text = FolderScanner.FormatSize(file.Size),
+                Classes = { "dim" },
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            Grid.SetColumn(size, 1);
+            grid.Children.Add(size);
+
+            var bar = new ProgressBar
+            {
+                Minimum = 0,
+                Maximum = Math.Max(1, max),
+                Value = file.Size,
+                Height = 3,
+                Margin = new Thickness(0, 2, 0, 0),
+            };
+            Grid.SetRow(bar, 1);
+            Grid.SetColumnSpan(bar, 2);
+            grid.Children.Add(bar);
+
+            TopFilesPanel.Children.Add(grid);
+        }
+    }
+
+    private IBrush CategoryBrush(FileCategory category)
+    {
+        if (_categoryBrushes.TryGetValue(category, out var brush)) return brush;
+
+        var color = TryGet(FileCategoryHelper.GetColorKey(category), out var value) && value is Color c
+            ? c
+            : Color.FromRgb(90, 110, 134);
+        brush = new SolidColorBrush(color);
+        _categoryBrushes[category] = brush;
+        return brush;
+    }
+
+    private IBrush VolumeBrush(Int32 index)
+    {
+        FileCategory[] palette = [FileCategory.Code, FileCategory.Archive, FileCategory.Document, FileCategory.Video, FileCategory.Audio, FileCategory.Image];
+        return CategoryBrush(palette[index % palette.Length]);
+    }
+
+    private Boolean TryGet(String key, out Object? value)
+    {
+        if (Application.Current != null && Application.Current.TryGetResource(key, ActualThemeVariant, out value)) return true;
+
+        return TryGetResource(key, ActualThemeVariant, out value);
+    }
+
+    private void SetStatus(String text, StatusKind kind)
+    {
+        StatusText.Text = NewLife.XCoder.Services.LocalizationService.Translate(text);
+        StatusDot.Classes.Set("ok", kind == StatusKind.Ok);
+        StatusDot.Classes.Set("busy", kind == StatusKind.Busy);
+        StatusDot.Classes.Set("err", kind == StatusKind.Error);
+        StatusText.Classes.Set("error", kind == StatusKind.Error);
+        StatusText.Classes.Set("ok", kind == StatusKind.Ok);
+    }
+
+    private static String FormatCount(Int64 value)
+    {
+        if (value >= 100_000_000) return (value / 100_000_000.0).ToString("0.#") + " 亿";
+        if (value >= 10_000) return (value / 10_000.0).ToString("0.#") + " 万";
+        return value.ToString("N0");
+    }
+
+    private static String ShortenPath(String path, Int32 max)
+    {
+        if (String.IsNullOrEmpty(path) || path.Length <= max) return path;
+
+        return "…" + path[^Math.Max(8, max - 1)..];
+    }
+    #endregion
+
+    #region 交互
+    private void OnKeyDown(Object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.Up)
+        {
+            e.Handled = true;
+            _ = GoUpAsync();
+        }
+        else if (e.Key == Key.Back)
+        {
+            e.Handled = true;
+            _ = GoUpAsync();
+        }
+        else if (e.Key == Key.Escape)
+        {
+            CancelScan();
+        }
+        else if (e.Key == Key.F5)
+        {
+            e.Handled = true;
+            _ = RefreshAsync();
+        }
+    }
+
+    private void CancelScan()
+    {
+        _scanner.Cancel();
+        try { _enterCts?.Cancel(); } catch (ObjectDisposedException) { }
+
+        CancelButton.IsEnabled = false;
+        SetStatus("已取消", StatusKind.Ok);
+    }
+
+    private void OnContextRequested(Object? sender, NodeEventArgs e)
+    {
+        var node = e.Node;
+
+        var open = new MenuItem { Header = node.IsDirectory ? "进入" : "打开" };
+        open.Click += (s, args) =>
+        {
+            if (node.IsDirectory) _ = EnterAsync(node, Map.GetTileBounds(node));
+            else Reveal(node);
+        };
+
+        var reveal = new MenuItem { Header = "在资源管理器中显示" };
+        reveal.Click += (s, args) => Reveal(node);
+
+        var copy = new MenuItem { Header = "复制路径" };
+        copy.Click += async (s, args) =>
+        {
+            var top = TopLevel.GetTopLevel(this);
+            if (top?.Clipboard != null) await top.Clipboard.SetTextAsync(node.FullPath);
+        };
+
+        var menu = new ContextMenu
+        {
+            ItemsSource = new[] { open, reveal, copy },
+            Placement = PlacementMode.Pointer,
+        };
+        menu.Open(Map);
+    }
+
+    private void Reveal(DiskNode node)
+    {
+        try
+        {
+            var path = node.FullPath;
+            if (OperatingSystem.IsWindows())
+            {
+                var args = node.IsDirectory ? $"\"{path}\"" : $"/select,\"{path}\"";
+                Process.Start(new ProcessStartInfo("explorer.exe", args) { UseShellExecute = true });
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                Process.Start("open", node.IsDirectory ? $"\"{path}\"" : $"-R \"{path}\"");
+            }
+            else
+            {
+                Process.Start("xdg-open", $"\"{(node.IsDirectory ? path : Path.GetDirectoryName(path))}\"");
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("打开失败：" + ex.Message, StatusKind.Error);
+        }
+    }
+    #endregion
+
+    #region 导出
     private async Task ExportAsync()
     {
-        var result = _result;
-        if (result == null)
+        var node = _current;
+        if (node == null || node.IsGroup)
         {
-            SetStatus("请先开始统计", true);
+            SetStatus("请先进入一个磁盘或目录", StatusKind.Error);
             return;
         }
 
@@ -93,104 +630,45 @@ public partial class FolderStatToolView : UserControl
 
         try
         {
+            FolderStatResult result;
+            if (ReferenceEquals(_scanner.SummaryRoot, node))
+            {
+                var summary = _scanner.Summary;
+                result = new FolderStatResult(
+                    node.FullPath,
+                    node.FileCount,
+                    node.DirCount,
+                    node.Size,
+                    summary.GetExtensions(),
+                    summary.GetLargestFiles(),
+                    summary.Skipped);
+            }
+            else
+            {
+                // 进入的是已完成的子目录且汇总属于上一级；单独跑一次完整扫描补齐扩展名与最大文件
+                SetStatus("正在生成导出数据…", StatusKind.Busy);
+                result = await Task.Run(() => FolderScanner.Scan(node.FullPath));
+            }
+
             await using var stream = await file.OpenWriteAsync();
             await using var writer = new StreamWriter(stream, new UTF8Encoding(true));
             await writer.WriteAsync(FolderScanner.ToCsv(result));
-            SetStatus("已导出：" + file.Name, false);
+
+            SetStatus(_scanner.IsBusy ? "已导出（统计未完成，数据为当前已知量）" : "已导出：" + file.Name, StatusKind.Ok);
         }
         catch (Exception ex)
         {
-            SetStatus("导出失败：" + ex.Message, true);
+            SetStatus("导出失败：" + ex.Message, StatusKind.Error);
         }
     }
+    #endregion
 
-    private async Task BrowseAsync()
+    #region 内部类型
+    private enum StatusKind
     {
-        var top = TopLevel.GetTopLevel(this);
-        if (top == null) return;
-
-        var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-        {
-            Title = "选择要统计的文件夹",
-            AllowMultiple = false,
-        });
-        var folder = folders.FirstOrDefault();
-        if (folder == null) return;
-
-        PathBox.Text = folder.Path.LocalPath;
+        Ok,
+        Busy,
+        Error,
     }
-
-    private async Task ScanAsync()
-    {
-        var path = PathBox.Text?.Trim();
-        if (String.IsNullOrEmpty(path))
-        {
-            SetStatus("请输入或选择文件夹", true);
-            return;
-        }
-
-        _cancel?.Cancel();
-        _cancel = new CancellationTokenSource();
-        var token = _cancel.Token;
-        var version = ++_scanVersion;
-
-        SetStatus("正在统计…", false);
-        ScanButton.IsEnabled = false;
-        CancelButton.IsEnabled = true;
-
-        try
-        {
-            var result = await Task.Run(() => FolderScanner.Scan(path), token);
-
-            // 连续点击驱动器时，旧任务可能晚于新任务返回，不能覆盖新结果
-            if (version != _scanVersion || token.IsCancellationRequested) return;
-
-            _result = result;
-
-            FilesValue.Text = result.TotalFiles.ToString("N0");
-            DirsValue.Text = result.TotalDirectories.ToString("N0");
-            SizeValue.Text = FolderScanner.FormatSize(result.TotalSize);
-            SkippedValue.Text = result.Skipped.ToString("N0");
-
-            var sb = new StringBuilder();
-            foreach (var item in result.Extensions)
-            {
-                sb.AppendLine($"{item.Extension}\t{item.Count:N0}\t{FolderScanner.FormatSize(item.Size)}");
-            }
-            ExtensionBox.Text = sb.ToString().TrimEnd();
-
-            var files = new StringBuilder();
-            foreach (var item in result.LargestFiles)
-            {
-                files.AppendLine($"{FolderScanner.FormatSize(item.Size)}\t{item.Path}");
-            }
-            LargestBox.Text = files.ToString().TrimEnd();
-
-            SetStatus($"完成：{result.TotalFiles:N0} 个文件，{FolderScanner.FormatSize(result.TotalSize)}", false);
-        }
-        catch (OperationCanceledException)
-        {
-            if (version == _scanVersion) SetStatus("已取消", false);
-        }
-        catch (Exception ex)
-        {
-            if (version == _scanVersion) SetStatus("统计失败：" + ex.Message, true);
-        }
-        finally
-        {
-            // 只有当前任务才能恢复按钮状态，避免旧任务的 finally 干扰新任务
-            if (version == _scanVersion)
-            {
-                ScanButton.IsEnabled = true;
-                CancelButton.IsEnabled = false;
-            }
-        }
-    }
-
-    private void SetStatus(String text, Boolean error)
-    {
-        StatusText.Text = text;
-        StatusText.Classes.Set("error", error);
-        StatusText.Classes.Set("ok", !error);
-    }
+    #endregion
 }

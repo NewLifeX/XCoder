@@ -74,6 +74,16 @@
     <!-- 等宽字体回退链：优先设计稿字体，缺失时逐级回退到跨平台等宽字体与中文回退 -->
     <FontFamily x:Key="FontMono">Cascadia Code, JetBrains Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Noto Sans Mono, Noto Sans Mono CJK SC, Microsoft YaHei UI, PingFang SC</FontFamily>
 
+    <!-- 树图分类色：绘制时按当前主题叠加透明度，避免浅/深主题各维护一套 -->
+    <Color x:Key="TileVideoColor">#7C5CFF</Color>
+    <Color x:Key="TileImageColor">#E25CA8</Color>
+    <Color x:Key="TileCodeColor">#4285F4</Color>
+    <Color x:Key="TileDocumentColor">#3FC984</Color>
+    <Color x:Key="TileArchiveColor">#E0A13A</Color>
+    <Color x:Key="TileAudioColor">#2DBEC8</Color>
+    <Color x:Key="TileSystemColor">#8A9BB2</Color>
+    <Color x:Key="TileOtherColor">#5A6E86</Color>
+
     <!-- 尺寸令牌（与主题无关） -->
     <x:Double x:Key="SidebarWidth">216</x:Double>
     <x:Double x:Key="SidebarRailWidth">64</x:Double>

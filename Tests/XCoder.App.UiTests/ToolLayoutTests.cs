@@ -109,22 +109,53 @@ public class ToolLayoutTests
     }
 
     [Fact]
-    [DisplayName("文件夹统计列出驱动器且可直接扫描根目录")]
-    public async Task FolderStat_ShowsDrives()
+    [DisplayName("文件夹统计列出磁盘卷并生成树图")]
+    public async Task FolderStat_ShowsVolumes()
     {
         await RunOnUi(() =>
         {
             var view = new NewLife.XCoder.Tools.Folder.FolderStatToolView();
             var result = Measure(view, 1600, 1000);
 
-
             Assert.True(result.Width > 1500, $"页面宽度未铺满：{result.Width}");
-            Assert.True(result.TextHeight > 150, $"文本框未铺满：{result.TextHeight}");
+            Assert.True(result.Height > 900, $"页面高度未铺满：{result.Height}");
 
-            var drives = view.FindControl<WrapPanel>("DrivePanel");
-            Assert.NotNull(drives);
-            Assert.NotEmpty(drives!.Children);
-            Assert.All(drives.Children.OfType<Button>(), e => Assert.False(String.IsNullOrEmpty(e.Content as String)));
+            var map = view.FindControl<NewLife.XCoder.Tools.Folder.TreemapControl>("Map");
+            Assert.NotNull(map);
+            Assert.NotEmpty(map!.Items);
+            Assert.NotEmpty(map.Tiles);
+        });
+    }
+
+    [Fact]
+    [DisplayName("树图命中测试返回对应磁盘块")]
+    public async Task Treemap_HitTest()
+    {
+        await RunOnUi(() =>
+        {
+            var control = new NewLife.XCoder.Tools.Folder.TreemapControl();
+            var window = new Window { Width = 600, Height = 400, Content = control };
+            window.Show();
+            try
+            {
+                var tree = new NewLife.XCoder.Tools.Folder.DiskScanner().BuildTree(
+                [
+                    new NewLife.XCoder.Tools.Folder.FolderDrive("C:\\", "C", 300, 100, true),
+                    new NewLife.XCoder.Tools.Folder.FolderDrive("D:\\", "D", 100, 20, true),
+                ]);
+                control.SetLevel(tree, tree.Children);
+
+                Assert.Equal(2, control.Tiles.Count);
+                var largest = control.Tiles.OrderByDescending(e => e.Bounds.Width * e.Bounds.Height).First();
+                var hit = control.HitTest(largest.Bounds.Center);
+
+                Assert.NotNull(hit);
+                Assert.Equal("C:\\", hit!.FullPath);
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 }
