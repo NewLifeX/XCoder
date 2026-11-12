@@ -72,7 +72,7 @@ public static class ToolRegistry
 
         // 效率工具
         new("icon", "Icon Watermark", "Batch icon processing, watermarking, sizing and format conversion.", "eff", "🎨", typeof(IconToolWindow), ["图标", "水印", "ICO"]),
-        new("folder", "Folder Statistics", "Directory size, file count and type distribution export.", "eff", "📁", typeof(FolderStatToolView), ["目录", "统计", "大小"]),
+        new("folder", "Disk Atlas", "Disk space map: drill down, find large items and clean up safely.", "eff", "📁", typeof(FolderStatToolView), ["磁盘", "目录", "统计", "占用", "大小", "清理", "星图"]),
         new("coord", "Coordinate Converter", "WGS84/GCJ02/BD09 conversion and batch conversion.", "eff", "🧭", typeof(CoordToolView), ["坐标", "转换"]),
         new("gps", "GPS Assistant", "Parse positioning data, convert HEX to float and view tracks.", "eff", "📍", typeof(GpsWindow), ["GPS", "定位"]),
         new("map", "Map APIs", "Geocoding, reverse geocoding and route planning debugging.", "eff", "🗺", typeof(MapWindow), ["地图", "地理编码"]),

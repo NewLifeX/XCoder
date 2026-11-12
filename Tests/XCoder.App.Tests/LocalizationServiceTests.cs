@@ -360,6 +360,30 @@ public class LocalizationServiceTests
     }
 
     [Fact]
+    [DisplayName("磁盘星图的名称与说明有全部语言译文")]
+    public void DiskAtlas_HasAllLanguages()
+    {
+        var old = LocalizationService.Preference;
+        var tool = ToolRegistry.Tools.First(e => e.Key == "folder");
+        try
+        {
+            foreach (var language in LocalizationService.Languages)
+            {
+                // 英文直接使用词表键，不重复翻译
+                if (language.StartsWith("en", StringComparison.OrdinalIgnoreCase)) continue;
+
+                Assert.True(LocalizationService.Apply(language, false), language);
+                Assert.NotEqual(tool.Title, tool.DisplayTitle);
+                Assert.NotEqual(tool.Description, tool.DisplayDescription);
+            }
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
     [DisplayName("语言切换会通知订阅者")]
     public void Apply_RaisesChanged()
     {

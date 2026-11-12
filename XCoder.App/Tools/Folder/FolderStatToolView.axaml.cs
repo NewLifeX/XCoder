@@ -19,7 +19,7 @@ using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Folder;
 
-/// <summary>文件夹统计（磁盘星图）</summary>
+/// <summary>磁盘星图：磁盘与文件夹空间占用分析</summary>
 public partial class FolderStatToolView : UserControl
 {
     private readonly DiskScanner _scanner = new();

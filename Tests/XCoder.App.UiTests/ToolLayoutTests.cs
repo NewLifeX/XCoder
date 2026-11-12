@@ -15,7 +15,7 @@ namespace XCoder.App.UiTests;
 /// <remarks>
 /// 工具页曾用固定高度的文本框与左对齐的窄容器，窗口最大化后内容不跟随放大。
 /// 这里在无头环境中以两种尺寸走布局，确保页面铺满宽度、可伸缩的文本框/日志视图随窗口变高，
-/// 同时覆盖文件夹统计的驱动器快捷入口。
+/// 同时覆盖磁盘星图的驱动器快捷入口。
 /// </remarks>
 public class ToolLayoutTests
 {
@@ -109,7 +109,7 @@ public class ToolLayoutTests
     }
 
     [Fact]
-    [DisplayName("文件夹统计列出磁盘卷并生成树图")]
+    [DisplayName("磁盘星图列出磁盘卷并生成树图")]
     public async Task FolderStat_ShowsVolumes()
     {
         await RunOnUi(() =>
