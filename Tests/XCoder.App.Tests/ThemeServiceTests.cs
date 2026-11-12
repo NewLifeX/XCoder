@@ -1,6 +1,8 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
+using Avalonia.Styling;
 using NewLife.XCoder.Services;
 using Xunit;
 
@@ -134,5 +136,46 @@ public class ThemeServiceTests : IDisposable
         ThemeService.Apply("dark");
 
         Assert.True(File.Exists(ThemeService.FilePath));
+    }
+
+    [Fact]
+    [DisplayName("标题栏深色只在深色主题下生效")]
+    public void WindowChrome_DarkTitleBar_FollowsTheme()
+    {
+        Assert.True(WindowChrome.IsDarkTitleBar(ThemeVariant.Dark));
+        Assert.False(WindowChrome.IsDarkTitleBar(ThemeVariant.Light));
+
+        // 主题未知时保持系统默认，不强行染深
+        Assert.False(WindowChrome.IsDarkTitleBar(null));
+    }
+
+    [Fact]
+    [DisplayName("系统接受标题栏深色属性")]
+    public void WindowChrome_ApplyTitleBar_Accepted()
+    {
+        // 非 Windows 平台没有沉浸式深色属性，跳过
+        if (!OperatingSystem.IsWindows()) return;
+
+        var handle = Win32.CreateWindowEx(0, "STATIC", "xcoder-titlebar-test", 0x00CF0000, 0, 0, 200, 100, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        Assert.NotEqual(IntPtr.Zero, handle);
+        try
+        {
+            Assert.True(WindowChrome.ApplyTitleBar(handle, true));
+            Assert.True(WindowChrome.ApplyTitleBar(handle, false));
+        }
+        finally
+        {
+            Win32.DestroyWindow(handle);
+        }
+    }
+
+    private static class Win32
+    {
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        public static extern IntPtr CreateWindowEx(Int32 exStyle, String className, String windowName, Int32 style,
+            Int32 x, Int32 y, Int32 width, Int32 height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern Boolean DestroyWindow(IntPtr hwnd);
     }
 }

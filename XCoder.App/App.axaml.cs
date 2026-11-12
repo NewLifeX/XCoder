@@ -33,6 +33,9 @@ public partial class App : Application
             desktop.MainWindow = new ShellWindow();
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
 
+            // 系统标题栏跟随应用主题，深色主题下不再残留白色标题栏
+            WindowChrome.Attach(desktop);
+
             LocalizeTray();
             LocalizationService.Changed += _ => LocalizeTray();
 
