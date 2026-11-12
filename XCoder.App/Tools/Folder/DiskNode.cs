@@ -54,14 +54,18 @@ public sealed class DiskNode
     /// <summary>盘符，如 C</summary>
     public String DriveLetter { get; init; } = "";
 
+    private Int64 _totalCapacity;
+    private Int64 _usedSize;
+    private Int64 _freeSpace;
+
     /// <summary>卷总容量</summary>
-    public Int64 TotalCapacity { get; init; }
+    public Int64 TotalCapacity => Interlocked.Read(ref _totalCapacity);
 
     /// <summary>卷已用空间</summary>
-    public Int64 UsedSize { get; init; }
+    public Int64 UsedSize => Interlocked.Read(ref _usedSize);
 
     /// <summary>卷可用空间</summary>
-    public Int64 FreeSpace { get; init; }
+    public Int64 FreeSpace => Interlocked.Read(ref _freeSpace);
 
     /// <summary>卷是否就绪</summary>
     public Boolean IsReady { get; init; } = true;
@@ -213,16 +217,26 @@ public sealed class DiskNode
         var name = drive.Label.IsNullOrEmpty() ? drive.Root : $"{drive.Label} ({drive.Root})";
         var used = drive.TotalSize > 0 ? Math.Max(0, drive.TotalSize - drive.FreeSpace) : 0;
 
-        return new DiskNode(name, drive.Root, parent, true, false)
+        var node = new DiskNode(name, drive.Root, parent, true, false)
         {
             IsVolume = true,
             VolumeLabel = drive.Label,
             DriveLetter = letter,
-            TotalCapacity = drive.TotalSize,
-            UsedSize = used,
-            FreeSpace = drive.FreeSpace,
             IsReady = drive.IsReady,
         };
+        node.UpdateVolumeUsage(drive.TotalSize, used, drive.FreeSpace);
+        return node;
+    }
+
+    /// <summary>更新卷容量与可用空间（清理后刷新）</summary>
+    /// <param name="total">总容量</param>
+    /// <param name="used">已用空间</param>
+    /// <param name="free">可用空间</param>
+    internal void UpdateVolumeUsage(Int64 total, Int64 used, Int64 free)
+    {
+        Interlocked.Exchange(ref _totalCapacity, total);
+        Interlocked.Exchange(ref _usedSize, used);
+        Interlocked.Exchange(ref _freeSpace, free);
     }
     #endregion
 

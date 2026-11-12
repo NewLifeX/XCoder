@@ -87,6 +87,28 @@ public sealed class DiskScanner : IDisposable
         return root;
     }
 
+    /// <summary>重新读取卷容量与可用空间（清理回收站/临时目录后调用）</summary>
+    public void RefreshDriveUsage()
+    {
+        if (Root == null) return;
+
+        foreach (var volume in Root.Children)
+        {
+            if (!volume.IsVolume) continue;
+
+            try
+            {
+                var drive = new DriveInfo(volume.FullPath);
+                if (!drive.IsReady) continue;
+
+                var total = drive.TotalSize;
+                var free = drive.AvailableFreeSpace;
+                volume.UpdateVolumeUsage(total, Math.Max(0, total - free), free);
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or NotSupportedException) { }
+        }
+    }
+
     /// <summary>按层加载目录内容（供界面立即显示）</summary>
     /// <param name="dir">目录节点</param>
     /// <param name="token">取消令牌</param>

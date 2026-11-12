@@ -24,18 +24,23 @@ public partial class FolderStatToolView : UserControl
     private readonly DiskScanner _scanner = new();
     private readonly DispatcherTimer _timer;
     private readonly Dictionary<FileCategory, IBrush> _categoryBrushes = [];
+    private readonly Dictionary<String, CleanupRow> _cleanupRows = [];
     private DiskNode? _root;
     private DiskNode? _current;
     private DiskNode? _deleteNode;
+    private CleanupTarget? _cleanupPending;
     private CancellationTokenSource? _enterCts;
+    private CancellationTokenSource? _cleanupCts;
     private volatile Boolean _dirty;
     private Boolean _deleteBusy;
+    private Boolean _cleanupBusy;
     private Boolean _pendingRescan;
     private Boolean _loaded;
     private DispatcherTimer? _toastTimer;
     private Int32 _version;
     private Int64 _lastInsights;
     private Int64 _statusHoldUntil;
+    private Int32 _cleanupVersion;
 
     /// <summary>实例化</summary>
     public FolderStatToolView()
@@ -57,6 +62,11 @@ public partial class FolderStatToolView : UserControl
         DeletePermanentButton.Click += (s, e) => _ = ConfirmDeleteAsync(DeleteMode.Permanent);
         DeletePermanentCheck.IsCheckedChanged += (s, e) =>
             DeletePermanentButton.IsEnabled = !_deleteBusy && DeletePermanentCheck.IsChecked == true;
+        CleanupRefreshButton.Click += (s, e) => _ = LoadCleanupAsync();
+        CleanupCancelButton.Click += (s, e) => CloseCleanupDialog();
+        CleanupConfirmButton.Click += (s, e) => _ = ConfirmCleanupAsync();
+        CleanupConfirmCheck.IsCheckedChanged += (s, e) =>
+            CleanupConfirmButton.IsEnabled = !_cleanupBusy && CleanupConfirmCheck.IsChecked == true;
 
         _scanner.Changed += (s, e) => _dirty = true;
 
@@ -90,6 +100,7 @@ public partial class FolderStatToolView : UserControl
         {
             _timer.Stop();
             _scanner.Cancel();
+            _cleanupCts?.Cancel();
         };
     }
 
@@ -111,6 +122,8 @@ public partial class FolderStatToolView : UserControl
         CancelButton.IsEnabled = false;
         RateText.Text = $"{_root.Children.Count} 个卷";
         _lastInsights = 0;
+
+        _ = LoadCleanupAsync();
     }
 
     private async Task EnterAsync(DiskNode node, Rect? origin)
@@ -267,9 +280,9 @@ public partial class FolderStatToolView : UserControl
     private async Task RefreshAsync()
     {
         if (_current == null) return;
-        if (_deleteBusy)
+        if (_deleteBusy || _cleanupBusy)
         {
-            ShowToast("正在删除，请稍候…", true);
+            ShowToast("正在处理其他任务，请稍候…", true);
             return;
         }
 
@@ -289,8 +302,8 @@ public partial class FolderStatToolView : UserControl
 
         Map.Refresh();
 
-        // 删除进行中：保留忙碌状态，不用扫描器的空闲状态覆盖
-        if (_deleteBusy)
+        // 删除/清理进行中：保留忙碌状态，不用扫描器的空闲状态覆盖
+        if (_deleteBusy || _cleanupBusy)
         {
             CancelButton.IsEnabled = false;
             return;
@@ -614,7 +627,8 @@ public partial class FolderStatToolView : UserControl
         }
         else if (e.Key == Key.Escape)
         {
-            if (DeleteOverlay.IsVisible) CloseDeleteDialog();
+            if (CleanupOverlay.IsVisible) CloseCleanupDialog();
+            else if (DeleteOverlay.IsVisible) CloseDeleteDialog();
             else CancelScan();
         }
         else if (e.Key == Key.F5)
@@ -631,7 +645,7 @@ public partial class FolderStatToolView : UserControl
 
     private void CancelScan()
     {
-        if (_deleteBusy) return;
+        if (_deleteBusy || _cleanupBusy) return;
 
         _scanner.Cancel();
         try { _enterCts?.Cancel(); } catch (ObjectDisposedException) { }
@@ -685,9 +699,9 @@ public partial class FolderStatToolView : UserControl
     private void RequestDelete(DiskNode node)
     {
         if (node == null || node.IsGroup || node.IsVolume) return;
-        if (_deleteBusy)
+        if (_deleteBusy || _cleanupBusy)
         {
-            ShowToast("正在删除，请稍候…", true);
+            ShowToast("正在处理其他任务，请稍候…", true);
             return;
         }
         if (!DeleteService.CanDelete(node.FullPath, out var reason))
@@ -849,6 +863,290 @@ public partial class FolderStatToolView : UserControl
         Map.Refresh();
     }
 
+    #region 清理
+    private async Task LoadCleanupAsync()
+    {
+        if (_cleanupBusy) return;
+
+        _cleanupCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _cleanupCts = cts;
+        var generation = ++_cleanupVersion;
+
+        var targets = CleanupService.CreateTargets();
+        BuildCleanupRows(targets);
+
+        try
+        {
+            // 先让界面完成首帧；临时目录统计可能很重，不抢打开工具时的 IO
+            await Task.Delay(600, cts.Token);
+            foreach (var target in targets)
+            {
+                if (generation != _cleanupVersion || cts.IsCancellationRequested) return;
+
+                await CleanupService.MeasureAsync(target, cts.Token);
+                if (generation != _cleanupVersion || cts.IsCancellationRequested) return;
+
+                UpdateCleanupRow(target);
+            }
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            if (ReferenceEquals(_cleanupCts, cts)) _cleanupCts = null;
+            cts.Dispose();
+        }
+    }
+
+    private void BuildCleanupRows(IReadOnlyList<CleanupTarget> targets)
+    {
+        CleanupPanel.Children.Clear();
+        _cleanupRows.Clear();
+
+        if (targets.Count == 0)
+        {
+            CleanupPanel.Children.Add(new TextBlock { Text = "暂无可清理项", Classes = { "dim" } });
+            return;
+        }
+
+        foreach (var target in targets)
+        {
+            var grid = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                ColumnSpacing = 8,
+            };
+
+            var info = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
+            info.Children.Add(new TextBlock
+            {
+                Text = target.Name,
+                FontSize = 11.5,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            });
+            var detail = new TextBlock
+            {
+                Text = "统计中…",
+                FontSize = 10.5,
+                Classes = { "dim" },
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            };
+            info.Children.Add(detail);
+
+            var action = new Button
+            {
+                Content = target.Kind == CleanupKind.RecycleBin ? "清空" : "清理",
+                FontSize = 10.5,
+                Classes = { "secondary" },
+                Padding = new Thickness(8, 3),
+                VerticalAlignment = VerticalAlignment.Center,
+                IsEnabled = false,
+            };
+            action.Click += (s, e) => RequestCleanup(target);
+
+            Grid.SetColumn(action, 1);
+            grid.Children.Add(info);
+            grid.Children.Add(action);
+            ToolTip.SetTip(grid, target.Path.Length > 0 ? target.Path : "全部磁盘");
+            CleanupPanel.Children.Add(grid);
+
+            _cleanupRows[target.Key] = new CleanupRow(target, detail, action);
+        }
+
+        UpdateCleanupActions();
+    }
+
+    private void UpdateCleanupRow(CleanupTarget target)
+    {
+        if (!_cleanupRows.TryGetValue(target.Key, out var row)) return;
+
+        row.Detail.Text = !target.Measured
+            ? "统计中…"
+            : target.Size <= 0
+                ? target.Hint.Length > 0 ? target.Hint : "空"
+                : !target.CanClear
+                    ? target.Hint.Length > 0 ? target.Hint : "不可清理"
+                    : $"{FolderScanner.FormatSize(target.Size)} · {FormatCount(target.Files)} 项";
+        ToolTip.SetTip(row.Detail, target.Hint);
+        UpdateCleanupActions();
+    }
+
+    private void UpdateCleanupActions()
+    {
+        foreach (var row in _cleanupRows.Values)
+        {
+            row.Action.IsEnabled = !_cleanupBusy && !_deleteBusy && row.Target.Measured && row.Target.CanClear;
+        }
+    }
+
+    private void RequestCleanup(CleanupTarget target)
+    {
+        if (_deleteBusy || _cleanupBusy)
+        {
+            ShowToast("正在处理其他任务…", true);
+            return;
+        }
+        if (!target.Measured || target.Size <= 0 || !target.CanClear) return;
+
+        _cleanupPending = target;
+        CleanupTargetText.Text = target.Name;
+        CleanupPathText.Text = target.Path.Length > 0 ? target.Path : "全部磁盘";
+        CleanupMetaText.Text = $"{FolderScanner.FormatSize(target.Size)} · {FormatCount(target.Files)} 项";
+        CleanupHintText.Text = target.Kind == CleanupKind.RecycleBin
+            ? "将清空回收站，清空后无法恢复。"
+            : "将删除该目录下的内容，正在使用的文件会跳过；清理后无法恢复。";
+        CleanupConfirmCheck.IsChecked = false;
+        CleanupConfirmButton.IsEnabled = false;
+        CleanupOverlay.IsVisible = true;
+        CleanupCancelButton.Focus();
+    }
+
+    private void CloseCleanupDialog(Boolean force = false)
+    {
+        if (_cleanupBusy && !force) return;
+
+        CleanupOverlay.IsVisible = false;
+        _cleanupPending = null;
+        CleanupConfirmCheck.IsChecked = false;
+        CleanupConfirmButton.IsEnabled = false;
+        CleanupCancelButton.IsEnabled = true;
+    }
+
+    private async Task ConfirmCleanupAsync()
+    {
+        var target = _cleanupPending;
+        if (target == null || _cleanupBusy || CleanupConfirmCheck.IsChecked != true) return;
+
+        _cleanupBusy = true;
+        var version = _version;
+        CloseCleanupDialog(force: true);
+        ShowCleanupBusy(target);
+
+        try
+        {
+            var result = await CleanupService.ClearAsync(target, CancellationToken.None);
+            UpdateCleanupRow(target);
+
+            _scanner.RefreshDriveUsage();
+            Map.Refresh();
+            UpdateChrome();
+            UpdateInsights();
+
+            var scanned = await RefreshClearedTargetAsync(target, version);
+            var text = $"已清理 {target.Name}，释放 {FolderScanner.FormatSize(result.FreedSize)}";
+            if (result.Failed > 0) text += $"；跳过 {result.Failed} 项";
+            SetStatus(text, StatusKind.Ok);
+            ShowToast(text, false);
+            _statusHoldUntil = scanned ? 0 : Int64.MaxValue;
+        }
+        catch (OperationCanceledException)
+        {
+            SetStatus("已取消清理", StatusKind.Ok);
+            ShowToast("已取消清理", true);
+            _statusHoldUntil = Int64.MaxValue;
+        }
+        catch (Exception ex)
+        {
+            SetStatus("清理失败：" + ex.Message, StatusKind.Error);
+            ShowToast("清理失败：" + ex.Message, true);
+            _statusHoldUntil = Int64.MaxValue;
+        }
+        finally
+        {
+            _cleanupBusy = false;
+            ScanBar.IsVisible = false;
+            CancelButton.IsEnabled = false;
+            RefreshButton.IsEnabled = true;
+            UpdateCleanupActions();
+        }
+    }
+
+    private void ShowCleanupBusy(CleanupTarget target)
+    {
+        SetStatus(target.Kind == CleanupKind.RecycleBin ? "正在清空回收站…" : $"正在清理 {target.Name}…", StatusKind.Busy);
+        ScanBar.IsVisible = true;
+        ScanBar.IsIndeterminate = true;
+        CancelButton.IsEnabled = false;
+        RefreshButton.IsEnabled = false;
+        RateText.Text = target.Path.Length > 0 ? ShortenPath(target.Path, 64) : "全部磁盘";
+        UpdateCleanupActions();
+    }
+
+    private async Task<Boolean> RefreshClearedTargetAsync(CleanupTarget target, Int32 version)
+    {
+        if (_root == null || version != _version || _current == null) return false;
+
+        // Windows 回收站没有统一路径；刷新已加载的 $Recycle.Bin 节点
+        if (target.Kind == CleanupKind.RecycleBin && OperatingSystem.IsWindows())
+        {
+            var scanned = false;
+            foreach (var volume in _root.Children)
+            {
+                if (!volume.IsVolume) continue;
+
+                var bin = FindLoadedNode(volume, Path.Combine(volume.FullPath, "$Recycle.Bin"));
+                if (bin == null || !bin.IsDirectory) continue;
+
+                await _scanner.ResetAsync(bin);
+                if (version != _version) return false;
+
+                _ = _scanner.ScanAsync(bin);
+                scanned = true;
+            }
+
+            if (scanned)
+            {
+                UpdateChrome();
+                UpdateInsights();
+            }
+            return scanned;
+        }
+
+        if (target.Path.IsNullOrEmpty()) return false;
+
+        // 当前正在被清理的目录或其子目录：回到目标目录重新枚举
+        if (DiskCache.IsUnder(target.Path, _current.FullPath))
+        {
+            var node = FindLoadedNode(_root, target.Path);
+            if (node == null || !node.IsDirectory) return false;
+
+            await _scanner.ResetAsync(node);
+            if (version != _version) return false;
+
+            await EnterAsync(node, new Rect(Map.Bounds.Size));
+            return true;
+        }
+
+        // 目标节点已经加载：重置后后台重扫，父级大小随之修正
+        var targetNode = FindLoadedNode(_root, target.Path);
+        if (targetNode == null || !targetNode.IsDirectory) return false;
+
+        await _scanner.ResetAsync(targetNode);
+        if (version != _version) return false;
+
+        _ = _scanner.ScanAsync(targetNode);
+        UpdateChrome();
+        UpdateInsights();
+        return true;
+    }
+
+    private static DiskNode? FindLoadedNode(DiskNode? node, String path)
+    {
+        if (node == null || path.IsNullOrEmpty()) return null;
+
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        if (String.Equals(node.FullPath, path, comparison)) return node;
+
+        foreach (var child in node.Children)
+        {
+            var found = FindLoadedNode(child, path);
+            if (found != null) return found;
+        }
+
+        return null;
+    }
+    #endregion
+
     private void Reveal(DiskNode node)
     {
         try
@@ -933,6 +1231,20 @@ public partial class FolderStatToolView : UserControl
     #endregion
 
     #region 内部类型
+    private sealed class CleanupRow
+    {
+        public CleanupTarget Target { get; }
+        public TextBlock Detail { get; }
+        public Button Action { get; }
+
+        public CleanupRow(CleanupTarget target, TextBlock detail, Button action)
+        {
+            Target = target;
+            Detail = detail;
+            Action = action;
+        }
+    }
+
     private enum StatusKind
     {
         Ok,

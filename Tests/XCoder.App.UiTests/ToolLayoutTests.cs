@@ -143,6 +143,11 @@ public class ToolLayoutTests
             var hint = view.FindControl<TextBlock>("StateHintText");
             Assert.NotNull(hint);
             Assert.False(String.IsNullOrWhiteSpace(hint!.Text));
+
+            var cleanup = view.FindControl<Border>("CleanupOverlay");
+            Assert.NotNull(cleanup);
+            Assert.False(cleanup!.IsVisible);
+            Assert.NotNull(view.FindControl<StackPanel>("CleanupPanel"));
         });
     }
 
