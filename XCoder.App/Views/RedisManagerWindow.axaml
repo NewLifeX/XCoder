@@ -15,14 +15,14 @@
             <Setter Property="Height" Value="26"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
@@ -35,7 +35,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- 左侧树 -->
-        <Border Grid.Column="0" BorderBrush="#D0D0D0" BorderThickness="1" Margin="0,0,4,0">
+        <Border Grid.Column="0" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1" Margin="0,0,4,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -106,7 +106,7 @@
 
             <TextBox Grid.Row="2" Text="{Binding KeyValue}" AcceptsReturn="True" AcceptsTab="True"
                      FontFamily="Consolas" FontSize="12" Margin="0,4"
-                     BorderThickness="1" BorderBrush="#D0D0D0"/>
+                     BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
 
             <Border Grid.Row="3" Classes="GroupBorder" Padding="4">
                 <Grid>
@@ -122,7 +122,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="4" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="4,2">
+            <Border Grid.Row="4" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2">
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
             </Border>
         </Grid>

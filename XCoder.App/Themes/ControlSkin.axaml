@@ -1,0 +1,398 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 内置控件皮肤：把 Fluent 的默认灰边方角映射到语义令牌，工具页与外壳共用同一套观感 -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <StaticResource x:Key="ButtonBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BgHover" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BgPressed" />
+            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="BorderDefault" />
+
+            <StaticResource x:Key="TextControlForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="BgSurface" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="BgSurface" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="TextControlButtonForegroundPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="TextControlButtonForegroundPressed" ResourceKey="OnAccent" />
+
+            <StaticResource x:Key="ComboBoxBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="BgPressed" />
+            <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="TextSecondary" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="BorderDefault" />
+
+            <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxItemBackground" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="BgHover" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="BgPressed" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBackgroundDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedDisabled" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelected" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelectedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelectedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelectedDisabled" ResourceKey="TransparentBrush" />
+
+            <StaticResource x:Key="CheckBoxForegroundUnchecked" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxForegroundChecked" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminate" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminatePointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminatePressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminateDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxBackgroundUnchecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundUncheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundUncheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundUncheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundChecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundCheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundCheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundCheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminate" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminatePointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminatePressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminateDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUnchecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUncheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUncheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUncheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushChecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushCheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushCheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushCheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminate" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminatePointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminatePressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminateDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminateDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="BgSurface" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="BgSurface" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminate" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminateDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUnchecked" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUncheckedPointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUncheckedPressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUncheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminate" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminateDisabled" ResourceKey="TextTertiary" />
+
+            <StaticResource x:Key="RadioButtonForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="RadioButtonForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="RadioButtonForegroundPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="RadioButtonForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStroke" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStrokePointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStrokePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStrokeDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFill" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFillPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFillPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFillDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStroke" ResourceKey="Accent" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokeDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="Accent" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFill" ResourceKey="OnAccent" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFillPointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFillPressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFillDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStroke" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStrokePointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStrokePressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStrokeDisabled" ResourceKey="TransparentBrush" />
+
+            <StaticResource x:Key="SystemControlErrorTextForegroundBrush" ResourceKey="Danger" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <StaticResource x:Key="ButtonBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BgHover" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BgPressed" />
+            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="BorderDefault" />
+
+            <StaticResource x:Key="TextControlForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="BgSurface" />
+            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="BgSurface" />
+            <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent" />
+            <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="TextControlButtonForegroundPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="TextControlButtonForegroundPressed" ResourceKey="OnAccent" />
+
+            <StaticResource x:Key="ComboBoxBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="BgPressed" />
+            <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="TextSecondary" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="BgSurface" />
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="BorderDefault" />
+
+            <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="Accent" />
+            <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxItemForegroundSelectedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="ComboBoxItemBackground" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="BgHover" />
+            <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="BgPressed" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBackgroundDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBackgroundSelectedDisabled" ResourceKey="AccentSoft" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelected" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelectedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelectedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ComboBoxItemBorderBrushSelectedDisabled" ResourceKey="TransparentBrush" />
+
+            <StaticResource x:Key="CheckBoxForegroundUnchecked" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundUncheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxForegroundChecked" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundCheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminate" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminatePointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminatePressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="CheckBoxForegroundIndeterminateDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxBackgroundUnchecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundUncheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundUncheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundUncheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundChecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundCheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundCheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundCheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminate" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminatePointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminatePressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBackgroundIndeterminateDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUnchecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUncheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUncheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushUncheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushChecked" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushCheckedPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushCheckedPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushCheckedDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminate" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminatePointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminatePressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxBorderBrushIndeterminateDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminateDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="BgSurface" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="BgSurface" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminate" ResourceKey="Accent" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminateDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUnchecked" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUncheckedPointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUncheckedPressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundUncheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminate" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminateDisabled" ResourceKey="TextTertiary" />
+
+            <StaticResource x:Key="RadioButtonForeground" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="RadioButtonForegroundPointerOver" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="RadioButtonForegroundPressed" ResourceKey="TextPrimary" />
+            <StaticResource x:Key="RadioButtonForegroundDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStroke" ResourceKey="BorderStrong" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStrokePointerOver" ResourceKey="Accent" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStrokePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseStrokeDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFill" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFillPointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFillPressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseFillDisabled" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStroke" ResourceKey="Accent" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokeDisabled" ResourceKey="BorderDefault" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="Accent" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPressed" ResourceKey="AccentHover" />
+            <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillDisabled" ResourceKey="BgSubtle" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFill" ResourceKey="OnAccent" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFillPointerOver" ResourceKey="OnAccent" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFillPressed" ResourceKey="OnAccent" />
+            <StaticResource x:Key="RadioButtonCheckGlyphFillDisabled" ResourceKey="TextTertiary" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStroke" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStrokePointerOver" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStrokePressed" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="RadioButtonCheckGlyphStrokeDisabled" ResourceKey="TransparentBrush" />
+
+            <StaticResource x:Key="SystemControlErrorTextForegroundBrush" ResourceKey="Danger" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+
+    <Thickness x:Key="ButtonBorderThemeThickness">1</Thickness>
+    <Thickness x:Key="ButtonPadding">12,4,12,4</Thickness>
+    <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+
+    <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+    <Thickness x:Key="TextControlThemePadding">10,5,10,5</Thickness>
+    <x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
+    <x:Double x:Key="TextControlPlaceholderOpacity">0.9</x:Double>
+
+    <Thickness x:Key="ComboBoxBorderThemeThickness">1</Thickness>
+    <Thickness x:Key="ComboBoxPadding">10,0,6,0</Thickness>
+    <x:Double x:Key="ComboBoxMinHeight">32</x:Double>
+    <Thickness x:Key="ComboBoxDropdownBorderThickness">1</Thickness>
+    <Thickness x:Key="ComboBoxDropdownBorderPadding">4</Thickness>
+    <Thickness x:Key="ComboBoxDropdownContentMargin">0,2,0,2</Thickness>
+    <Thickness x:Key="ComboBoxItemThemePadding">10,6,10,6</Thickness>
+
+    <x:Double x:Key="CheckBoxMinHeight">28</x:Double>
+    <x:Double x:Key="RadioButtonMinHeight">28</x:Double>
+</ResourceDictionary>

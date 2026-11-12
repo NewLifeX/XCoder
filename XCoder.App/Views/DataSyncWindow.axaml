@@ -14,14 +14,14 @@
             <Setter Property="Height" Value="26"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
@@ -70,7 +70,7 @@
                 <TextBlock Text="{Binding ProgressText}" VerticalAlignment="Center" Margin="8,0"/>
             </StackPanel>
             <ListBox Grid.Row="1" ItemsSource="{Binding Tables}" Margin="0,4"
-                     BorderThickness="1" BorderBrush="#D0D0D0">
+                     BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Grid>
@@ -95,7 +95,7 @@
         </Grid>
 
         <!-- 状态 -->
-        <Border Grid.Row="2" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="4,2">
+        <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2">
             <TextBlock Text="{Binding Status}"/>
         </Border>
     </Grid>

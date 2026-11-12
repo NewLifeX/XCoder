@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
@@ -107,7 +107,7 @@
         </StackPanel>
 
         <!-- 状态栏 -->
-        <Border Grid.Row="3" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="4,2">
+        <Border Grid.Row="3" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2">
             <TextBlock Text="{Binding Status}"/>
         </Border>
     </Grid>

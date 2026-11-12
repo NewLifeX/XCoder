@@ -24,7 +24,7 @@
                         <TextBlock Name="StatusText" Classes="dim" VerticalAlignment="Center" Text="未打开" />
                     </StackPanel>
 
-                    <Border Height="1" Background="#22808080" />
+                    <Border Height="1" Background="{DynamicResource Separator}" />
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="标识" Classes="dim" VerticalAlignment="Center" />

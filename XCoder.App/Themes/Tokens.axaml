@@ -27,6 +27,10 @@
             <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
             <SolidColorBrush x:Key="HeroText" Color="#FFFFFF" />
             <SolidColorBrush x:Key="Scrim" Color="#61202F45" />
+            <SolidColorBrush x:Key="ConsoleBg" Color="#0A0F16" />
+            <SolidColorBrush x:Key="ConsoleText" Color="#D6E1EE" />
+            <SolidColorBrush x:Key="SuccessSoft" Color="#E6F7EE" />
+            <SolidColorBrush x:Key="WarningSoft" Color="#FFF4E0" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="BgPage" Color="#0E1520" />
@@ -53,8 +57,15 @@
             <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
             <SolidColorBrush x:Key="HeroText" Color="#EAF2FF" />
             <SolidColorBrush x:Key="Scrim" Color="#99000000" />
+            <SolidColorBrush x:Key="ConsoleBg" Color="#070C13" />
+            <SolidColorBrush x:Key="ConsoleText" Color="#C9D6E6" />
+            <SolidColorBrush x:Key="SuccessSoft" Color="#12321F" />
+            <SolidColorBrush x:Key="WarningSoft" Color="#3A2A12" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+
+    <!-- 与主题无关的通用画刷 -->
+    <SolidColorBrush x:Key="Separator" Color="#22808080" />
 
     <!-- 尺寸令牌（与主题无关） -->
     <x:Double x:Key="SidebarWidth">216</x:Double>

@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
@@ -26,7 +26,7 @@
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
             <Setter Property="Height" Value="30"/>
@@ -42,8 +42,8 @@
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
-            <Setter Property="Background" Value="#FFFFF0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
         </Style>
     </Window.Styles>
 

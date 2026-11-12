@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
@@ -24,7 +24,7 @@
             <Setter Property="Height" Value="26"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
             <Setter Property="Height" Value="30"/>
@@ -42,7 +42,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Right"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
     </Window.Styles>
@@ -122,7 +122,7 @@
             </Grid.RowDefinitions>
 
             <!-- 状态栏 -->
-            <Border Grid.Row="0" BorderBrush="#D0D0D0" BorderThickness="0,0,0,1" Padding="4,2" Margin="0,0,0,4">
+            <Border Grid.Row="0" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,0,0,1" Padding="4,2" Margin="0,0,0,4">
                 <TextBlock>
                     <Run Text="状态:"/>
                     <Run Text="{Binding ConnectButtonText}"/>
@@ -196,7 +196,7 @@
                     </Grid>
                     <TextBox Grid.Row="2" x:Name="txtLog" IsReadOnly="True"
                              AcceptsReturn="True"
-                             FontFamily="Consolas" FontSize="12" Background="#1E1E1E" Foreground="#D4D4D4"
+                             FontFamily="Consolas" FontSize="12" Background="{DynamicResource ConsoleBg}" Foreground="{DynamicResource ConsoleText}"
                              Margin="2"/>
                 </Grid>
             </Border>

@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="TreeViewItem">
-            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Foreground" Value="{DynamicResource ConsoleText}"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
@@ -24,8 +24,8 @@
         </Grid.RowDefinitions>
 
         <!-- 树形目录 -->
-        <TreeView Grid.Row="0" x:Name="treeView" BorderThickness="1" BorderBrush="#D0D0D0"
-                  Background="#1E1E1E">
+        <TreeView Grid.Row="0" x:Name="treeView" BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"
+                  Background="{DynamicResource ConsoleBg}">
             <TreeView.ItemTemplate>
                 <TreeDataTemplate x:DataType="vm:FolderItem" ItemsSource="{Binding Children}">
                     <Border Background="{Binding BackgroundColor}" Padding="4 2">
@@ -35,12 +35,12 @@
             </TreeView.ItemTemplate>
         </TreeView>
 
-        <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="#F0F0F0"/>
+        <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="{DynamicResource BgSubtle}"/>
 
         <!-- 日志输出 -->
-        <Border Grid.Row="2" BorderBrush="#D0D0D0" BorderThickness="1">
+        <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1">
             <TextBox x:Name="txtLog" IsReadOnly="True"
-                     FontFamily="Consolas" FontSize="12" Background="#1E1E1E" Foreground="#D4D4D4"
+                     FontFamily="Consolas" FontSize="12" Background="{DynamicResource ConsoleBg}" Foreground="{DynamicResource ConsoleText}"
                      Margin="2"/>
         </Border>
     </Grid>

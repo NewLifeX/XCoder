@@ -16,11 +16,11 @@
             <Setter Property="AcceptsReturn" Value="True"/>
             <Setter Property="AcceptsTab" Value="True"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="ListBox.ResultListView">
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#D0D0D0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
     </Window.Styles>
@@ -37,7 +37,7 @@
         </Grid.RowDefinitions>
 
         <!-- 第1行：正则表达式输入 -->
-        <Border Grid.Row="0" BorderBrush="#D0D0D0" BorderThickness="1" Background="#FFF5E6" Margin="0,0,0,4">
+        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1" Background="{DynamicResource WarningSoft}" Margin="0,0,0,4">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -45,7 +45,7 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="正则表达式" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding Pattern}"
-                         Classes="CodeTextBox" Background="#FFF5E6" MinHeight="60"/>
+                         Classes="CodeTextBox" Background="{DynamicResource WarningSoft}" MinHeight="60"/>
             </Grid>
         </Border>
 
@@ -74,7 +74,7 @@
         </Grid>
 
         <!-- 第3行：替换输入（替换模式可见） -->
-        <Border Grid.Row="2" BorderBrush="#D0D0D0" BorderThickness="1" Background="#E8FFE8" Margin="0,0,0,4"
+        <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1" Background="{DynamicResource SuccessSoft}" Margin="0,0,0,4"
                 IsVisible="{Binding IsReplaceMode}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -83,12 +83,12 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="替换为" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding Replacement}"
-                         Classes="CodeTextBox" Background="#E8FFE8" MinHeight="40"/>
+                         Classes="CodeTextBox" Background="{DynamicResource SuccessSoft}" MinHeight="40"/>
             </Grid>
         </Border>
 
         <!-- 第4行：数据源输入 -->
-        <Border Grid.Row="3" BorderBrush="#D0D0D0" BorderThickness="1" Background="#FFFFF0" Margin="0,0,0,4">
+        <Border Grid.Row="3" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1" Background="{DynamicResource BgSurface2}" Margin="0,0,0,4">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -96,7 +96,7 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="数据源" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding SourceText}"
-                         Classes="CodeTextBox" Background="#FFFFF0"/>
+                         Classes="CodeTextBox" Background="{DynamicResource BgSurface2}"/>
             </Grid>
         </Border>
 
@@ -127,7 +127,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{Binding Index}" Width="30" FontWeight="Bold"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Consolas"/>
-                                <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="Gray"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource TextTertiary}"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -160,7 +160,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding Name}" Width="40" FontWeight="Bold"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Consolas"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="Gray"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource TextTertiary}"/>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -185,7 +185,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding Index}" Width="30" FontWeight="Bold"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Consolas"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="Gray"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource TextTertiary}"/>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -195,12 +195,12 @@
         </Grid>
 
         <!-- 第6行：状态栏 -->
-        <Border Grid.Row="5" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="4,2" Margin="0,4,0,0">
+        <Border Grid.Row="5" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2" Margin="0,4,0,0">
             <TextBlock Text="{Binding Status}"/>
         </Border>
 
         <!-- 第7行：批量替换面板 -->
-        <Border Grid.Row="6" BorderBrush="#D0D0D0" BorderThickness="1" Background="#E8E8FF" Margin="0,4,0,0"
+        <Border Grid.Row="6" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1" Background="{DynamicResource AccentSoft}" Margin="0,4,0,0"
                 IsVisible="{Binding IsReplaceMode}">
             <Grid>
                 <Grid.ColumnDefinitions>

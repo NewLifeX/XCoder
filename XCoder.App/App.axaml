@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://XCoder/Themes/Tokens.axaml" />
+                <ResourceInclude Source="avares://XCoder/Themes/ControlSkin.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
