@@ -18,6 +18,11 @@ public sealed class DiskNode
     private Int64 _size;
     private Int64 _fileCount;
     private Int64 _dirCount;
+    private Int64 _cachedSize;
+    private Int64 _cachedFileCount;
+    private Int64 _cachedDirCount;
+    private readonly Int64[] _cachedCategories = new Int64[FileCategoryHelper.Count];
+    private Int32 _hasCache;
     private Int32 _isLoaded;
     private Int32 _complete;
     private Int32 _hasStats;
@@ -85,11 +90,45 @@ public sealed class DiskNode
     /// <summary>是否已有统计结果</summary>
     public Boolean HasStats => Volatile.Read(ref _hasStats) != 0;
 
+    /// <summary>上次扫描缓存的大小（字节）</summary>
+    public Int64 CachedSize => Interlocked.Read(ref _cachedSize);
+
+    /// <summary>上次扫描缓存的文件数</summary>
+    public Int64 CachedFileCount => Interlocked.Read(ref _cachedFileCount);
+
+    /// <summary>上次扫描缓存的子目录数</summary>
+    public Int64 CachedDirCount => Interlocked.Read(ref _cachedDirCount);
+
+    /// <summary>是否存在上次扫描的缓存结果</summary>
+    public Boolean HasCache => Volatile.Read(ref _hasCache) != 0;
+
+    /// <summary>是否正在用缓存值等待复核</summary>
+    public Boolean IsCachePending => IsPending && HasCache && Size <= 0;
+
+    /// <summary>展示用大小：未完成时取缓存与实时值的较大者，完成后以实时值为准</summary>
+    public Int64 DisplaySize
+    {
+        get
+        {
+            var size = Size;
+            if (!IsDirectory || IsComplete) return size;
+
+            var cached = CachedSize;
+            return cached > size ? cached : size;
+        }
+    }
+
+    /// <summary>展示用文件数：复核期间取缓存值与实时值的较大者</summary>
+    public Int64 DisplayFileCount => HasCache && CachedFileCount > FileCount ? CachedFileCount : FileCount;
+
+    /// <summary>展示用子目录数：复核期间取缓存值与实时值的较大者</summary>
+    public Int64 DisplayDirCount => HasCache && CachedDirCount > DirCount ? CachedDirCount : DirCount;
+
     /// <summary>子目录</summary>
-    public IReadOnlyList<DiskNode> Children => _children ?? [];
+    public IReadOnlyList<DiskNode> Children => Volatile.Read(ref _children) ?? [];
 
     /// <summary>当前层的文件（仅在显示层物化）</summary>
-    public IReadOnlyList<DiskNode> Files => _files ?? [];
+    public IReadOnlyList<DiskNode> Files => Volatile.Read(ref _files) ?? [];
 
     /// <summary>待完成的子目录数，用于自底向上标记完成</summary>
     internal Int32 PendingChildren => Volatile.Read(ref _pending);
@@ -138,9 +177,10 @@ public sealed class DiskNode
     /// <param name="path">完整路径</param>
     /// <param name="size">文件大小</param>
     /// <param name="category">文件类型</param>
-    public static DiskNode CreateFile(String name, String path, Int64 size, FileCategory category)
+    /// <param name="parent">父目录，删除后需要从父级扣减统计</param>
+    public static DiskNode CreateFile(String name, String path, Int64 size, FileCategory category, DiskNode? parent = null)
     {
-        var node = new DiskNode(name, path, null, false, false);
+        var node = new DiskNode(name, path, parent, false, false);
         node._ownSize = size;
         node._size = size;
         node._fileCount = 1;
@@ -215,6 +255,61 @@ public sealed class DiskNode
     /// <returns>字节数</returns>
     public Int64 GetCategorySize(FileCategory category) => Interlocked.Read(ref _categories[(Int32)category]);
 
+    /// <summary>写入上次扫描的缓存结果；不改变实时统计，供首次显示使用</summary>
+    /// <param name="size">大小（字节）</param>
+    /// <param name="files">文件数</param>
+    /// <param name="dirs">子目录数</param>
+    /// <param name="categories">各分类字节数，可为空</param>
+    public void ApplyCacheHint(Int64 size, Int64 files, Int64 dirs, Int64[]? categories)
+    {
+        Interlocked.Exchange(ref _cachedSize, Math.Max(0, size));
+        Interlocked.Exchange(ref _cachedFileCount, Math.Max(0, files));
+        Interlocked.Exchange(ref _cachedDirCount, Math.Max(0, dirs));
+        for (var i = 0; i < _cachedCategories.Length; i++)
+        {
+            var value = categories != null && i < categories.Length ? categories[i] : 0;
+            Interlocked.Exchange(ref _cachedCategories[i], value);
+        }
+
+        Volatile.Write(ref _hasCache, 1);
+    }
+
+    /// <summary>读取缓存中的各类别字节数</summary>
+    /// <returns>长度等于分类数的数组</returns>
+    public Int64[] GetCachedCategorySizes()
+    {
+        var result = new Int64[_cachedCategories.Length];
+        for (var i = 0; i < result.Length; i++)
+        {
+            result[i] = Interlocked.Read(ref _cachedCategories[i]);
+        }
+
+        return result;
+    }
+
+    /// <summary>读取展示用各分类字节数：实时值优先，尚未算出时回退缓存</summary>
+    /// <returns>长度等于分类数的数组</returns>
+    public Int64[] GetDisplayCategorySizes()
+    {
+        var real = GetCategorySizes();
+        if (HasCache && CachedSize > Size)
+        {
+            // 复核尚未达到上次总量时，缓存分类更接近整体构成
+            var cached = GetCachedCategorySizes();
+            for (var i = 0; i < cached.Length; i++)
+            {
+                if (cached[i] > 0) return cached;
+            }
+        }
+
+        for (var i = 0; i < real.Length; i++)
+        {
+            if (real[i] > 0) return real;
+        }
+
+        return HasCache ? GetCachedCategorySizes() : real;
+    }
+
     /// <summary>读取各类别字节数快照</summary>
     /// <returns>长度等于分类数的数组</returns>
     public Int64[] GetCategorySizes()
@@ -233,8 +328,8 @@ public sealed class DiskNode
     /// <param name="children">子目录节点</param>
     internal void SetLevel(List<DiskNode>? files, List<DiskNode>? children)
     {
-        _files = files;
-        _children = children;
+        Volatile.Write(ref _files, files);
+        Volatile.Write(ref _children, children);
         Volatile.Write(ref _isLoaded, 1);
     }
 
@@ -242,8 +337,12 @@ public sealed class DiskNode
     /// <returns>首次标记返回 true</returns>
     internal Boolean MarkStats() => Interlocked.Exchange(ref _hasStats, 1) == 0;
 
-    /// <summary>标记子树完成</summary>
-    internal void MarkComplete() => Volatile.Write(ref _complete, 1);
+    /// <summary>标记子树完成；实时统计已可信，缓存提示随之失效</summary>
+    internal void MarkComplete()
+    {
+        Volatile.Write(ref _complete, 1);
+        Volatile.Write(ref _hasCache, 0);
+    }
 
     /// <summary>设置待完成子目录数</summary>
     /// <param name="count">数量</param>
@@ -252,6 +351,69 @@ public sealed class DiskNode
     /// <summary>子目录完成一个，返回是否全部完成</summary>
     /// <returns>全部完成返回 true</returns>
     internal Boolean ChildDone() => Interlocked.Decrement(ref _pending) <= 0;
+
+    /// <summary>从父节点移除自己，并把已知统计从祖先链上扣减</summary>
+    /// <returns>是否找到并移除</returns>
+    internal Boolean RemoveFromParent()
+    {
+        var parent = Parent;
+        if (parent == null) return false;
+
+        if (IsDirectory)
+        {
+            var children = parent._children;
+            if (children == null) return false;
+
+            var next = new List<DiskNode>(children.Count);
+            var found = false;
+            foreach (var child in children)
+            {
+                if (ReferenceEquals(child, this)) found = true;
+                else next.Add(child);
+            }
+
+            if (!found) return false;
+            Volatile.Write(ref parent._children, next);
+        }
+        else
+        {
+            var files = parent._files;
+            if (files == null) return false;
+
+            var next = new List<DiskNode>(files.Count);
+            var found = false;
+            foreach (var file in files)
+            {
+                if (ReferenceEquals(file, this)) found = true;
+                else next.Add(file);
+            }
+
+            if (!found) return false;
+            Volatile.Write(ref parent._files, next);
+        }
+
+        var dirs = IsDirectory ? DirCount + 1 : 0;
+        // 目录的直接文件大小只记在目录自身，不会累加到父级 OwnSize；文件才需要扣父级 OwnSize
+        var ownSize = IsDirectory ? 0 : OwnSize;
+        parent.SubtractStats(Size, FileCount, dirs, GetCategorySizes(), ownSize);
+        return true;
+    }
+
+    private void SubtractStats(Int64 size, Int64 files, Int64 dirs, Int64[] categories, Int64 ownSize)
+    {
+        for (var node = this; node != null; node = node.Parent)
+        {
+            if (size != 0) Interlocked.Add(ref node._size, -size);
+            if (files != 0) Interlocked.Add(ref node._fileCount, -files);
+            if (dirs != 0) Interlocked.Add(ref node._dirCount, -dirs);
+            for (var i = 0; i < categories.Length; i++)
+            {
+                if (categories[i] != 0) Interlocked.Add(ref node._categories[i], -categories[i]);
+            }
+
+            if (ReferenceEquals(node, this) && ownSize != 0) Interlocked.Add(ref node._ownSize, -ownSize);
+        }
+    }
 
     /// <summary>清空统计与子节点，用于重新扫描</summary>
     internal void ResetStats()
@@ -264,8 +426,8 @@ public sealed class DiskNode
         Volatile.Write(ref _complete, 0);
         Volatile.Write(ref _hasStats, 0);
         Volatile.Write(ref _pending, 0);
-        _children = null;
-        _files = null;
+        Volatile.Write(ref _children, (List<DiskNode>?)null);
+        Volatile.Write(ref _files, (List<DiskNode>?)null);
 
         var categories = new Int64[_categories.Length];
         for (var i = 0; i < categories.Length; i++)

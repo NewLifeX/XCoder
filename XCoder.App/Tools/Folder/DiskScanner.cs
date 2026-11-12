@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Enumeration;
@@ -8,13 +9,14 @@ using System.Threading.Tasks;
 
 namespace NewLife.XCoder.Tools.Folder;
 
-/// <summary>磁盘扫描器：按层加载、单作业增量统计、可取消</summary>
+/// <summary>磁盘扫描器：按层加载、单作业并行统计、可取消</summary>
 /// <remarks>
 /// 关键点：
 /// 1. 每次目录枚举只读一遍（<see cref="FileSystemEnumerable{TResult}"/> 一次拿到名称/大小/属性）；
 /// 2. 只长期保留目录节点，文件节点仅在显示层物化；
-/// 3. 所有枚举串行通过 <see cref="SemaphoreSlim"/>，避免同一目录被并发遍历；
-/// 4. 大小与计数用原子累加，界面线程随时可读；进度按 100ms 合并上报。
+/// 3. 同一目录只处理一次，不同目录由有限工作线程并行枚举；扫描作业通过 <see cref="SemaphoreSlim"/> 串行；
+/// 4. 大小与计数用原子累加，界面线程随时可读；进度按 100ms 合并上报；
+/// 5. 每次扫描结束把目录聚合值写入按卷缓存，下次进入先显示缓存再后台复核。
 /// </remarks>
 public sealed class DiskScanner : IDisposable
 {
@@ -34,6 +36,7 @@ public sealed class DiskScanner : IDisposable
     private DiskScanSummary _summary = new();
     private DiskNode? _summaryRoot;
     private volatile Boolean _summaryComplete;
+    private DiskCache? _cache;
     private Int32 _busy;
     private Int64 _lastReport;
 
@@ -55,6 +58,9 @@ public sealed class DiskScanner : IDisposable
     /// <summary>是否正在扫描</summary>
     public Boolean IsBusy => Volatile.Read(ref _busy) != 0;
 
+    /// <summary>缓存目录；为空时使用默认目录（测试可覆盖）</summary>
+    public String? CacheDirectory { get; set; }
+
     /// <summary>创建“此电脑”根节点与磁盘卷</summary>
     /// <param name="drives">驱动器列表</param>
     /// <returns>根节点</returns>
@@ -72,6 +78,7 @@ public sealed class DiskScanner : IDisposable
         root.SetLevel(null, volumes);
         root.MarkComplete();
         Root = root;
+        _cache = null;
         return root;
     }
 
@@ -87,25 +94,31 @@ public sealed class DiskScanner : IDisposable
         await _gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            if (!dir.IsReady) return;
+            // 枚举与缓存读取放到后台线程，避免大目录首次进入时卡住界面
+            await Task.Run(() =>
+            {
+                if (!dir.IsReady) return;
 
-            // 已经加载且文件节点仍在，直接复用
-            if (dir.IsLoaded && dir.Files.Count > 0) return;
+                // 已经加载且文件节点仍在，直接复用
+                if (dir.IsLoaded && dir.Files.Count > 0) return;
 
-            var scan = Enumerate(dir, null, true, token);
+                var cache = GetCache(dir);
+                var scan = Enumerate(dir, null, true, token);
 
-            // 只统计一次；已经扫描过的目录只补文件节点，不重复累计
-            ApplyStats(dir, scan);
+                // 只统计一次；已经扫描过的目录只补文件节点，不重复累计
+                ApplyStats(dir, scan);
 
-            var children = dir.Children.Count > 0
-                ? dir.Children.ToList()
-                : scan.Directories.Select(e => DiskNode.CreateDirectory(e.Name, e.Path, dir)).ToList();
-            var files = scan.Files.Count > 0
-                ? scan.Files.Select(e => DiskNode.CreateFile(e.Name, e.Path, e.Size, e.Category)).ToList()
-                : dir.Files.Count > 0 ? dir.Files.ToList() : null;
+                var children = dir.Children.Count > 0
+                    ? dir.Children.ToList()
+                    : scan.Directories.Select(e => DiskNode.CreateDirectory(e.Name, e.Path, dir)).ToList();
+                var files = scan.Files.Count > 0
+                    ? scan.Files.Select(e => DiskNode.CreateFile(e.Name, e.Path, e.Size, e.Category, dir)).ToList()
+                    : dir.Files.Count > 0 ? dir.Files.ToList() : null;
 
-            dir.SetLevel(files, children);
-            if (children.Count == 0 && files is not { Count: > 0 }) dir.MarkComplete();
+                dir.SetLevel(files, children);
+                ApplyCache(cache, dir, children);
+                if (children.Count == 0 && files is not { Count: > 0 }) dir.MarkComplete();
+            }, token).ConfigureAwait(false);
         }
         finally
         {
@@ -115,8 +128,9 @@ public sealed class DiskScanner : IDisposable
 
     /// <summary>扫描子树</summary>
     /// <param name="node">扫描根</param>
+    /// <param name="workers">并行工作线程数，0 表示按磁盘类型自动选择</param>
     /// <returns>扫描任务</returns>
-    public Task ScanAsync(DiskNode node)
+    public Task ScanAsync(DiskNode node, Int32 workers = 0)
     {
         if (node == null) throw new ArgumentNullException(nameof(node));
         if (node.IsGroup || !node.IsDirectory) return Task.CompletedTask;
@@ -151,55 +165,9 @@ public sealed class DiskScanner : IDisposable
         _lastReport = 0;
         Progress = new ScanProgress(node.Size, node.FileCount, node.DirCount, summary.Skipped, 0, node.FullPath, false);
 
-        var task = Task.Run(() =>
-        {
-            var acquired = false;
-            var scanned = 0;
-            var current = node.FullPath;
-            try
-            {
-                _gate.Wait(cts.Token);
-                acquired = true;
-
-                var stack = new Stack<DiskNode>();
-                stack.Push(node);
-
-                while (stack.Count > 0)
-                {
-                    cts.Token.ThrowIfCancellationRequested();
-
-                    var dir = stack.Pop();
-                    if (dir.IsComplete) continue;
-
-                    var children = EnsureLevel(dir, summary, cts.Token);
-                    scanned++;
-                    current = dir.FullPath;
-
-                    var pending = 0;
-                    foreach (var child in children)
-                    {
-                        if (child.IsComplete) continue;
-                        pending++;
-                        stack.Push(child);
-                    }
-
-                    dir.SetPending(pending);
-                    if (pending == 0) CompleteUp(dir, node);
-
-                    Report(node, summary, scanned, current);
-                }
-
-                _summaryComplete = node.IsComplete;
-            }
-            catch (OperationCanceledException) { }
-            finally
-            {
-                if (acquired) _gate.Release();
-                Volatile.Write(ref _busy, 0);
-                UpdateProgress(node, node.IsComplete, scanned, current);
-                cts.Dispose();
-            }
-        });
+        var cache = GetCache(node);
+        var workerCount = workers > 0 ? workers : GetWorkerCount(node);
+        var task = Task.Run(() => ScanCore(node, summary, workerCount, cache, cts));
 
         lock (_sync)
         {
@@ -207,6 +175,120 @@ public sealed class DiskScanner : IDisposable
         }
 
         return task;
+    }
+
+    private void ScanCore(DiskNode root, DiskScanSummary summary, Int32 workerCount, DiskCache? cache, CancellationTokenSource cts)
+    {
+        var token = cts.Token;
+        var acquired = false;
+        var scanned = 0;
+        var current = root.FullPath;
+        try
+        {
+            _gate.Wait(token);
+            acquired = true;
+
+            using var queue = new BlockingCollection<DiskNode>(new ConcurrentQueue<DiskNode>());
+            using var countdown = new CountdownEvent(1);
+            queue.Add(root);
+
+            void Process(DiskNode dir)
+            {
+                var added = 0;
+                var enqueued = 0;
+                try
+                {
+                    if (dir.IsComplete) return;
+
+                    var children = EnsureLevel(dir, summary, token);
+                    var next = new List<DiskNode>(children.Count);
+                    var pending = 0;
+                    foreach (var child in children)
+                    {
+                        if (child.IsComplete) continue;
+                        pending++;
+                        next.Add(child);
+                    }
+
+                    dir.SetPending(pending);
+                    if (pending == 0) CompleteUp(dir, root);
+
+                    // 先登记子任务再入队：子项可能立刻完成并回减父级计数
+                    if (next.Count > 0)
+                    {
+                        countdown.AddCount(next.Count);
+                        added = next.Count;
+                        foreach (var child in next)
+                        {
+                            queue.Add(child);
+                            enqueued++;
+                        }
+                    }
+
+                    var count = Interlocked.Increment(ref scanned);
+                    current = dir.FullPath;
+                    Report(root, summary, count, current);
+                }
+                catch (OperationCanceledException) { throw; }
+                catch
+                {
+                    summary.AddSkipped(1);
+                }
+                finally
+                {
+                    // 入队中途异常时，释放尚未入队的计数，避免等待永不结束
+                    if (added > enqueued)
+                    {
+                        try { countdown.Signal(added - enqueued); } catch (InvalidOperationException) { }
+                    }
+
+                    if (countdown.Signal()) queue.CompleteAdding();
+                }
+            }
+
+            var tasks = new Task[workerCount];
+            for (var i = 0; i < tasks.Length; i++)
+            {
+                tasks[i] = Task.Run(() =>
+                {
+                    try
+                    {
+                        foreach (var dir in queue.GetConsumingEnumerable(token))
+                        {
+                            Process(dir);
+                        }
+                    }
+                    catch (OperationCanceledException) { }
+                });
+            }
+
+            Task.WaitAll(tasks);
+            _summaryComplete = root.IsComplete;
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            if (acquired) _gate.Release();
+            if (acquired) SaveCache(root, cache);
+            Volatile.Write(ref _busy, 0);
+            UpdateProgress(root, root.IsComplete, scanned, current);
+            cts.Dispose();
+        }
+    }
+
+    private static Int32 GetWorkerCount(DiskNode node)
+    {
+        if (node.IsVolume)
+        {
+            try
+            {
+                var drive = new DriveInfo(node.FullPath);
+                if (drive.DriveType is DriveType.Network or DriveType.CDRom or DriveType.NoRootDirectory) return 1;
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException) { }
+        }
+
+        return Math.Clamp(Environment.ProcessorCount / 2, 2, 4);
     }
 
     /// <summary>取消当前任务</summary>
@@ -247,6 +329,32 @@ public sealed class DiskScanner : IDisposable
         UpdateProgress(node, false, 0, node.FullPath);
     }
 
+    /// <summary>从统计树中移除已删除的节点，并同步缓存与祖先大小</summary>
+    /// <param name="node">已从磁盘删除的节点</param>
+    /// <returns>是否成功移除</returns>
+    public Boolean RemoveNode(DiskNode node)
+    {
+        if (node == null || node.Parent == null) return false;
+
+        var cache = GetCache(node);
+        var size = node.Size;
+        var files = node.FileCount;
+        var dirs = node.IsDirectory ? node.DirCount + 1 : 0;
+        var categories = node.GetCategorySizes();
+        if (!node.RemoveFromParent()) return false;
+
+        if (cache != null)
+        {
+            var deltas = new Int64[categories.Length];
+            for (var i = 0; i < deltas.Length; i++) deltas[i] = -categories[i];
+            cache.RemoveSubtree(node.FullPath);
+            cache.AdjustAncestors(node.FullPath, -size, -files, -dirs, deltas);
+            try { cache.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) { }
+        }
+
+        return true;
+    }
+
     /// <summary>等待当前任务结束（测试与退出前使用）</summary>
     /// <returns>任务</returns>
     public Task WaitAsync()
@@ -255,6 +363,76 @@ public sealed class DiskScanner : IDisposable
         {
             return _scanTask ?? Task.CompletedTask;
         }
+    }
+
+    private DiskCache? GetCache(DiskNode node)
+    {
+        var root = node;
+        while (root.Parent != null && !root.IsVolume)
+        {
+            if (root.Parent.IsGroup) break;
+            root = root.Parent;
+        }
+
+        if (root.IsGroup) return null;
+
+        var path = DiskCache.Normalize(root.FullPath);
+        if (_cache != null && String.Equals(_cache.Root, path, StringComparison.Ordinal)) return _cache;
+
+        _cache = DiskCache.Load(path, CacheDirectory);
+        return _cache;
+    }
+
+    private static void ApplyCache(DiskCache? cache, DiskNode dir, List<DiskNode> children)
+    {
+        if (cache == null) return;
+
+        if (!dir.IsComplete && cache.TryGet(dir.FullPath, out var self))
+            dir.ApplyCacheHint(self.Size, self.FileCount, self.DirCount, self.Categories);
+
+        foreach (var child in children)
+        {
+            if (cache.TryGet(child.FullPath, out var entry))
+                child.ApplyCacheHint(entry.Size, entry.FileCount, entry.DirCount, entry.Categories);
+        }
+    }
+
+    private static void SaveCache(DiskNode root, DiskCache? cache)
+    {
+        if (cache == null || !DiskCache.IsUnder(cache.Root, root.FullPath)) return;
+
+        cache.TryGet(root.FullPath, out var old);
+        var oldSize = old?.Size ?? 0;
+        var oldFiles = old?.FileCount ?? 0;
+        var oldDirs = old?.DirCount ?? 0;
+        var oldCategories = old?.Categories ?? [];
+
+        var stack = new Stack<DiskNode>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var dir = stack.Pop();
+            if (!dir.IsGroup && (dir.IsVolume || dir.HasStats || dir.IsLoaded))
+            {
+                cache.Set(dir.FullPath, dir.Size, dir.FileCount, dir.DirCount, dir.GetCategorySizes(), dir.IsComplete);
+            }
+
+            foreach (var child in dir.Children) stack.Push(child);
+        }
+
+        if (root.IsComplete)
+        {
+            var categories = root.GetCategorySizes();
+            var deltas = new Int64[categories.Length];
+            for (var i = 0; i < deltas.Length; i++)
+            {
+                deltas[i] = categories[i] - (i < oldCategories.Length ? oldCategories[i] : 0);
+            }
+
+            cache.AdjustAncestors(root.FullPath, root.Size - oldSize, root.FileCount - oldFiles, root.DirCount - oldDirs, deltas);
+        }
+
+        try { cache.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) { }
     }
 
     private IReadOnlyList<DiskNode> EnsureLevel(DiskNode dir, DiskScanSummary summary, CancellationToken token)
