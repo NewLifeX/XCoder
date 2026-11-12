@@ -73,7 +73,8 @@
 "Browse schema, edit and run SQL, view results and export.": "架构树浏览、SQL 编辑执行、结果表格与导出"
 "Business log": "业务日志"
 "Cache: {0}": "缓存：{0}"
-"CAN DBC viewer": "CAN DBC 查看器"
+"CAN DBC Viewer": "CAN DBC 查看器"
+
 "CAN Debugger": "CAN 调试"
 "CAN frame send/receive and filtering; virtual loopback for offline testing; auto-detects SocketCAN on Linux.": "CAN 报文收发与过滤，虚拟回环可离线联调，Linux 自动探测 SocketCAN"
 "Capture": "捕获"
@@ -966,3 +967,4 @@
 "Error: {0}": "错误: {0}"
 "Command execution failed: {0}": "命令执行失败: {0}"
 "Found {0} hubs": "找到 {0} 个 HUB"
+"DBC parsing, signal decoding and J1939 support.": "DBC 解析、信号解码与 J1939 支持。"

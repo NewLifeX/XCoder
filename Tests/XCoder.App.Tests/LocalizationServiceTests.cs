@@ -1,6 +1,9 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
 using NewLife.XCoder.Services;
+using NewLife.XCoder.Shell;
 using Xunit;
 
 namespace XCoder.App.Tests;
@@ -152,6 +155,81 @@ public class LocalizationServiceTests
             Assert.Equal("zh-CN", LocalizationService.Preference);
             Assert.Equal("no.such.key", LocalizationService.T("no.such.key"));
             Assert.Equal("", LocalizationService.T(""));
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("切回跟随系统后恢复进程启动语言")]
+    public void Apply_Auto_AfterExplicit_RestoresSystem()
+    {
+        var old = LocalizationService.Preference;
+        try
+        {
+            LocalizationService.CaptureSystemLanguage();
+            foreach (var language in new[] { "ko-KR", "zh-TW" })
+            {
+                Assert.True(LocalizationService.Apply(language, false));
+
+                Assert.True(LocalizationService.Apply(LocalizationService.Auto, false));
+
+                Assert.Equal(LocalizationService.SystemLanguage, LocalizationService.Language);
+                Assert.Equal(LocalizationService.SystemLanguage, CultureInfo.CurrentUICulture.Name);
+            }
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("系统 UI 语言被外部改写后，跟随系统仍恢复启动语言")]
+    public void Apply_Auto_RestoresAfterExternalCultureChange()
+    {
+        var old = LocalizationService.Preference;
+        var oldCurrent = CultureInfo.CurrentUICulture;
+        var oldDefault = CultureInfo.DefaultThreadCurrentUICulture;
+        try
+        {
+            LocalizationService.CaptureSystemLanguage();
+            var system = LocalizationService.SystemLanguage;
+
+            CultureInfo.CurrentUICulture = new CultureInfo("ko-KR");
+            CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("ko-KR");
+
+            Assert.True(LocalizationService.Apply(LocalizationService.Auto, false));
+
+            Assert.Equal(system, CultureInfo.CurrentUICulture.Name);
+            Assert.Equal(system, CultureInfo.DefaultThreadCurrentUICulture?.Name);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = oldCurrent;
+            CultureInfo.DefaultThreadCurrentUICulture = oldDefault;
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("工具卡片描述随语言切换")]
+    public void ToolDescriptions_AreLocalized()
+    {
+        try
+        {
+            Assert.True(LocalizationService.Apply("ko-KR", false));
+
+            var tool = ToolRegistry.Tools.First(e => e.Key == "modeling");
+            Assert.NotEqual(tool.Description, tool.DisplayDescription);
+            Assert.Contains("데이터베이스", tool.DisplayDescription);
+
+            var dbc = ToolRegistry.Tools.First(e => e.Key == "dbc");
+            Assert.NotEqual(dbc.Title, dbc.DisplayTitle);
+            Assert.NotEqual(dbc.Description, dbc.DisplayDescription);
+            Assert.Contains("DBC", dbc.DisplayDescription);
         }
         finally
         {

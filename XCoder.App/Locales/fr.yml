@@ -73,7 +73,8 @@
 "Browse schema, edit and run SQL, view results and export.": "Browse schema, edit and run SQL, view results and export."
 "Business log": "Business log"
 "Cache: {0}": "Cache: {0}"
-"CAN DBC viewer": "CAN DBC viewer"
+"CAN DBC Viewer": "CAN DBC viewer"
+
 "CAN Debugger": "CAN Debugger"
 "CAN frame send/receive and filtering; virtual loopback for offline testing; auto-detects SocketCAN on Linux.": "CAN frame send/receive and filtering; virtual loopback for offline testing; auto-detects SocketCAN on Linux."
 "Capture": "Capture"
@@ -966,3 +967,4 @@
 "Error: {0}": "Error: {0}"
 "Command execution failed: {0}": "Command execution failed: {0}"
 "Found {0} hubs": "Found {0} hubs"
+"DBC parsing, signal decoding and J1939 support.": "DBC parsing, signal decoding and J1939 support."

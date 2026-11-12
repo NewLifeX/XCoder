@@ -553,7 +553,7 @@ public partial class ShellWindow : Window
 
         var desc = new TextBlock
         {
-            Text = tool.Description,
+            Text = tool.DisplayDescription,
             Classes = { "cardDesc" },
             MaxLines = 2,
             TextWrapping = TextWrapping.Wrap,

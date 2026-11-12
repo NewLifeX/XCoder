@@ -1,7 +1,10 @@
 using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using NewLife.XCoder.Services;
+using NewLife.XCoder.Shell;
 using NewLife.XCoder.Tools.Platform;
 using NewLife.XCoder.Tools.Symmetric;
 using Xunit;
@@ -27,6 +30,30 @@ public class LocalizationUiTests
 
                 Assert.NotNull(title);
                 Assert.Equal("대칭 암호화", title!.Text);
+            });
+        }
+        finally
+        {
+            LocalizationService.Apply(old, false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("切换韩语后工具卡片说明显示韩语")]
+    public async Task ToolCardDescription_UsesKorean()
+    {
+        var old = LocalizationService.Preference;
+        try
+        {
+            await UiSession.Run(() =>
+            {
+                LocalizationService.Apply("ko-KR", false);
+
+                var window = new ShellWindow();
+                window.Show();
+                var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(e => e.Text).ToList();
+
+                Assert.Contains("데이터베이스에 연결하거나 모델을 가져와 엔터티 코드와 DDL 생성", texts);
             });
         }
         finally

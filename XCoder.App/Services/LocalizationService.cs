@@ -30,6 +30,8 @@ public static class LocalizationService
 
     private static String _preference = Auto;
 
+    private static String? _systemLanguage;
+
     static LocalizationService() => LocalizationSource.EnsureSubscribed();
 
     /// <summary>当前偏好：<see cref="Auto"/> 或语言代码</summary>
@@ -54,7 +56,20 @@ public static class LocalizationService
     public static event Action<String>? Changed;
 
     /// <summary>跟随系统时实际生效的语言代码</summary>
-    public static String AutoLanguage => Normalize(Localization.SystemCulture) ?? Normalize(CultureInfo.CurrentUICulture) ?? "en-US";
+    public static String AutoLanguage => SystemLanguage;
+
+    /// <summary>进程启动时的系统 UI 语言。在模块加载时捕获，避免被后续语言切换污染</summary>
+    public static String SystemLanguage => _systemLanguage ?? Normalize(Localization.SystemCulture) ?? Normalize(CultureInfo.CurrentUICulture) ?? "en-US";
+
+    /// <summary>捕获进程启动时的系统 UI 语言</summary>
+    /// <remarks>由模块初始化器在 <c>Main</c> 之前调用；重复调用不会覆盖首次捕获值。</remarks>
+    public static void CaptureSystemLanguage()
+    {
+        if (_systemLanguage != null) return;
+
+        var culture = CultureInfo.CurrentUICulture;
+        _systemLanguage = Localization.NormalizeCulture(culture.Name) ?? (culture.Name.IsNullOrEmpty() ? "en-US" : culture.Name);
+    }
 
     /// <summary>语言代码的本地名称</summary>
     /// <param name="code">语言代码，如 zh-CN</param>
@@ -100,6 +115,7 @@ public static class LocalizationService
         if (preference == Auto)
         {
             Localization.SetLanguage(null);
+            RestoreSystemCulture();
             effective = AutoLanguage;
         }
         else
@@ -276,6 +292,21 @@ public static class LocalizationService
         }
 
         return text;
+    }
+
+    private static void RestoreSystemCulture()
+    {
+        var code = SystemLanguage;
+        if (code.IsNullOrEmpty()) return;
+
+        try
+        {
+            var culture = new CultureInfo(code);
+            CultureInfo.CurrentUICulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+        }
+        catch (CultureNotFoundException) { }
+        catch (ArgumentException) { }
     }
 
     private static String? Normalize(CultureInfo? culture)

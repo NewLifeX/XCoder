@@ -73,7 +73,8 @@
 "Browse schema, edit and run SQL, view results and export.": "스키마 탐색, SQL 편집/실행, 결과 보기 및 내보내기"
 "Business log": "업무 로그"
 "Cache: {0}": "캐시: {0}"
-"CAN DBC viewer": "CAN DBC 뷰어"
+"CAN DBC Viewer": "CAN DBC 뷰어"
+
 "CAN Debugger": "CAN 디버거"
 "CAN frame send/receive and filtering; virtual loopback for offline testing; auto-detects SocketCAN on Linux.": "CAN 프레임 송수신 및 필터링, 오프라인 테스트용 가상 루프백, Linux에서 SocketCAN 자동 감지"
 "Capture": "캡처"
@@ -966,3 +967,4 @@
 "Error: {0}": "오류: {0}"
 "Command execution failed: {0}": "명령 실행 실패: {0}"
 "Found {0} hubs": "{0}개 HUB 발견"
+"DBC parsing, signal decoding and J1939 support.": "DBC 구문 분석, 신호 디코딩 및 J1939 지원."
