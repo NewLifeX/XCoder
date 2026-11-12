@@ -505,7 +505,7 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="10,8" />
-        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="CaretBrush" Value="{DynamicResource ConsoleText}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource ConsoleSelection}" />
@@ -545,7 +545,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="10" />
-        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
         <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="Border.editor TextBox /template/ Border#PART_BorderElement">
@@ -579,7 +579,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
         <Setter Property="FontSize" Value="12" />
     </Style>
 </Styles>

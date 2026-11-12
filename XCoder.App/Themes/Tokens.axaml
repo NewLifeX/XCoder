@@ -71,6 +71,9 @@
     <SolidColorBrush x:Key="ConsoleSelection" Color="#1E4C7A" />
     <SolidColorBrush x:Key="ConsoleMuted" Color="#7C8FA6" />
 
+    <!-- 等宽字体回退链：优先设计稿字体，缺失时逐级回退到跨平台等宽字体与中文回退 -->
+    <FontFamily x:Key="FontMono">Cascadia Code, JetBrains Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Noto Sans Mono, Noto Sans Mono CJK SC, Microsoft YaHei UI, PingFang SC</FontFamily>
+
     <!-- 尺寸令牌（与主题无关） -->
     <x:Double x:Key="SidebarWidth">216</x:Double>
     <x:Double x:Key="SidebarRailWidth">64</x:Double>
