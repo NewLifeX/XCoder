@@ -210,6 +210,11 @@
   .file .fs { color: var(--text-2); font-variant-numeric: tabular-nums; }
   .file .fb { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--bg-subtle); overflow: hidden; }
   .file .fb i { display: block; height: 100%; background: var(--accent); opacity: .65; border-radius: 2px; }
+  .cleanup { display: flex; flex-direction: column; gap: 8px; }
+  .cleanuprow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  .cleanuprow b { display: block; font-size: 11.5px; font-weight: 600; }
+  .cleanuprow span { display: block; font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+  .cleanuprow button { height: 24px; padding: 0 8px; border-radius: 6px; font-size: 10.5px; }
   .hint { font-size: 11px; color: var(--text-3); line-height: 1.6; }
   .hint kbd {
     font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 4px;
@@ -287,12 +292,21 @@
         <div class="files" id="topFiles"></div>
       </div>
       <div class="card">
+        <h4>可清理</h4>
+        <div class="cleanup">
+          <div class="cleanuprow"><div><b>回收站</b><span>1.2 GB · 23 项</span></div><button>清空</button></div>
+          <div class="cleanuprow"><div><b>临时文件（当前用户）</b><span>860 MB · 1,204 项</span></div><button>清理</button></div>
+          <div class="cleanuprow"><div><b>Windows 临时目录</b><span>2.1 GB · 8,442 项</span></div><button>清理</button></div>
+        </div>
+      </div>
+      <div class="card">
         <div class="hint">
           点击方块进入下一层；<kbd>Alt</kbd>+<kbd>↑</kbd> 返回。<br />
           实心=已完成，<b>斜纹 + 呼吸点</b>=统计中，<b>虚线 + 时钟</b>=上次缓存复核。<br />
           进入目录先列子项与文件，再套缓存大小，最后后台计算。<br />
           磁盘层按<b>总容量</b>决定面积，滑条表示已用 / 可用。<br />
-          右键方块可定位或删除；删除默认移入回收站，永久删除需二次确认；确认后立即关框，忙碌状态在状态条，完成提示在右下角。
+          右键方块可定位或删除；删除默认移入回收站，永久删除需二次确认；确认后立即关框，忙碌状态在状态条，完成提示在右下角。<br />
+          可清理卡片展示回收站与临时目录；清空需二次确认，完成后刷新清理项、磁盘可用空间与已加载的相关节点。
         </div>
       </div>
     </aside>
