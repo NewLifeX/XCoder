@@ -289,8 +289,9 @@
       <div class="card">
         <div class="hint">
           点击方块进入下一层；<kbd>Alt</kbd>+<kbd>↑</kbd> 返回。<br />
-          <b>斜纹方块</b>表示目录大小仍在递归统计，数值会逐步“撑大”。<br />
-          磁盘层按<b>总容量</b>决定面积，滑条表示已用 / 可用。
+          实心=已完成，<b>斜纹 + 呼吸点</b>=统计中，<b>虚线 + 时钟</b>=上次缓存复核。<br />
+          磁盘层按<b>总容量</b>决定面积，滑条表示已用 / 可用。<br />
+          右键方块可定位或删除；删除默认移入回收站，永久删除需二次确认。
         </div>
       </div>
     </aside>
@@ -499,7 +500,7 @@ function paint() {
           + '<div class="mini"></div><div class="volfoot"></div>'
           + '</div><div class="enter">进入 →</div>'
         : '<div class="veil"></div><div class="label"><div class="name"></div><div class="meta"></div></div>'
-          + '<div class="badge"><i></i>估算中</div>' + (n.isDir ? '<div class="growbar"><i></i></div>' : '');
+          + '<div class="badge"><i></i>统计中</div>' + (n.isDir ? '<div class="growbar"><i></i></div>' : '');
       el.addEventListener('click', (e) => { e.stopPropagation(); onTileClick(n); });
       el.addEventListener('dblclick', (e) => { e.stopPropagation(); if (!n.isDir) openNode(n); });
       el.addEventListener('pointerenter', () => showTip(n, el));
