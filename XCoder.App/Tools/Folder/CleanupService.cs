@@ -126,7 +126,10 @@ public static class CleanupService
         {
             Add("temp:system", "系统临时目录", "/tmp");
             Add("temp:var", "系统临时目录（/var/tmp）", "/var/tmp");
-            Add("cache:user", "用户缓存", System.IO.Path.Combine(home, ".cache"));
+
+            var cache = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+            if (cache.IsNullOrEmpty()) cache = System.IO.Path.Combine(home, ".cache");
+            Add("cache:user", "用户缓存", cache);
         }
 
         return list;
@@ -173,7 +176,17 @@ public static class CleanupService
         if (OperatingSystem.IsWindows())
         {
             var info = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
-            var hr = SHQueryRecycleBin(null, ref info);
+            var hr = 0;
+            try { RunWindowsShell(() => hr = SHQueryRecycleBin(null, ref info)); }
+            catch (Exception ex)
+            {
+                target.Size = 0;
+                target.Files = 0;
+                target.CanClear = false;
+                target.Hint = "无法读取回收站：" + ex.Message;
+                return;
+            }
+
             if (hr != 0)
             {
                 target.Size = 0;
@@ -252,7 +265,8 @@ public static class CleanupService
 
         if (OperatingSystem.IsWindows())
         {
-            var hr = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
+            var hr = 0;
+            RunWindowsShell(() => hr = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND));
             if (hr != 0) throw new IOException($"清空回收站失败（错误码 0x{hr:X}）");
         }
         else if (OperatingSystem.IsMacOS())
@@ -382,6 +396,26 @@ public static class CleanupService
         var data = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
         if (data.IsNullOrEmpty()) data = System.IO.Path.Combine(home, ".local", "share");
         return System.IO.Path.Combine(data!, "Trash");
+    }
+
+    private static void RunWindowsShell(Action action)
+    {
+        if (!OperatingSystem.IsWindows() || Thread.CurrentThread.GetApartmentState() == ApartmentState.STA)
+        {
+            action();
+            return;
+        }
+
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try { action(); }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (error != null) throw error;
     }
 
     private static Boolean TryRun(String file, params String[] args)

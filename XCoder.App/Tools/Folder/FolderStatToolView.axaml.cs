@@ -891,6 +891,10 @@ public partial class FolderStatToolView : UserControl
             }
         }
         catch (OperationCanceledException) { }
+        catch
+        {
+            // 清理项统计失败不影响目录树主流程
+        }
         finally
         {
             if (ReferenceEquals(_cleanupCts, cts)) _cleanupCts = null;
