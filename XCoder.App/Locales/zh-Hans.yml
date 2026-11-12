@@ -944,6 +944,7 @@
 "Connected to server {0}": "已连接服务器 {0}"
 "Connected to {0}, {1}": "已连接 {0}，{1}"
 "Copied {0} result": "已复制 {0} 结果"
+"Copied: {0}": "已复制：{0}"
 "Calculated {0} items": "共计算 {0} 条"
 "Filled table {0}": "已填入表 {0}"
 "Query completed: {0} rows · {1} ms{2}": "查询完成：{0} 行 · {1} ms{2}"

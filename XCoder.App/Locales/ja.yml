@@ -943,6 +943,7 @@
 "Connected to server {0}": "サーバー {0} に接続しました"
 "Connected to {0}, {1}": "{0} に接続しました、{1}"
 "Copied {0} result": "{0} の結果をコピーしました"
+"Copied: {0}": "コピーしました: {0}"
 "Calculated {0} items": "{0} 件を計算しました"
 "Filled table {0}": "テーブル {0} に入力しました"
 "Query completed: {0} rows · {1} ms{2}": "クエリ完了: {0} 行 · {1} ms{2}"

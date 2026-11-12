@@ -943,6 +943,7 @@
 "Connected to server {0}": "Conectado ao servidor {0}"
 "Connected to {0}, {1}": "Conectado a {0}, {1}"
 "Copied {0} result": "Resultado {0} copiado"
+"Copied: {0}": "Copiado: {0}"
 "Calculated {0} items": "{0} itens calculados"
 "Filled table {0}": "Tabela {0} preenchida"
 "Query completed: {0} rows · {1} ms{2}": "Consulta concluída: {0} linhas · {1} ms{2}"

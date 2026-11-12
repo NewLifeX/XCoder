@@ -532,6 +532,7 @@ function paint() {
           + '<div class="badge"><i></i>统计中</div>' + (n.isDir ? '<div class="growbar"><i></i></div>' : '');
       el.addEventListener('click', (e) => { e.stopPropagation(); onTileClick(n); });
       el.addEventListener('dblclick', (e) => { e.stopPropagation(); if (!n.isDir) openNode(n); });
+      el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); toast('右键菜单：打开 / 在文件管理器中显示 / 复制路径 / 删除'); });
       el.addEventListener('pointerenter', () => showTip(n, el));
       el.addEventListener('pointerleave', hideTip);
       el.addEventListener('pointermove', (e) => moveTip(e));

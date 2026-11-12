@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.VisualTree;
 using NewLife.XCoder.Controls;
 using NewLife.XCoder.Shell;
@@ -20,6 +23,8 @@ namespace XCoder.App.UiTests;
 public class ToolLayoutTests
 {
     private static Task RunOnUi(Action action) => UiSession.Run(action);
+
+    private static Task RunOnUi(Func<Task> action) => UiSession.Run(action);
 
     private sealed record LayoutResult(Double Width, Double Height, Double TextHeight, Boolean ChecksGrowth);
 
@@ -152,6 +157,42 @@ public class ToolLayoutTests
             Assert.NotNull(cleanup);
             Assert.False(cleanup!.IsVisible);
             Assert.NotNull(view.FindControl<StackPanel>("CleanupPanel"));
+        });
+    }
+
+    [Fact]
+    [DisplayName("复制路径写入剪贴板并给出提示")]
+    public async Task FolderStat_CopyPath_WritesClipboard()
+    {
+        await RunOnUi(async () =>
+        {
+            var view = new NewLife.XCoder.Tools.Folder.FolderStatToolView();
+            var window = new Window { Width = 1200, Height = 800, Content = view };
+            window.Show();
+            try
+            {
+                var clipboard = TopLevel.GetTopLevel(view)?.Clipboard;
+                Assert.NotNull(clipboard);
+
+                var method = typeof(NewLife.XCoder.Tools.Folder.FolderStatToolView)
+                    .GetMethod("CopyTextAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(method);
+
+                var path = "D:\\probe-path";
+                var task = (Task)method!.Invoke(view, [path])!;
+                await task;
+
+                Assert.Equal(path, await clipboard!.TryGetTextAsync());
+
+                var toast = view.FindControl<Border>("Toast");
+                var text = view.FindControl<TextBlock>("ToastText");
+                Assert.True(toast!.IsVisible);
+                Assert.Contains("probe-path", text!.Text);
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 

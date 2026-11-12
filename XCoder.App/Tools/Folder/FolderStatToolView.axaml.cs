@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -574,11 +575,7 @@ public partial class FolderStatToolView : UserControl
             var reveal = new MenuItem { Header = LocalizationService.T("Reveal in file manager") };
             reveal.Click += (s, e) => RevealPath(file.Path, false);
             var copy = new MenuItem { Header = LocalizationService.T("Copy path") };
-            copy.Click += async (s, e) =>
-            {
-                var top = TopLevel.GetTopLevel(this);
-                if (top?.Clipboard != null) await top.Clipboard.SetTextAsync(file.Path);
-            };
+            copy.Click += (s, e) => _ = CopyTextAsync(file.Path);
             grid.ContextMenu = new ContextMenu { ItemsSource = new List<Object> { open, reveal, copy } };
             grid.DoubleTapped += (s, e) =>
             {
@@ -697,11 +694,7 @@ public partial class FolderStatToolView : UserControl
         reveal.Click += (s, args) => Reveal(node);
 
         var copy = new MenuItem { Header = LocalizationService.T("Copy path") };
-        copy.Click += async (s, args) =>
-        {
-            var top = TopLevel.GetTopLevel(this);
-            if (top?.Clipboard != null) await top.Clipboard.SetTextAsync(node.FullPath);
-        };
+        copy.Click += (s, args) => _ = CopyTextAsync(node.FullPath);
 
         var items = new List<Object> { open, reveal, copy };
         if (!node.IsGroup && !node.IsVolume)
@@ -1324,6 +1317,38 @@ public partial class FolderStatToolView : UserControl
         catch (Exception ex)
         {
             SetStatus("打开失败：" + ex.Message, StatusKind.Error);
+        }
+    }
+
+    private async Task CopyTextAsync(String text)
+    {
+        if (text.IsNullOrEmpty()) return;
+
+        try
+        {
+            // 先让右键菜单关闭，再写剪贴板，避免与弹出层销毁过程竞争
+            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
+
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null && Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                clipboard = desktop.Windows.Select(e => e.Clipboard).FirstOrDefault(e => e != null);
+            if (clipboard == null)
+            {
+                ShowToast("复制失败：剪贴板不可用", true);
+                SetStatus("复制失败：剪贴板不可用", StatusKind.Error);
+                return;
+            }
+
+            await clipboard.SetTextAsync(text);
+
+            var message = LocalizationService.Format("Copied: {0}", ShortenPath(text, 80));
+            ShowToast(message, false);
+            SetStatus(message, StatusKind.Ok);
+        }
+        catch (Exception ex)
+        {
+            ShowToast("复制失败：" + ex.Message, true);
+            SetStatus("复制失败：" + ex.Message, StatusKind.Error);
         }
     }
 

@@ -944,6 +944,7 @@
 "Connected to server {0}": "서버 {0}에 연결됨"
 "Connected to {0}, {1}": "{0}에 연결됨, {1}"
 "Copied {0} result": "{0} 결과 복사됨"
+"Copied: {0}": "복사됨: {0}"
 "Calculated {0} items": "총 {0}개 계산됨"
 "Filled table {0}": "테이블 {0} 채움"
 "Query completed: {0} rows · {1} ms{2}": "쿼리 완료: {0}행 · {1} ms{2}"
