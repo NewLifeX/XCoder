@@ -132,6 +132,8 @@
                             <TextBlock Name="DeleteHintText" Classes="dim" FontSize="11" TextWrapping="Wrap" />
                             <TextBlock Classes="dim" FontSize="11" TextWrapping="Wrap"
                                        Text="{loc:Tr 'Deleting a folder removes all of its contents.'}" />
+                            <TextBlock Name="DeleteErrorText" IsVisible="False" FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Danger}" />
                         </StackPanel>
                     </Border>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">

@@ -631,6 +631,8 @@ public partial class FolderStatToolView : UserControl
         DeleteHintText.Text = canRecycle ? DeleteService.GetRecycleHint() : recycleReason + "，只能永久删除。";
         DeletePermanentCheck.IsChecked = false;
         DeletePermanentButton.IsEnabled = false;
+        DeleteErrorText.IsVisible = false;
+        DeleteErrorText.Text = "";
         DeleteOverlay.IsVisible = true;
 
         if (canRecycle) DeleteRecycleButton.Focus();
@@ -681,6 +683,8 @@ public partial class FolderStatToolView : UserControl
         catch (Exception ex)
         {
             SetStatus("删除失败：" + ex.Message, StatusKind.Error);
+            DeleteErrorText.Text = "删除失败：" + ex.Message;
+            DeleteErrorText.IsVisible = true;
         }
         finally
         {
