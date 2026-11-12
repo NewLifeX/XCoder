@@ -247,6 +247,19 @@ public class DiskScannerTests : IDisposable
     }
 
     [Fact]
+    [DisplayName("缓存目录按缓存分类着色")]
+    public void CachedNode_UsesCachedDominantCategory()
+    {
+        var node = DiskNode.CreateDirectory("cache", Path.Combine(Path.GetTempPath(), "xcoder-cat"), null);
+        var categories = new Int64[FileCategoryHelper.Count];
+        categories[(Int32)FileCategory.Video] = 100;
+
+        node.ApplyCacheHint(100, 1, 0, categories);
+
+        Assert.Equal(FileCategory.Video, node.DominantCategory);
+    }
+
+    [Fact]
     [DisplayName("并行枚举与单线程结果一致")]
     public async Task Scan_Parallel_MatchesSingleThread()
     {

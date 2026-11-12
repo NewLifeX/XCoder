@@ -150,6 +150,19 @@ public sealed class DiskNode
                 }
             }
 
+            if (max <= 0 && HasCache)
+            {
+                for (var i = 0; i < _cachedCategories.Length; i++)
+                {
+                    var value = Interlocked.Read(ref _cachedCategories[i]);
+                    if (value > max)
+                    {
+                        max = value;
+                        best = (FileCategory)i;
+                    }
+                }
+            }
+
             return max > 0 ? best : FileCategory.Other;
         }
     }
