@@ -1,12 +1,17 @@
 using System;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Shell;
 
 /// <summary>工具分类</summary>
 /// <param name="Key">分类标识</param>
-/// <param name="Title">分类名称</param>
+/// <param name="Title">分类名称（英文原文，词表键）</param>
 /// <param name="Icon">图标字形</param>
-public sealed record ToolCategory(String Key, String Title, String Icon);
+public sealed record ToolCategory(String Key, String Title, String Icon)
+{
+    /// <summary>当前语言下的分类名称</summary>
+    public String DisplayTitle => LocalizationService.T(Title);
+}
 
 /// <summary>工具描述：工作台卡片与命令面板的唯一数据来源</summary>
 /// <param name="Key">唯一标识</param>
@@ -23,7 +28,14 @@ public sealed record ToolDescriptor(
     String Category,
     String Icon,
     Type? ViewType = null,
-    String[]? Keywords = null);
+    String[]? Keywords = null)
+{
+    /// <summary>当前语言下的工具名称</summary>
+    public String DisplayTitle => LocalizationService.T(Title);
+
+    /// <summary>当前语言下的一句话说明</summary>
+    public String DisplayDescription => LocalizationService.T(Description);
+}
 
 /// <summary>已打开的工具实例；标签与浮动窗口共享同一实例</summary>
 public sealed class ToolSession

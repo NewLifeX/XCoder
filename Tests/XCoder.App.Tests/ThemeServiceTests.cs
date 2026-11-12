@@ -12,11 +12,14 @@ public class ThemeServiceTests : IDisposable
     private readonly String _dir;
     private readonly String _old;
     private readonly String _oldMode;
+    private readonly String _oldLanguage;
 
     public ThemeServiceTests()
     {
         _old = ThemeService.FilePath;
         _oldMode = ThemeService.Mode;
+        _oldLanguage = LocalizationService.Preference;
+        LocalizationService.Apply("zh-CN", false);
 
         _dir = Path.Combine(Path.GetTempPath(), "xcoder-theme-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dir);
@@ -27,6 +30,7 @@ public class ThemeServiceTests : IDisposable
     {
         ThemeService.FilePath = _old;
         ThemeService.Apply(_oldMode, false);
+        LocalizationService.Apply(_oldLanguage, false);
 
         try
         {

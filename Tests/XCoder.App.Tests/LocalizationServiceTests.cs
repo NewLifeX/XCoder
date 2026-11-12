@@ -6,29 +6,76 @@ using Xunit;
 namespace XCoder.App.Tests;
 
 /// <summary>多语言词表测试</summary>
+/// <remarks>
+/// 词表键为英文原文，模型由 NewLife.Core 的 Locales 源生成器在编译期写入程序集；
+/// 这里验证跟随系统、显式语言、未知语言与缺失译文回退。
+/// </remarks>
 public class LocalizationServiceTests
 {
     [Fact]
-    [DisplayName("默认中文词表命中")]
-    public void T_DefaultChinese()
+    [DisplayName("首次启动没有偏好文件时默认 Auto")]
+    public void Initialize_NoFile_Auto()
     {
-        LocalizationService.Apply("zh-CN", false);
+        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xcoder-lang-" + Guid.NewGuid().ToString("N"));
+        var oldPath = LocalizationService.FilePath;
+        var oldPreference = LocalizationService.Preference;
+        LocalizationService.FilePath = System.IO.Path.Combine(temp, "ui.lang");
 
-        Assert.Equal("工作台", LocalizationService.T("home"));
-        Assert.Equal("设置", LocalizationService.T("settings"));
+        try
+        {
+            LocalizationService.Initialize();
+
+            Assert.True(LocalizationService.IsAuto);
+            Assert.Equal(LocalizationService.Auto, LocalizationService.Preference);
+        }
+        finally
+        {
+            LocalizationService.Apply(oldPreference, false);
+            LocalizationService.FilePath = oldPath;
+        }
     }
 
     [Fact]
-    [DisplayName("切换英文后返回英文文案")]
-    public void T_SwitchEnglish()
+    [DisplayName("启动时读取已保存的语言偏好")]
+    public void Initialize_ReadsSavedPreference()
+    {
+        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xcoder-lang-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(temp);
+        var oldPath = LocalizationService.FilePath;
+        var oldPreference = LocalizationService.Preference;
+        LocalizationService.FilePath = System.IO.Path.Combine(temp, "ui.lang");
+
+        try
+        {
+            System.IO.File.WriteAllText(LocalizationService.FilePath, "en-US");
+            LocalizationService.Initialize();
+            Assert.Equal("en-US", LocalizationService.Preference);
+
+            System.IO.File.WriteAllText(LocalizationService.FilePath, "auto");
+            LocalizationService.Initialize();
+            Assert.True(LocalizationService.IsAuto);
+        }
+        finally
+        {
+            LocalizationService.Apply(oldPreference, false);
+            LocalizationService.FilePath = oldPath;
+            try { System.IO.Directory.Delete(temp, true); } catch (System.IO.IOException) { }
+        }
+    }
+
+    [Fact]
+    [DisplayName("Auto 跟随系统语言")]
+    public void Apply_Auto_FollowsSystem()
     {
         try
         {
-            LocalizationService.Apply("en-US", false);
+            LocalizationService.Apply(LocalizationService.Auto, false);
 
-            Assert.Equal("en-US", LocalizationService.Language);
-            Assert.Equal("Workbench", LocalizationService.T("home"));
-            Assert.Equal("Settings", LocalizationService.T("settings"));
+            Assert.True(LocalizationService.IsAuto);
+            Assert.Equal(LocalizationService.Auto, LocalizationService.Preference);
+            Assert.Equal(LocalizationService.AutoLanguage, LocalizationService.Language);
+            Assert.False(String.IsNullOrWhiteSpace(LocalizationService.LanguageName));
+            Assert.Contains(LocalizationService.LanguageName, LocalizationService.PreferenceName);
         }
         finally
         {
@@ -37,13 +84,72 @@ public class LocalizationServiceTests
     }
 
     [Fact]
-    [DisplayName("未知键回退为键名，未知语言回退中文")]
-    public void T_Fallback()
+    [DisplayName("切换英文后返回英文原文")]
+    public void Apply_English()
     {
         try
         {
-            LocalizationService.Apply("xx-XX", false);
+            Assert.True(LocalizationService.Apply("en-US", false));
+
+            Assert.Equal("en-US", LocalizationService.Language);
+            Assert.Equal("Workbench", LocalizationService.T("Workbench"));
+            Assert.Equal("Settings", LocalizationService.T("Settings"));
+            Assert.Equal("Ready · 3 tools available", LocalizationService.Format("Ready · {0} tools available", 3));
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("切换简体中文后返回中文译文")]
+    public void Apply_Chinese()
+    {
+        try
+        {
+            Assert.True(LocalizationService.Apply("zh-CN", false));
+
             Assert.Equal("zh-CN", LocalizationService.Language);
+            Assert.Equal("工作台", LocalizationService.T("Workbench"));
+            Assert.Equal("设置中心", LocalizationService.T("Settings"));
+            Assert.Equal("解码失败！", LocalizationService.T("Decoding failed."));
+            Assert.Equal("就绪 · 3 个工具可用", LocalizationService.Format("Ready · {0} tools available", 3));
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("切换繁体中文后返回繁体译文")]
+    public void Apply_TraditionalChinese()
+    {
+        try
+        {
+            Assert.True(LocalizationService.Apply("zh-TW", false));
+
+            Assert.Equal("zh-TW", LocalizationService.Language);
+            Assert.Equal("跟隨系統", LocalizationService.T("Follow system"));
+            Assert.Equal("設定中心", LocalizationService.T("Settings"));
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("未知语言不改变当前偏好，未知键回退为键名")]
+    public void Apply_InvalidAndFallback()
+    {
+        try
+        {
+            LocalizationService.Apply("zh-CN", false);
+
+            Assert.False(LocalizationService.Apply("xx-XX", false));
+            Assert.Equal("zh-CN", LocalizationService.Preference);
             Assert.Equal("no.such.key", LocalizationService.T("no.such.key"));
             Assert.Equal("", LocalizationService.T(""));
         }
@@ -54,29 +160,44 @@ public class LocalizationServiceTests
     }
 
     [Fact]
-    [DisplayName("11 种语言词表都能取到全部键，且不返回键名")]
-    public void AllLanguages_HaveAllKeys()
+    [DisplayName("11 种语言都有本地名称")]
+    public void Languages_HaveNames()
+    {
+        Assert.Equal(11, LocalizationService.Languages.Count);
+
+        foreach (var code in LocalizationService.Languages)
+        {
+            var name = LocalizationService.Name(code);
+            Assert.False(String.IsNullOrWhiteSpace(name));
+            Assert.NotEqual(code, name);
+        }
+
+        Assert.Equal("简体中文", LocalizationService.Name("zh-CN"));
+        Assert.Equal("繁體中文", LocalizationService.Name("zh-TW"));
+        Assert.Equal("English", LocalizationService.Name("en-US"));
+        Assert.Equal("xx-XX", LocalizationService.Name("xx-XX"));
+    }
+
+    [Fact]
+    [DisplayName("11 种语言的关键文案都能取到")]
+    public void AllLanguages_HaveCoreKeys()
     {
         String[] keys =
         [
-            "app.title", "home", "allTools", "search", "settings", "theme", "theme.auto", "theme.light",
-            "theme.dark", "language", "paths", "open", "version", "refresh", "close", "favorites", "recent",
+            "Workbench", "All Tools", "Settings", "Follow system", "Light", "Dark",
+            "Search", "Version", "Ready · {0} tools available", "Saved {0} tools",
         ];
 
         try
         {
-            Assert.Equal(11, LocalizationService.Languages.Count);
-
             foreach (var lang in LocalizationService.Languages)
             {
-                LocalizationService.Apply(lang, false);
-                Assert.Equal(lang, LocalizationService.Language);
+                Assert.True(LocalizationService.Apply(lang, false), lang);
 
                 foreach (var key in keys)
                 {
                     var text = LocalizationService.T(key);
-                    Assert.False(String.IsNullOrWhiteSpace(text));
-                    Assert.NotEqual(key, text);
+                    Assert.False(String.IsNullOrWhiteSpace(text), $"{lang}: {key}");
                 }
             }
         }
@@ -87,54 +208,23 @@ public class LocalizationServiceTests
     }
 
     [Fact]
-    [DisplayName("每种语言都有本地名称，未知代码原样返回")]
-    public void Name_Works()
+    [DisplayName("语言切换会通知订阅者")]
+    public void Apply_RaisesChanged()
     {
-        Assert.Equal("简体中文", LocalizationService.Name("zh-CN"));
-        Assert.Equal("繁體中文", LocalizationService.Name("zh-TW"));
-        Assert.Equal("English", LocalizationService.Name("en-US"));
-        Assert.Equal("日本語", LocalizationService.Name("ja-JP"));
-        Assert.Equal("한국어", LocalizationService.Name("ko-KR"));
-        Assert.Equal("Deutsch", LocalizationService.Name("de-DE"));
-        Assert.Equal("Français", LocalizationService.Name("fr-FR"));
-        Assert.Equal("Español", LocalizationService.Name("es-ES"));
-        Assert.Equal("Português", LocalizationService.Name("pt-BR"));
-        Assert.Equal("Русский", LocalizationService.Name("ru-RU"));
-        Assert.Equal("العربية", LocalizationService.Name("ar-SA"));
-        Assert.Equal("xx-XX", LocalizationService.Name("xx-XX"));
+        String? received = null;
+        void Handler(String language) => received = language;
 
-        foreach (var code in LocalizationService.Languages)
-        {
-            Assert.NotEqual(code, LocalizationService.Name(code));
-        }
-    }
-
-    [Fact]
-    [DisplayName("两种语言词表键集合一致")]
-    public void Catalogs_HaveSameKeys()
-    {
-        var keys = new System.Collections.Generic.List<String>();
-        var zh = LocalizationService.T("app.title");
-
+        LocalizationService.Changed += Handler;
         try
         {
-            LocalizationService.Apply("zh-CN", false);
-            foreach (var key in new[]
-            {
-                "app.title", "home", "allTools", "search", "settings", "theme", "theme.auto", "theme.light",
-                "theme.dark", "language", "paths", "open", "version", "refresh", "close", "favorites", "recent",
-            })
-            {
-                keys.Add(LocalizationService.T(key));
-            }
+            LocalizationService.Apply("en-US", false);
         }
         finally
         {
+            LocalizationService.Changed -= Handler;
             LocalizationService.Apply("zh-CN", false);
         }
 
-        // 所有键在中文词表中都有文案（回退不会返回键名本身）
-        Assert.DoesNotContain("app.title", keys);
-        Assert.Equal("码神工具", zh);
+        Assert.Equal("en-US", received);
     }
 }

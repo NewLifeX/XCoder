@@ -22,9 +22,11 @@ public partial class FloatingToolWindow : Window
     {
         _onReturn = onReturn;
         _key = tool.Key;
-        Title = tool.Title + " · 浮动窗口";
-        TitleText.Text = tool.Icon + "  " + tool.Title;
+        Title = tool.DisplayTitle + " · " + LocalizationService.T("Floating Window");
+        TitleText.Text = tool.Icon + "  " + tool.DisplayTitle;
         Host.Content = view;
+
+        LocalizationService.Changed += OnLanguageChanged;
 
         PinBox.IsCheckedChanged += (_, _) => Topmost = PinBox.IsChecked == true;
 
@@ -40,7 +42,26 @@ public partial class FloatingToolWindow : Window
         };
 
         RestoreGeometry();
-        Closed += (_, _) => SaveGeometry();
+        Closed += (_, _) =>
+        {
+            SaveGeometry();
+            LocalizationService.Changed -= OnLanguageChanged;
+        };
+    }
+
+    private void OnLanguageChanged(String language)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Post(() => OnLanguageChanged(language));
+            return;
+        }
+
+        var tool = ToolRegistry.Find(_key ?? "");
+        if (tool == null) return;
+
+        Title = tool.DisplayTitle + " · " + LocalizationService.T("Floating Window");
+        TitleText.Text = tool.Icon + "  " + tool.DisplayTitle;
     }
 
     /// <summary>工具内容宿主</summary>

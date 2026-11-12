@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using NewLife.XCoder.Services;
 using NewLife.XCoder.Shell;
 using Xunit;
 
@@ -57,15 +58,15 @@ public class ShellInteractionTests
                 Assert.False(home.IsVisible);
                 Assert.NotEmpty(tabs.Children);
                 Assert.NotNull(content!.Content);
-                Assert.Equal("SQL 工作台", statusName!.Text);
-                Assert.Contains("打开", statusText!.Text);
+                Assert.Equal(ToolRegistry.Find("sql")!.DisplayTitle, statusName!.Text);
+                Assert.Equal(LocalizationService.T("Opened · Session kept"), statusText!.Text);
 
                 // 再打开一个工具：标签累加，状态栏切换到新工具
                 window.OpenToolByKey("md5");
                 await Task.Delay(100);
 
                 Assert.Equal(2, tabs.Children.Count);
-                Assert.Equal("MD5 解密", statusName.Text);
+                Assert.Equal(ToolRegistry.Find("md5")!.DisplayTitle, statusName.Text);
 
                 // 重复打开同一工具不新增标签
                 window.OpenToolByKey("md5");

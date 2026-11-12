@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:NewLife.XCoder.Services"
         x:Class="NewLife.XCoder.Shell.ShellWindow"
         Title="码神工具"
         Icon="avares://XCoder/Assets/leaf.png"
@@ -43,29 +44,29 @@
                     </StackPanel>
                     <Button Grid.Column="1" Name="SidebarToggle" Classes="ghost" Content="«"
                             FontSize="13" Padding="6,4" VerticalAlignment="Center"
-                            Click="OnSidebarToggle" ToolTip.Tip="收起侧栏（Ctrl+B）" />
+                            Click="OnSidebarToggle" ToolTip.Tip="{loc:Tr 'Collapse sidebar (Ctrl+B)'}" />
                 </Grid>
 
                 <ScrollViewer Grid.Row="1">
                     <StackPanel Margin="10,4,10,10" Spacing="2">
-                        <TextBlock Classes="sideLabel" Text="导航" />
+                        <TextBlock Classes="sideLabel" Text="{loc:Tr Navigation}" />
                         <Button Name="NavHome" Classes="nav" Click="OnNavHome">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <TextBlock Text="🏠" FontSize="14" />
-                                <TextBlock Text="工作台" VerticalAlignment="Center" />
+                                <TextBlock Name="NavHomeText" Text="{loc:Tr Workbench}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button Name="NavAll" Classes="nav" Click="OnNavAll">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <TextBlock Text="🗂" FontSize="14" />
-                                <TextBlock Text="全部工具" VerticalAlignment="Center" />
+                                <TextBlock Name="NavAllText" Text="{loc:Tr 'All Tools'}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
 
-                        <TextBlock Classes="sideLabel" Text="工具分类" />
+                        <TextBlock Classes="sideLabel" Text="{loc:Tr 'Tool Categories'}" />
                         <StackPanel Name="CategoryPanel" Spacing="2" />
 
-                        <TextBlock Classes="sideLabel" Name="OpenHeader" Text="已打开工具" />
+                        <TextBlock Classes="sideLabel" Name="OpenHeader" Text="{loc:Tr 'Open Tools'}" />
                         <StackPanel Name="OpenPanel" Spacing="2" />
                     </StackPanel>
                 </ScrollViewer>
@@ -95,20 +96,20 @@
                 <!-- 展开入口与收起按钮同在顶部，避免一上一下找不到 -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="2"
                             HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image Width="28" Height="28" Source="avares://XCoder/Assets/leaf.png"
+                    <Image Name="BrandLogo" Width="28" Height="28" Source="avares://XCoder/Assets/leaf.png"
                            VerticalAlignment="Center"
-                           RenderOptions.BitmapInterpolationMode="HighQuality" ToolTip.Tip="码神工具" />
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <Button Name="RailExpand" Classes="rail" Content="»"
                             Width="24" Height="28" FontSize="12" Padding="0"
-                            Click="OnSidebarToggle" ToolTip.Tip="展开侧栏（Ctrl+B）" />
+                            Click="OnSidebarToggle" ToolTip.Tip="{loc:Tr 'Expand sidebar (Ctrl+B)'}" />
                 </StackPanel>
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="4" Margin="0,4">
                         <Button Name="RailHome" Classes="rail" Content="🏠" Click="OnNavHome"
-                                ToolTip.Tip="工作台" />
+                                ToolTip.Tip="{loc:Tr Workbench}" />
                         <Button Name="RailAll" Classes="rail" Content="🗂" Click="OnNavAll"
-                                ToolTip.Tip="全部工具" />
+                                ToolTip.Tip="{loc:Tr 'All Tools'}" />
                         <Border Height="1" Margin="12,6" Background="{DynamicResource BorderDefault}" />
                         <StackPanel Name="RailCategoryPanel" Spacing="4" />
                     </StackPanel>
@@ -133,9 +134,9 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Name="PageTitle" Text="工作台" FontSize="18" FontWeight="SemiBold"
+                    <TextBlock Name="PageTitle" Text="{loc:Tr Workbench}" FontSize="18" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimary}" />
-                    <TextBlock Name="PageSub" Text="全部工具 · 35 个" FontSize="10"
+                    <TextBlock Name="PageSub" Text="" FontSize="10"
                                Foreground="{DynamicResource TextTertiary}" />
                 </StackPanel>
 
@@ -153,7 +154,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="🔍" FontSize="13" VerticalAlignment="Center" Opacity="0.7" />
                         <TextBox Name="SearchBox" Grid.Column="1" Classes="search"
-                                 PlaceholderText="搜索工具、功能或关键字…"
+                                 PlaceholderText="{loc:Tr 'Search tools, features or keywords…'}"
                                  TextChanged="OnSearchChanged" KeyDown="OnSearchKeyDown" />
                         <Border Grid.Column="2" Background="{DynamicResource BgSubtle}"
                                 CornerRadius="6" Padding="6,2" VerticalAlignment="Center">
@@ -163,9 +164,9 @@
                 </Border>
 
                 <Button Grid.Column="2" Name="ThemeButton" Classes="ghost" Content="🌓"
-                        Click="OnThemeClick" ToolTip.Tip="切换主题（跟随系统 / 浅色 / 深色）" />
+                        Click="OnThemeClick" ToolTip.Tip="{loc:Tr 'Switch theme (follow system / light / dark)'}" />
                 <Button Grid.Column="3" Classes="ghost" Content="⌘"
-                        Click="OnPaletteClick" ToolTip.Tip="命令面板（Ctrl+K）" />
+                        Click="OnPaletteClick" ToolTip.Tip="{loc:Tr 'Command palette (Ctrl+K)'}" />
             </Grid>
 
             <Grid Grid.Row="1">
@@ -192,11 +193,11 @@
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2"
                                     VerticalAlignment="Center" Margin="8,0,0,0">
                             <Button Name="WorkspaceThemeButton" Classes="ghost" Content="🌓"
-                                    Click="OnThemeClick" ToolTip.Tip="切换主题（跟随系统 / 浅色 / 深色）" />
+                                    Click="OnThemeClick" ToolTip.Tip="{loc:Tr 'Switch theme (follow system / light / dark)'}" />
                             <Button Classes="ghost" Content="⌘"
-                                    Click="OnPaletteClick" ToolTip.Tip="命令面板（Ctrl+K）" />
+                                    Click="OnPaletteClick" ToolTip.Tip="{loc:Tr 'Command palette (Ctrl+K)'}" />
                             <Button Name="FocusButton" Classes="ghost" Content="⛶"
-                                    Click="OnFocusClick" ToolTip.Tip="专注模式（Ctrl+Shift+F）" />
+                                    Click="OnFocusClick" ToolTip.Tip="{loc:Tr 'Focus mode (Ctrl+Shift+F)'}" />
                         </StackPanel>
                     </Grid>
 
@@ -216,12 +217,12 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Name="StatusName" Text="工作台" FontSize="11" FontWeight="SemiBold"
+                    <TextBlock Name="StatusName" Text="{loc:Tr Workbench}" FontSize="11" FontWeight="SemiBold"
                                VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" />
-                    <TextBlock Name="StatusText" Grid.Column="1" Text="就绪" FontSize="11"
+                    <TextBlock Name="StatusText" Grid.Column="1" Text="{loc:Tr Ready}" FontSize="11"
                                Margin="10,0,0,0" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextSecondary}" />
-                    <TextBlock Grid.Column="3" Name="StatusRight" Text="35 个工具 · 本地离线"
+                    <TextBlock Grid.Column="3" Name="StatusRight" Text=""
                                FontSize="10" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextTertiary}" />
                 </Grid>

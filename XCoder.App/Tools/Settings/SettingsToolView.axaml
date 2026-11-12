@@ -1,21 +1,22 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Settings.SettingsToolView">
     <ScrollViewer Name="PageScroll" Padding="20"
                   HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
         <Grid Name="PageRoot" MinHeight="{Binding #PageScroll.Viewport.Height}">
             <StackPanel Spacing="14">
-            <TextBlock Text="设置中心" Classes="sectionTitle" />
-            <TextBlock Text="外观、语言与数据目录；修改即时生效并写入用户配置目录。" Classes="dim" TextWrapping="Wrap" />
+            <TextBlock Name="TitleText" Text="{loc:Tr Settings}" Classes="sectionTitle" />
+            <TextBlock Text="{loc:Tr 'Appearance, language and data directories. Changes apply immediately and are saved to the user config directory.'}" Classes="dim" TextWrapping="Wrap" />
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="外观主题" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr Appearance}" Classes="cardTitle" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="ThemeAutoButton" Classes="secondary" Content="跟随系统" />
-                        <Button Name="ThemeLightButton" Classes="secondary" Content="浅色" />
-                        <Button Name="ThemeDarkButton" Classes="secondary" Content="深色" />
+                        <Button Name="ThemeAutoButton" Classes="secondary" Content="{loc:Tr 'Follow system'}" />
+                        <Button Name="ThemeLightButton" Classes="secondary" Content="{loc:Tr Light}" />
+                        <Button Name="ThemeDarkButton" Classes="secondary" Content="{loc:Tr Dark}" />
                         <TextBlock Name="ThemeText" Classes="dim" VerticalAlignment="Center" Text="" />
                     </StackPanel>
                 </StackPanel>
@@ -23,22 +24,22 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="界面语言" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr Language}" Classes="cardTitle" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ComboBox Name="LanguageBox" Width="200" />
                         <TextBlock Name="LanguageText" Classes="dim" VerticalAlignment="Center" Text="" />
                     </StackPanel>
-                    <TextBlock Text="词表驱动，界面文案逐步接入。" Classes="dim" />
+                    <TextBlock Text="{loc:Tr 'Driven by locale tables; more UI text is being migrated.'}" Classes="dim" />
                 </StackPanel>
             </Border>
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="配置与日志" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr 'Config and Logs'}" Classes="cardTitle" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="OpenConfigButton" Classes="secondary" Content="打开配置目录" />
-                        <Button Name="OpenLogButton" Classes="secondary" Content="打开日志目录" />
-                        <Button Name="OpenCacheButton" Classes="secondary" Content="打开缓存目录" />
+                        <Button Name="OpenConfigButton" Classes="secondary" Content="{loc:Tr 'Open config folder'}" />
+                        <Button Name="OpenLogButton" Classes="secondary" Content="{loc:Tr 'Open log folder'}" />
+                        <Button Name="OpenCacheButton" Classes="secondary" Content="{loc:Tr 'Open cache folder'}" />
                     </StackPanel>
                     <TextBlock Name="PathText" Classes="dim" TextWrapping="Wrap" />
                 </StackPanel>
@@ -46,13 +47,13 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="在线更新" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr 'Online Update'}" Classes="cardTitle" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="CheckUpdateButton" Classes="secondary" Content="检查更新" />
-                        <Button Name="DownloadButton" Classes="secondary" Content="下载安装包" IsVisible="False" />
-                        <Button Name="RunInstallerButton" Classes="primary" Content="运行安装包" IsVisible="False" />
-                        <Button Name="OpenDownloadButton" Classes="primary" Content="打开下载页" IsVisible="False" />
-                        <TextBlock Name="UpdateText" Classes="dim" VerticalAlignment="Center" Text="未检查" TextWrapping="Wrap" />
+                        <Button Name="CheckUpdateButton" Classes="secondary" Content="{loc:Tr 'Check for updates'}" />
+                        <Button Name="DownloadButton" Classes="secondary" Content="{loc:Tr 'Download installer'}" IsVisible="False" />
+                        <Button Name="RunInstallerButton" Classes="primary" Content="{loc:Tr 'Run installer'}" IsVisible="False" />
+                        <Button Name="OpenDownloadButton" Classes="primary" Content="{loc:Tr 'Open download page'}" IsVisible="False" />
+                        <TextBlock Name="UpdateText" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Not checked'}" TextWrapping="Wrap" />
                     </StackPanel>
                     <TextBlock Name="UpdateNoteText" Classes="dim" TextWrapping="Wrap" IsVisible="False" />
                 </StackPanel>
@@ -60,12 +61,12 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="快捷入口" Classes="cardTitle" />
-                    <TextBlock Text="首页「快捷入口」显示的工具，用逗号分隔工具键（最多 8 个），留空则恢复默认。" Classes="dim" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Tr 'Quick Access'}" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr 'Tools shown in Quick Access on the home page, separated by commas (max 8). Leave empty to restore defaults.'}" Classes="dim" TextWrapping="Wrap" />
                     <TextBox Name="QuickBox" PlaceholderText="modeling,network,mqtt,sql,crypto" FontFamily="Consolas" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="SaveQuickButton" Classes="primary" Content="保存" />
-                        <Button Name="ResetQuickButton" Classes="secondary" Content="恢复默认" />
+                        <Button Name="SaveQuickButton" Classes="primary" Content="{loc:Tr Save}" />
+                        <Button Name="ResetQuickButton" Classes="secondary" Content="{loc:Tr 'Restore defaults'}" />
                         <TextBlock Name="QuickText" Classes="dim" VerticalAlignment="Center" Text="" />
                     </StackPanel>
                 </StackPanel>
@@ -73,11 +74,11 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="本地凭据" Classes="cardTitle" />
-                    <TextBlock Text="连接串密码、密钥等敏感值经 AES-256 本机绑定加密后存放，界面不回显明文。" Classes="dim" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Tr 'Local Credentials'}" Classes="cardTitle" />
+                    <TextBlock Text="{loc:Tr 'Passwords and keys are encrypted with AES-256 bound to this machine; plaintext is never shown.'}" Classes="dim" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Name="RefreshCredentialButton" Classes="secondary" Content="刷新列表" />
-                        <Button Name="ClearCredentialButton" Classes="secondary" Content="清空凭据" />
+                        <Button Name="RefreshCredentialButton" Classes="secondary" Content="{loc:Tr 'Refresh list'}" />
+                        <Button Name="ClearCredentialButton" Classes="secondary" Content="{loc:Tr 'Clear credentials'}" />
                         <TextBlock Name="CredentialText" Classes="dim" VerticalAlignment="Center" Text="" />
                     </StackPanel>
                 </StackPanel>
@@ -85,12 +86,12 @@
 
             <Border Classes="panel" Padding="16">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="外壳行为" Classes="cardTitle" />
-                    <CheckBox Name="CloseToTrayBox" Content="关闭主窗口时收进托盘（取消勾选则直接退出）" />
-                    <CheckBox Name="FloatOnTopBox" Content="浮动窗口默认置顶" />
-                    <TextBox Name="HotkeyBox" PlaceholderText="全局热键，如 Ctrl+Alt+Shift+X（置空则不注册）" FontFamily="Consolas" />
+                    <TextBlock Text="{loc:Tr 'Shell Behavior'}" Classes="cardTitle" />
+                    <CheckBox Name="CloseToTrayBox" Content="{loc:Tr 'Minimize to tray when closing the main window (uncheck to exit)'}" />
+                    <CheckBox Name="FloatOnTopBox" Content="{loc:Tr 'Floating windows always on top'}" />
+                    <TextBox Name="HotkeyBox" PlaceholderText="{loc:Tr 'Global hotkey, e.g. Ctrl+Alt+Shift+X (empty to disable)'}" FontFamily="Consolas" />
                     <TextBlock Name="ShellHintText" Classes="dim" Text="" />
-                    <TextBlock Text="• 单实例：重复启动会激活已有窗口" Classes="dim" />
+                    <TextBlock Text="{loc:Tr '• Single instance: launching again activates the existing window'}" Classes="dim" />
                     <TextBlock Name="VersionText" Classes="dim" />
                 </StackPanel>
             </Border>

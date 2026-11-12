@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:NewLife.XCoder.Services"
         x:Class="NewLife.XCoder.Shell.FloatingToolWindow"
-        Title="浮动窗口"
+        Title="{loc:Tr 'Floating Window'}"
         Width="920" Height="660"
         MinWidth="600" MinHeight="420"
         WindowStartupLocation="CenterOwner"
@@ -21,13 +22,13 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Name="TitleText" Text="工具" VerticalAlignment="Center"
+                <TextBlock Name="TitleText" Text="{loc:Tr Tool}" VerticalAlignment="Center"
                            FontSize="13" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextPrimary}" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
                             VerticalAlignment="Center">
-                    <CheckBox Name="PinBox" Content="置顶" FontSize="11" />
-                    <Button Name="ReturnButton" Classes="secondary" Content="移回标签"
+                    <CheckBox Name="PinBox" Content="{loc:Tr 'Always on top'}" FontSize="11" />
+                    <Button Name="ReturnButton" Classes="secondary" Content="{loc:Tr 'Move back to tab'}"
                             FontSize="11" Padding="10,4" />
                 </StackPanel>
             </Grid>

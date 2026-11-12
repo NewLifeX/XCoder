@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using NewLife.XCoder.Services;
 using NewLife.XCoder.Shell;
 using Xunit;
@@ -250,6 +251,48 @@ public class ShellChromeTests
 
             return Task.CompletedTask;
         });
+    }
+
+    [Fact]
+    [DisplayName("切换语言后外壳导航与标题即时刷新")]
+    public async Task LanguageSwitch_UpdatesShell()
+    {
+        var oldPreference = LocalizationService.Preference;
+        try
+        {
+            await RunOnUi(() =>
+            {
+                LocalizationService.Apply("zh-CN", false);
+
+                using var preference = new TempPreference();
+                var window = new ShellWindow { Width = 1200, Height = 800 };
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+
+                try
+                {
+                    Assert.Equal("工作台", window.FindControl<TextBlock>("NavHomeText")!.Text);
+                    Assert.Equal("全部工具", window.FindControl<TextBlock>("NavAllText")!.Text);
+
+                    Assert.True(LocalizationService.Apply("en-US", false));
+                    Dispatcher.UIThread.RunJobs();
+
+                    Assert.Equal("Workbench", window.FindControl<TextBlock>("NavHomeText")!.Text);
+                    Assert.Equal("All Tools", window.FindControl<TextBlock>("NavAllText")!.Text);
+                    Assert.Equal("Workbench", window.FindControl<TextBlock>("PageTitle")!.Text);
+                }
+                finally
+                {
+                    window.Close();
+                }
+
+                return Task.CompletedTask;
+            });
+        }
+        finally
+        {
+            LocalizationService.Apply(oldPreference, false);
+        }
     }
 
     /// <summary>把外壳偏好指向临时文件，避免测试读写用户真实配置</summary>

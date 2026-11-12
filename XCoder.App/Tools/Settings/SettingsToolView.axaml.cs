@@ -1,7 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -14,8 +14,11 @@ namespace NewLife.XCoder.Tools.Settings;
 /// <summary>设置中心：主题、语言、目录、在线更新与外壳行为</summary>
 public partial class SettingsToolView : UserControl
 {
+    private readonly List<String> _languageCodes = [LocalizationService.Auto, .. LocalizationService.Languages];
     private UpdateManifest? _update;
     private Boolean _loadingShell;
+    private Boolean _loadingLanguage;
+    private Boolean _localizationSubscribed;
     private String _downloadedPath = "";
 
     /// <summary>实例化</summary>
@@ -40,36 +43,15 @@ public partial class SettingsToolView : UserControl
         {
             QuickToolsStore.Reset();
             RefreshQuickTools();
-            QuickText.Text = "已恢复默认";
+            QuickText.Text = LocalizationService.T("Defaults restored");
         };
         CheckUpdateButton.Click += (_, _) => _ = CheckUpdateAsync();
         OpenDownloadButton.Click += (_, _) => OpenDownload();
         DownloadButton.Click += (_, _) => _ = DownloadAsync();
         RunInstallerButton.Click += (_, _) => RunInstaller();
 
-        var codes = LocalizationService.Languages;
-        var names = new List<String>(codes.Count);
-        foreach (var code in codes) names.Add($"{LocalizationService.Name(code)}（{code}）");
-
-        LanguageBox.ItemsSource = names;
-        var index = -1;
-        for (var i = 0; i < codes.Count; i++)
-        {
-            if (codes[i] == LocalizationService.Language) { index = i; break; }
-        }
-        if (index >= 0) LanguageBox.SelectedIndex = index;
-        LanguageBox.SelectionChanged += (_, _) =>
-        {
-            var selected = LanguageBox.SelectedIndex;
-            if (selected < 0 || selected >= codes.Count) return;
-
-            var lang = codes[selected];
-            if (lang != LocalizationService.Language)
-            {
-                LocalizationService.Apply(lang);
-                RefreshTexts();
-            }
-        };
+        LanguageBox.SelectionChanged += OnLanguageSelectionChanged;
+        RefreshLanguageBox();
 
         RefreshTexts();
         RefreshCredentials();
@@ -83,18 +65,90 @@ public partial class SettingsToolView : UserControl
         {
             if (e.Key == Avalonia.Input.Key.Enter) SaveHotkey(s, e);
         };
-        PathText.Text = $"配置：{AppPaths.ConfigDirectory}{Environment.NewLine}日志：{AppPaths.LogDirectory}{Environment.NewLine}缓存：{AppPaths.CacheDirectory}";
 
-        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
-        VersionText.Text = $"{LocalizationService.T("version")}：{version} · {RuntimeInformation.OSDescription}";
+        SubscribeLocalization();
+        AttachedToVisualTree += (_, _) => SubscribeLocalization();
+        DetachedFromVisualTree += (_, _) => UnsubscribeLocalization();
+    }
+
+    private void SubscribeLocalization()
+    {
+        if (_localizationSubscribed) return;
+
+        _localizationSubscribed = true;
+        LocalizationService.Changed += OnLanguageChanged;
+    }
+
+    private void UnsubscribeLocalization()
+    {
+        if (!_localizationSubscribed) return;
+
+        _localizationSubscribed = false;
+        LocalizationService.Changed -= OnLanguageChanged;
+    }
+
+    private void RefreshLanguageBox()
+    {
+        _loadingLanguage = true;
+        try
+        {
+            var codes = _languageCodes;
+            var names = new List<String>(codes.Count);
+            foreach (var code in codes)
+            {
+                names.Add(code == LocalizationService.Auto
+                    ? LocalizationService.Format("Follow system ({0})", LocalizationService.Name(LocalizationService.AutoLanguage))
+                    : $"{LocalizationService.Name(code)}（{code}）");
+            }
+
+            LanguageBox.ItemsSource = names;
+            var index = codes.IndexOf(LocalizationService.Preference);
+            LanguageBox.SelectedIndex = index >= 0 ? index : 0;
+        }
+        finally
+        {
+            _loadingLanguage = false;
+        }
+    }
+
+    private void OnLanguageSelectionChanged(Object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingLanguage) return;
+
+        var index = LanguageBox.SelectedIndex;
+        if (index < 0 || index >= _languageCodes.Count) return;
+
+        var language = _languageCodes[index];
+        if (language != LocalizationService.Preference)
+        {
+            if (!LocalizationService.Apply(language)) RefreshLanguageBox();
+            return;
+        }
+
+        RefreshTexts();
+    }
+
+    private void OnLanguageChanged(String language)
+    {
+        if (!LanguageBox.Dispatcher.CheckAccess())
+        {
+            LanguageBox.Dispatcher.Post(() => OnLanguageChanged(language));
+            return;
+        }
+
+        RefreshLanguageBox();
+        RefreshTexts();
+        RefreshCredentials();
+        RefreshQuickTools();
+        RefreshShellPreference();
     }
 
     private void RefreshCredentials()
     {
         var keys = CredentialStore.Instance.Keys;
         CredentialText.Text = keys.Count == 0
-            ? "暂无凭据"
-            : $"{keys.Count} 项：{String.Join("、", keys)}";
+            ? LocalizationService.T("No credentials")
+            : LocalizationService.Format("{0} items: {1}", keys.Count, String.Join(", ", keys));
     }
 
     private void RefreshShellPreference()
@@ -107,8 +161,8 @@ public partial class SettingsToolView : UserControl
             FloatOnTopBox.IsChecked = preference.FloatOnTop;
             HotkeyBox.Text = preference.Hotkey;
             ShellHintText.Text = preference.CloseToTray
-                ? "当前：关闭后仍在托盘运行，从托盘菜单退出"
-                : "当前：关闭即退出程序";
+                ? LocalizationService.T("Current: stays in tray after closing; exit from tray menu")
+                : LocalizationService.T("Current: exits when closed");
         }
         finally
         {
@@ -136,7 +190,7 @@ public partial class SettingsToolView : UserControl
         // 热键文本非法时不落盘，保留旧值并提示，避免下次启动静默失效
         if (!ShellPreferenceStore.TrySave(preference, HotkeyBox.Text, out var error))
         {
-            ShellHintText.Text = $"热键格式无效：{error}";
+            ShellHintText.Text = LocalizationService.Format("Invalid hotkey: {0}", error);
         }
     }
 
@@ -145,14 +199,14 @@ public partial class SettingsToolView : UserControl
         if (_loadingShell) return;
 
         SaveCurrentShellPreference();
-        ShellHintText.Text = "热键已保存，重启应用后生效";
+        ShellHintText.Text = LocalizationService.T("Hotkey saved; restart the app to apply");
     }
 
     private void RefreshQuickTools()
     {
         var keys = QuickToolsStore.Load();
         QuickBox.Text = String.Join(',', keys);
-        QuickText.Text = $"当前 {keys.Count} 个";
+        QuickText.Text = LocalizationService.Format("Quick access: {0} tools", keys.Count);
     }
 
     private void SaveQuickTools()
@@ -163,7 +217,7 @@ public partial class SettingsToolView : UserControl
         {
             QuickToolsStore.Reset();
             RefreshQuickTools();
-            QuickText.Text = "已恢复默认";
+            QuickText.Text = LocalizationService.T("Defaults restored");
             return;
         }
 
@@ -171,7 +225,7 @@ public partial class SettingsToolView : UserControl
 
         // 先刷新列表再写提示，否则"已保存"会被 Refresh 的"当前 N 个"覆盖
         RefreshQuickTools();
-        QuickText.Text = $"已保存 {saved.Count} 个";
+        QuickText.Text = LocalizationService.Format("Saved {0} tools", saved.Count);
     }
 
     private void SwitchTheme(String mode)
@@ -183,7 +237,7 @@ public partial class SettingsToolView : UserControl
     private async Task CheckUpdateAsync()
     {
         CheckUpdateButton.IsEnabled = false;
-        UpdateText.Text = "正在检查…";
+        UpdateText.Text = LocalizationService.T("Checking…");
         OpenDownloadButton.IsVisible = false;
         UpdateNoteText.IsVisible = false;
 
@@ -194,18 +248,18 @@ public partial class SettingsToolView : UserControl
 
             if (manifest == null)
             {
-                UpdateText.Text = "检查失败（网络不可用或清单不可达），不影响继续使用";
+                UpdateText.Text = LocalizationService.T("Update check failed (network unavailable or manifest unreachable); the app remains usable");
                 return;
             }
 
-            var current = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "";
+            var current = AppInfo.Version;
             if (!UpdateChecker.IsNewer(current, manifest.Version))
             {
-                UpdateText.Text = $"已是最新版本（{current}）";
+                UpdateText.Text = LocalizationService.Format("Already up to date ({0})", current);
                 return;
             }
 
-            UpdateText.Text = $"发现新版本 {manifest.Version}";
+            UpdateText.Text = LocalizationService.Format("New version available: {0}", manifest.Version);
             if (!manifest.Notes.IsNullOrEmpty())
             {
                 UpdateNoteText.Text = manifest.Notes;
@@ -225,18 +279,18 @@ public partial class SettingsToolView : UserControl
         var url = _update?.Url;
         if (url.IsNullOrEmpty())
         {
-            UpdateText.Text = "当前没有可下载的更新包";
+            UpdateText.Text = LocalizationService.T("No update package is available for download");
             return;
         }
 
         DownloadButton.IsEnabled = false;
         RunInstallerButton.IsVisible = false;
-        UpdateText.Text = "正在下载安装包…";
+        UpdateText.Text = LocalizationService.T("Downloading installer…");
         try
         {
             var path = await UpdateChecker.DownloadAsync(url!);
             _downloadedPath = path;
-            UpdateText.Text = "已下载：" + path;
+            UpdateText.Text = LocalizationService.Format("Downloaded: {0}", path);
 
             // 只有 exe / msi 才提供直接运行入口，压缩包仍走「打开目录」
             RunInstallerButton.IsVisible = UpdateChecker.IsInstallerFile(path);
@@ -244,7 +298,7 @@ public partial class SettingsToolView : UserControl
         }
         catch (Exception ex)
         {
-            UpdateText.Text = "下载失败：" + ex.Message + "（可点「打开下载页」手动下载）";
+            UpdateText.Text = LocalizationService.Format("Download failed: {0} (use Open download page to download manually)", ex.Message);
         }
         finally
         {
@@ -257,18 +311,18 @@ public partial class SettingsToolView : UserControl
         var path = _downloadedPath;
         if (path.IsNullOrEmpty() || !UpdateChecker.IsInstallerFile(path))
         {
-            UpdateText.Text = "安装包不存在，请重新下载";
+            UpdateText.Text = LocalizationService.T("Installer not found; please download again");
             return;
         }
 
         try
         {
             Process.Start(new ProcessStartInfo(path!) { UseShellExecute = true });
-            UpdateText.Text = "已启动安装包，请按提示完成安装";
+            UpdateText.Text = LocalizationService.T("Installer started; follow the prompts to finish");
         }
         catch (Exception ex)
         {
-            UpdateText.Text = "启动安装包失败：" + ex.Message + "（可到下载目录手动运行）";
+            UpdateText.Text = LocalizationService.Format("Failed to start installer: {0} (run it manually from the download folder)", ex.Message);
         }
     }
 
@@ -290,13 +344,27 @@ public partial class SettingsToolView : UserControl
     private void RefreshTexts()
     {
         ThemeText.Text = ThemeService.Label;
-        LanguageText.Text = LocalizationService.LanguageName;
+        LanguageText.Text = LocalizationService.PreferenceName;
 
         switch (ThemeService.Mode)
         {
             case "light": ThemeLightButton.Classes.Set("primary", true); ThemeAutoButton.Classes.Set("primary", false); ThemeDarkButton.Classes.Set("primary", false); break;
             case "dark": ThemeDarkButton.Classes.Set("primary", true); ThemeAutoButton.Classes.Set("primary", false); ThemeLightButton.Classes.Set("primary", false); break;
             default: ThemeAutoButton.Classes.Set("primary", true); ThemeLightButton.Classes.Set("primary", false); ThemeDarkButton.Classes.Set("primary", false); break;
+        }
+
+        PathText.Text = LocalizationService.Format("Config: {0}", AppPaths.ConfigDirectory) + Environment.NewLine
+            + LocalizationService.Format("Logs: {0}", AppPaths.LogDirectory) + Environment.NewLine
+            + LocalizationService.Format("Cache: {0}", AppPaths.CacheDirectory);
+
+        var version = AppInfo.Version;
+        VersionText.Text = LocalizationService.Format("Version: {0} · {1}", version, RuntimeInformation.OSDescription);
+
+        if (_update != null)
+        {
+            UpdateText.Text = UpdateChecker.IsNewer(AppInfo.Version, _update.Version)
+                ? LocalizationService.Format("New version available: {0}", _update.Version)
+                : LocalizationService.Format("Already up to date ({0})", AppInfo.Version);
         }
     }
 

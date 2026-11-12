@@ -141,20 +141,84 @@ public class SettingsToolViewTests
     }
 
     [Fact]
-    [DisplayName("语言下拉包含 11 种语言且默认停在当前语言")]
+    [DisplayName("语言下拉包含 Auto 与 11 种语言且默认停在跟随系统")]
     public async Task LanguageBox_HasAllLanguages()
     {
-        await UiSession.Run(() =>
+        var temp = Path.Combine(Path.GetTempPath(), "xcoder-uilang-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        var oldPath = LocalizationService.FilePath;
+        var oldPreference = LocalizationService.Preference;
+        LocalizationService.FilePath = Path.Combine(temp, "ui.lang");
+
+        try
         {
-            var view = new SettingsToolView();
+            await UiSession.Run(() =>
+            {
+                LocalizationService.Apply(LocalizationService.Auto, false);
 
-            var box = view.FindControl<ComboBox>("LanguageBox");
-            Assert.NotNull(box);
+                var view = new SettingsToolView();
 
-            Assert.Equal(LocalizationService.Languages.Count, box!.ItemCount);
-            Assert.Equal(11, LocalizationService.Languages.Count);
-            Assert.True(box.SelectedIndex >= 0);
-        });
+                var box = view.FindControl<ComboBox>("LanguageBox");
+                Assert.NotNull(box);
+
+                Assert.Equal(LocalizationService.Languages.Count + 1, box!.ItemCount);
+                Assert.Equal(12, LocalizationService.Languages.Count + 1);
+                Assert.Equal(0, box.SelectedIndex);
+            });
+        }
+        finally
+        {
+            LocalizationService.Apply(oldPreference, false);
+            LocalizationService.FilePath = oldPath;
+            try { Directory.Delete(temp, true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    [DisplayName("选择英文后设置页文案立即切换并写入偏好")]
+    public async Task LanguageBox_SwitchEnglish_UpdatesUi()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "xcoder-uilang-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        var oldPath = LocalizationService.FilePath;
+        var oldPreference = LocalizationService.Preference;
+        LocalizationService.FilePath = Path.Combine(temp, "ui.lang");
+
+        try
+        {
+            await UiSession.Run(() =>
+            {
+                LocalizationService.Apply(LocalizationService.Auto, false);
+
+                var view = new SettingsToolView();
+                var box = view.FindControl<ComboBox>("LanguageBox");
+                var title = view.FindControl<TextBlock>("TitleText");
+                var label = view.FindControl<TextBlock>("LanguageText");
+                Assert.NotNull(box);
+                Assert.NotNull(title);
+                Assert.NotNull(label);
+
+                var index = 1;
+                for (var i = 0; i < LocalizationService.Languages.Count; i++)
+                {
+                    if (LocalizationService.Languages[i] == "en-US") { index = i + 1; break; }
+                }
+
+                box!.SelectedIndex = index;
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal("en-US", LocalizationService.Language);
+                Assert.Equal("Settings", title!.Text);
+                Assert.Equal("English", label!.Text);
+                Assert.Equal("en-US", File.ReadAllText(LocalizationService.FilePath).Trim());
+            });
+        }
+        finally
+        {
+            LocalizationService.Apply(oldPreference, false);
+            LocalizationService.FilePath = oldPath;
+            try { Directory.Delete(temp, true); } catch (IOException) { }
+        }
     }
 
     [Fact]

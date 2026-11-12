@@ -1,5 +1,6 @@
 ﻿using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -31,6 +32,9 @@ public partial class App : Application
 
             desktop.MainWindow = new ShellWindow();
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+
+            LocalizeTray();
+            LocalizationService.Changed += _ => LocalizeTray();
 
             // 重复启动时把已有窗口拎到最前
             if (Program.Single != null) Program.Single.ActivateRequested += () => Dispatcher.UIThread.Post(ShowMainWindow);
@@ -85,6 +89,27 @@ public partial class App : Application
         window.Show();
         if (window.WindowState == Avalonia.Controls.WindowState.Minimized) window.WindowState = Avalonia.Controls.WindowState.Normal;
         window.Activate();
+    }
+
+    private void LocalizeTray()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Post(LocalizeTray);
+            return;
+        }
+
+        var icons = TrayIcon.GetIcons(this);
+        if (icons == null || icons.Count == 0) return;
+
+        var icon = icons[0];
+        icon.ToolTipText = LocalizationService.T("XCoder");
+        // 菜单顺序与 App.axaml 保持一致：显示主窗口 / 设置中心 / 分隔线 / 退出
+        if (icon.Menu?.Items is not { Count: >= 4 } items) return;
+
+        if (items[0] is NativeMenuItem show) show.Header = LocalizationService.T("Show main window");
+        if (items[1] is NativeMenuItem settings) settings.Header = LocalizationService.T("Settings");
+        if (items[3] is NativeMenuItem exit) exit.Header = LocalizationService.T("Exit");
     }
 
     private void OnTrayShow(Object? sender, EventArgs e) => Dispatcher.UIThread.Post(ShowMainWindow);

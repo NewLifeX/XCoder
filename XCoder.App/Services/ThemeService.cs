@@ -16,12 +16,12 @@ public static class ThemeService
     /// <summary>当前模式：auto / light / dark</summary>
     public static String Mode { get; private set; } = "auto";
 
-    /// <summary>模式中文名</summary>
+    /// <summary>模式名称</summary>
     public static String Label => Mode switch
     {
-        "light" => "浅色",
-        "dark" => "深色",
-        _ => "跟随系统",
+        "light" => LocalizationService.T("Light"),
+        "dark" => LocalizationService.T("Dark"),
+        _ => LocalizationService.T("Follow system"),
     };
 
     /// <summary>模式变化通知</summary>

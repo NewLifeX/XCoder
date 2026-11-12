@@ -34,6 +34,12 @@ public partial class ShellWindow : Window
     {
         InitializeComponent();
 
+        // 品牌名称与版本号随程序集/SysConfig 走，避免界面写死与发布包脱节
+        Title = AppInfo.DisplayName;
+        BrandName.Text = AppInfo.DisplayName;
+        VersionText.Text = AppInfo.VersionText;
+        ToolTip.SetTip(BrandLogo, AppInfo.DisplayName);
+
         _sidebarCollapsed = ShellPreferenceStore.Load().SidebarCollapsed;
 
         KeyDown += OnWindowKeyDown;
@@ -42,6 +48,7 @@ public partial class ShellWindow : Window
         UpdateThemeUi();
         ApplyChrome();
         ThemeService.Changed += _ => UpdateThemeUi();
+        LocalizationService.Changed += OnLanguageChanged;
 
         // 托盘常驻：可在设置中心关闭（关闭后点 X 直接退出）
         Closing += (_, e) =>
@@ -51,8 +58,10 @@ public partial class ShellWindow : Window
 
             e.Cancel = true;
             Hide();
-            SetStatus("已最小化到托盘", "从托盘菜单可以退出");
+            SetStatus(LocalizationService.T("Minimized to tray"), LocalizationService.T("Exit from the tray menu"));
         };
+
+        Closed += (_, _) => LocalizationService.Changed -= OnLanguageChanged;
 
         // 主题资源需在窗口挂载后才能解析，工作台内容延迟到 Opened 构建
         Opened += (_, _) =>
@@ -61,7 +70,7 @@ public partial class ShellWindow : Window
             _initialized = true;
             BuildHome();
             UpdateOpenPanel();
-            ShowHome("工作台", $"全部工具 · {ToolRegistry.Tools.Count} 个");
+            ShowHome(LocalizationService.T("Workbench"), LocalizationService.Format("All tools · {0}", ToolRegistry.Tools.Count));
 
             // 冒烟：dotnet run -- --smoke-open 打开数据建模，验证标签宿主
             var args = Environment.GetCommandLineArgs();
@@ -84,7 +93,7 @@ public partial class ShellWindow : Window
             var count = ToolRegistry.GetByCategory(category.Key).Count;
             var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             panel.Children.Add(new TextBlock { Text = category.Icon, FontSize = 14 });
-            panel.Children.Add(new TextBlock { Text = category.Title, VerticalAlignment = VerticalAlignment.Center });
+            panel.Children.Add(new TextBlock { Text = category.DisplayTitle, VerticalAlignment = VerticalAlignment.Center });
             panel.Children.Add(new TextBlock
             {
                 Text = count.ToString(),
@@ -102,11 +111,73 @@ public partial class ShellWindow : Window
 
             // 折叠态图标轨：只留分类图标，靠悬停提示补全语义
             var rail = new Button { Content = category.Icon, Classes = { "rail" } };
-            ToolTip.SetTip(rail, category.Title);
+            ToolTip.SetTip(rail, category.DisplayTitle);
             rail.Click += (_, _) => SelectCategory(category.Key);
             _railCategoryButtons[category.Key] = rail;
             RailCategoryPanel.Children.Add(rail);
         }
+    }
+
+    private void OnLanguageChanged(String language)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Post(() => OnLanguageChanged(language));
+            return;
+        }
+
+        _categoryButtons.Clear();
+        _railCategoryButtons.Clear();
+        CategoryPanel.Children.Clear();
+        RailCategoryPanel.Children.Clear();
+        BuildCategories();
+        UpdateNav();
+
+        RefreshLocalizedText();
+    }
+
+    /// <summary>语言切换后刷新当前视图的标题、状态与工作台卡片</summary>
+    private void RefreshLocalizedText()
+    {
+        Title = _active != null ? AppInfo.DisplayName + " · " + _active.Descriptor.DisplayTitle : AppInfo.DisplayName;
+        VersionText.Text = AppInfo.VersionText;
+
+        if (_active != null && WorkspacePanel.IsVisible)
+        {
+            PageTitle.Text = _active.Descriptor.DisplayTitle;
+            PageSub.Text = LocalizationService.T("Workspace · Single-instance tabs");
+            SetStatus(_active.Descriptor.DisplayTitle, LocalizationService.T("Opened · Session kept"));
+        }
+        else if (!_keyword.IsNullOrEmpty())
+        {
+            PageTitle.Text = LocalizationService.T("Search");
+            PageSub.Text = LocalizationService.Format("Keyword “{0}”", _keyword);
+            SetStatus(LocalizationService.T("Workbench"), LocalizationService.Format("Ready · {0} tools available", ToolRegistry.Tools.Count));
+        }
+        else if (_view == "all")
+        {
+            PageTitle.Text = LocalizationService.T("All Tools");
+            PageSub.Text = LocalizationService.Format("{0} tools · Browse by category or search", ToolRegistry.Tools.Count);
+            SetStatus(LocalizationService.T("Workbench"), LocalizationService.Format("Ready · {0} tools available", ToolRegistry.Tools.Count));
+        }
+        else if (!_category.IsNullOrEmpty())
+        {
+            PageTitle.Text = CategoryName(_category);
+            PageSub.Text = LocalizationService.Format("{0} tools · Browse by category", ToolRegistry.GetByCategory(_category).Count);
+            SetStatus(LocalizationService.T("Workbench"), LocalizationService.Format("Ready · {0} tools available", ToolRegistry.Tools.Count));
+        }
+        else
+        {
+            PageTitle.Text = LocalizationService.T("Workbench");
+            PageSub.Text = LocalizationService.Format("All tools · {0}", ToolRegistry.Tools.Count);
+            SetStatus(LocalizationService.T("Workbench"), LocalizationService.Format("Ready · {0} tools available", ToolRegistry.Tools.Count));
+        }
+
+        BuildHome();
+        BuildTabs();
+        UpdateOpenPanel();
+        UpdateThemeUi();
+        ApplyChrome();
     }
 
     private void SelectCategory(String key)
@@ -117,7 +188,7 @@ public partial class ShellWindow : Window
         SearchBox.Text = "";
 
         // 分类导航在工作区也应回到工作台，否则点击后界面没有任何变化
-        ShowHome(CategoryName(key), $"{ToolRegistry.GetByCategory(key).Count} 个工具 · 按分类浏览");
+        ShowHome(CategoryName(key), LocalizationService.Format("{0} tools · Browse by category", ToolRegistry.GetByCategory(key).Count));
         BuildHome();
         UpdateNav();
     }
@@ -148,7 +219,7 @@ public partial class ShellWindow : Window
         _category = "";
         _keyword = "";
         SearchBox.Text = "";
-        ShowHome("工作台", $"全部工具 · {ToolRegistry.Tools.Count} 个");
+        ShowHome(LocalizationService.T("Workbench"), LocalizationService.Format("All tools · {0}", ToolRegistry.Tools.Count));
         BuildHome();
         UpdateNav();
     }
@@ -159,7 +230,7 @@ public partial class ShellWindow : Window
         _category = "";
         _keyword = "";
         SearchBox.Text = "";
-        ShowHome("全部工具", $"{ToolRegistry.Tools.Count} 个工具 · 按分类浏览或直接搜索");
+        ShowHome(LocalizationService.T("All Tools"), LocalizationService.Format("{0} tools · Browse by category or search", ToolRegistry.Tools.Count));
         BuildHome();
         UpdateNav();
     }
@@ -175,7 +246,7 @@ public partial class ShellWindow : Window
         HomeScroll.IsVisible = true;
         PageTitle.Text = title;
         PageSub.Text = sub;
-        SetStatus("工作台", $"就绪 · {ToolRegistry.Tools.Count} 个工具可用");
+        SetStatus(LocalizationService.T("Workbench"), LocalizationService.Format("Ready · {0} tools available", ToolRegistry.Tools.Count));
         ApplyChrome();
     }
 
@@ -209,7 +280,7 @@ public partial class ShellWindow : Window
     {
         if (!_focusMode && HomeScroll.IsVisible)
         {
-            SetStatus("专注模式", "打开工具后再进入专注模式");
+            SetStatus(LocalizationService.T("Focus mode"), LocalizationService.T("Open a tool before entering focus mode"));
             return;
         }
 
@@ -232,7 +303,7 @@ public partial class ShellWindow : Window
 
         FocusButton.Classes.Set("active", _focusMode);
         FocusButton.Content = _focusMode ? "🗗" : "⛶";
-        ToolTip.SetTip(FocusButton, _focusMode ? "退出专注模式（Esc）" : "专注模式（Ctrl+Shift+F）");
+        ToolTip.SetTip(FocusButton, _focusMode ? LocalizationService.T("Exit focus mode (Esc)") : LocalizationService.T("Focus mode (Ctrl+Shift+F)"));
     }
 
     private void ToggleFullScreen()
@@ -263,21 +334,21 @@ public partial class ShellWindow : Window
 
         if (!isBrowse)
         {
-            HomePanel.Children.Add(BuildSection("快捷入口", "可自定义 · 最多 8 个", QuickTools(), true));
+            HomePanel.Children.Add(BuildSection(LocalizationService.T("Quick Access"), LocalizationService.T("Customizable · Up to 8"), QuickTools(), true));
 
             // 最近使用只占一行，避免把分类货架推到首屏之外；快捷入口保持在前，布局更稳定
             var recents = RecentTools();
-            if (recents.Count > 0) HomePanel.Children.Add(BuildSection("最近使用", "按打开顺序 · 最多 4 个", recents.Take(4).ToList(), true));
+            if (recents.Count > 0) HomePanel.Children.Add(BuildSection(LocalizationService.T("Recent"), LocalizationService.T("Sorted by open order · Up to 4"), recents.Take(4).ToList(), true));
 
             foreach (var category in ToolRegistry.Categories)
             {
-                HomePanel.Children.Add(BuildSection(category.Title, $"{ToolRegistry.GetByCategory(category.Key).Count} 个工具", ToolRegistry.GetByCategory(category.Key), false));
+                HomePanel.Children.Add(BuildSection(category.DisplayTitle, LocalizationService.Format("{0} tools", ToolRegistry.GetByCategory(category.Key).Count), ToolRegistry.GetByCategory(category.Key), false));
             }
         }
         else
         {
-            var title = _keyword.IsNullOrEmpty() ? "全部工具" : $"搜索 “{_keyword}”";
-            HomePanel.Children.Add(BuildSection(title, $"{tools.Count} 个结果", tools, _category.IsNullOrEmpty()));
+            var title = _keyword.IsNullOrEmpty() ? LocalizationService.T("All Tools") : LocalizationService.Format("Search “{0}”", _keyword);
+            HomePanel.Children.Add(BuildSection(title, LocalizationService.Format("{0} results", tools.Count), tools, _category.IsNullOrEmpty()));
             if (tools.Count == 0) HomePanel.Children.Add(BuildEmpty());
         }
     }
@@ -317,14 +388,14 @@ public partial class ShellWindow : Window
         };
         text.Children.Add(new TextBlock
         {
-            Text = "开发者工具，一个入口就够了",
+            Text = LocalizationService.T("One entry point for developer tools"),
             FontSize = 22,
             FontWeight = FontWeight.Bold,
             Foreground = Brushes.White,
         });
         text.Children.Add(new TextBlock
         {
-            Text = "数据建模、网络协议、工业设备与效率小工具，" + ToolRegistry.Tools.Count + " 个工具开箱即用。",
+            Text = LocalizationService.Format("Data modeling, network protocols, industrial devices and productivity utilities — {0} tools ready to use.", ToolRegistry.Tools.Count),
             FontSize = 12,
             Opacity = 0.84,
             MaxWidth = 560,
@@ -334,14 +405,14 @@ public partial class ShellWindow : Window
         });
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
-        var browse = new Button { Content = "🗂  浏览全部工具", Classes = { "secondary" } };
+        var browse = new Button { Content = LocalizationService.T("🗂  Browse all tools"), Classes = { "secondary" } };
         browse.Click += (_, _) =>
         {
             _view = "all";
             BuildHome();
             UpdateNav();
         };
-        var palette = new Button { Content = "⌘  命令面板  Ctrl K", Classes = { "ghost" }, Foreground = Brushes.White };
+        var palette = new Button { Content = LocalizationService.T("⌘  Command palette  Ctrl K"), Classes = { "ghost" }, Foreground = Brushes.White };
         palette.Click += (_, _) => OpenPalette();
         actions.Children.Add(browse);
         actions.Children.Add(palette);
@@ -354,7 +425,7 @@ public partial class ShellWindow : Window
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        foreach (var item in new (String Value, String Key)[] { (ToolRegistry.Tools.Count.ToString(), "工具"), (ToolRegistry.Categories.Count.ToString(), "分类"), ("3", "平台"), (LocalizationService.Languages.Count.ToString(), "语言") })
+        foreach (var item in new (String Value, String Key)[] { (ToolRegistry.Tools.Count.ToString(), LocalizationService.T("Tools")), (ToolRegistry.Categories.Count.ToString(), LocalizationService.T("Categories")), ("3", LocalizationService.T("Platforms")), (LocalizationService.Languages.Count.ToString(), LocalizationService.T("Languages")) })
         {
             var box = new Border
             {
@@ -469,7 +540,7 @@ public partial class ShellWindow : Window
 
         var title = new TextBlock
         {
-            Text = tool.Title,
+            Text = tool.DisplayTitle,
             Classes = { "cardTitle" },
             FontSize = 13,
             Margin = new Thickness(8, 0, 0, 0),
@@ -494,7 +565,7 @@ public partial class ShellWindow : Window
 
         var chips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Bottom };
         if (showCategory) chips.Children.Add(BuildChip(CategoryName(tool.Category), false));
-        if (!migrated) chips.Children.Add(BuildChip("待迁移", true));
+        if (!migrated) chips.Children.Add(BuildChip(LocalizationService.T("Coming soon"), true));
         if (chips.Children.Count > 0)
         {
             Grid.SetRow(chips, 2);
@@ -503,7 +574,7 @@ public partial class ShellWindow : Window
 
         card.Child = layout;
         if (migrated) card.PointerPressed += (_, _) => OpenTool(tool);
-        else card.PointerPressed += (_, _) => SetStatus(tool.Title, "尚未迁移，详见 Doc/功能清单.md");
+        else card.PointerPressed += (_, _) => SetStatus(tool.DisplayTitle, LocalizationService.T("Not migrated yet; see Doc/功能清单.md"));
 
         return card;
     }
@@ -522,14 +593,14 @@ public partial class ShellWindow : Window
         var stack = new StackPanel { Spacing = 8, Margin = new Thickness(0, 40, 0, 0) };
         stack.Children.Add(new TextBlock
         {
-            Text = "没有找到匹配的工具",
+            Text = LocalizationService.T("No matching tools"),
             FontSize = 16,
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
         });
         stack.Children.Add(new TextBlock
         {
-            Text = "换个关键字试试，或按 Ctrl+K 用命令面板直接搜索。",
+            Text = LocalizationService.T("Try another keyword, or press Ctrl+K to search in the command palette."),
             Classes = { "dim" },
             HorizontalAlignment = HorizontalAlignment.Center,
         });
@@ -540,7 +611,7 @@ public partial class ShellWindow : Window
     {
         foreach (var item in ToolRegistry.Categories)
         {
-            if (item.Key == key) return item.Title;
+            if (item.Key == key) return item.DisplayTitle;
         }
 
         return key;
@@ -560,7 +631,7 @@ public partial class ShellWindow : Window
     {
         if (tool.ViewType == null)
         {
-            SetStatus(tool.Title, "尚未迁移，详见 Doc/功能清单.md");
+            SetStatus(tool.DisplayTitle, LocalizationService.T("Not migrated yet; see Doc/功能清单.md"));
             return;
         }
 
@@ -570,7 +641,7 @@ public partial class ShellWindow : Window
             if (existing.FloatingWindow != null)
             {
                 existing.FloatingWindow.Activate();
-                SetStatus(tool.Title, "已在浮动窗口中");
+                SetStatus(tool.DisplayTitle, LocalizationService.T("Already in a floating window"));
                 return;
             }
 
@@ -586,7 +657,7 @@ public partial class ShellWindow : Window
         catch (Exception ex)
         {
             XTrace.WriteException(ex);
-            SetStatus(tool.Title, "打开失败：" + ex.Message);
+            SetStatus(tool.DisplayTitle, LocalizationService.Format("Failed to open: {0}", ex.Message));
             return;
         }
 
@@ -602,7 +673,7 @@ public partial class ShellWindow : Window
 
         if (instance is not Window source)
         {
-            SetStatus(tool.Title, "工具类型不支持：" + tool.ViewType.FullName);
+            SetStatus(tool.DisplayTitle, LocalizationService.Format("Unsupported tool type: {0}", tool.ViewType.FullName));
             return;
         }
 
@@ -629,7 +700,7 @@ public partial class ShellWindow : Window
         catch (Exception ex)
         {
             XTrace.WriteException(ex);
-            SetStatus(tool.Title, "打开失败：" + ex.Message);
+            SetStatus(tool.DisplayTitle, LocalizationService.Format("Failed to open: {0}", ex.Message));
             try { source?.Close(); } catch { }
             return;
         }
@@ -640,12 +711,12 @@ public partial class ShellWindow : Window
             try
             {
                 source?.Show(this);
-                SetStatus(tool.Title, "已打开为独立窗口");
+                SetStatus(tool.DisplayTitle, LocalizationService.T("Opened in a separate window"));
             }
             catch (Exception ex)
             {
                 XTrace.WriteException(ex);
-                SetStatus(tool.Title, "打开失败：" + ex.Message);
+                SetStatus(tool.DisplayTitle, LocalizationService.Format("Failed to open: {0}", ex.Message));
             }
             return;
         }
@@ -661,12 +732,12 @@ public partial class ShellWindow : Window
         _active = session;
         ToolContent.Content = session.View;
         ShowWorkspace();
-        Title = "码神工具 · " + session.Descriptor.Title;
-        PageTitle.Text = session.Descriptor.Title;
-        PageSub.Text = "工作区 · 单实例标签";
+        Title = AppInfo.DisplayName + " · " + session.Descriptor.DisplayTitle;
+        PageTitle.Text = session.Descriptor.DisplayTitle;
+        PageSub.Text = LocalizationService.T("Workspace · Single-instance tabs");
         BuildTabs();
         UpdateOpenPanel();
-        SetStatus(session.Descriptor.Title, "已打开 · 会话保持");
+        SetStatus(session.Descriptor.DisplayTitle, LocalizationService.T("Opened · Session kept"));
     }
 
     private void CloseSession(ToolSession session)
@@ -690,7 +761,7 @@ public partial class ShellWindow : Window
             else
             {
                 _active = null;
-                ShowHome("工作台", $"全部工具 · {ToolRegistry.Tools.Count} 个");
+                ShowHome(LocalizationService.T("Workbench"), LocalizationService.Format("All tools · {0}", ToolRegistry.Tools.Count));
                 BuildHome();
                 UpdateNav();
             }
@@ -710,7 +781,7 @@ public partial class ShellWindow : Window
         {
             var button = new Button
             {
-                Content = session.Descriptor.Icon + "  " + session.Descriptor.Title,
+                Content = session.Descriptor.Icon + "  " + session.Descriptor.DisplayTitle,
                 Classes = { "tab" },
             };
             if (session == _active) button.Classes.Add("active");
@@ -733,7 +804,7 @@ public partial class ShellWindow : Window
         {
             var pop = new Button
             {
-                Content = "⧉ 弹出为浮动窗口",
+                Content = LocalizationService.T("⧉ Pop out as floating window"),
                 Classes = { "ghost" },
                 FontSize = 11,
                 Margin = new Thickness(8, 0, 0, 0),
@@ -746,13 +817,13 @@ public partial class ShellWindow : Window
     private void UpdateOpenPanel()
     {
         OpenPanel.Children.Clear();
-        OpenHeader.Text = _sessions.Count > 0 ? $"已打开工具 · {_sessions.Count}" : "已打开工具";
+        OpenHeader.Text = _sessions.Count > 0 ? LocalizationService.Format("Open Tools · {0}", _sessions.Count) : LocalizationService.T("Open Tools");
 
         if (_sessions.Count == 0)
         {
             OpenPanel.Children.Add(new TextBlock
             {
-                Text = "暂无打开的工具",
+                Text = LocalizationService.T("No open tools"),
                 Classes = { "dim" },
                 Margin = new Thickness(10, 4),
             });
@@ -761,7 +832,7 @@ public partial class ShellWindow : Window
 
         foreach (var session in _sessions)
         {
-            var text = session.Descriptor.Icon + "  " + session.Descriptor.Title;
+            var text = session.Descriptor.Icon + "  " + session.Descriptor.DisplayTitle;
             if (session.FloatingWindow != null) text += "  ⧉";
 
             var button = new Button { Content = text, Classes = { "nav" }, FontSize = 12 };
@@ -796,7 +867,7 @@ public partial class ShellWindow : Window
         win.Show(this);
 
         BuildTabs();
-        SetStatus(session.Descriptor.Title, "已弹出为浮动窗口 · 会话保持");
+        SetStatus(session.Descriptor.DisplayTitle, LocalizationService.T("Popped out · Session kept"));
     }
 
     private void ReturnToTab(ToolSession session)
@@ -831,7 +902,7 @@ public partial class ShellWindow : Window
 
         _view = "home";
         _category = "";
-        ShowHome("搜索", $"关键字 “{_keyword}”");
+        ShowHome(LocalizationService.T("Search"), LocalizationService.Format("Keyword “{0}”", _keyword));
         BuildHome();
         UpdateNav();
     }
@@ -908,7 +979,7 @@ public partial class ShellWindow : Window
         };
         ThemeButton.Content = icon;
         WorkspaceThemeButton.Content = icon;
-        StatusRight.Text = $"{ToolRegistry.Tools.Count} 个工具 · 主题：{ThemeService.Label}";
+        StatusRight.Text = LocalizationService.Format("{0} tools · Theme: {1}", ToolRegistry.Tools.Count, ThemeService.Label);
     }
 
     private void SetStatus(String name, String text)
