@@ -392,6 +392,7 @@ public sealed class DiskScanner : IDisposable
 
         foreach (var child in children)
         {
+            if (child.IsComplete) continue;
             if (cache.TryGet(child.FullPath, out var entry))
                 child.ApplyCacheHint(entry.Size, entry.FileCount, entry.DirCount, entry.Categories);
         }

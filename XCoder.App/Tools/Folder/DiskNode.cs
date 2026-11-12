@@ -119,10 +119,10 @@ public sealed class DiskNode
     }
 
     /// <summary>展示用文件数：复核期间取缓存值与实时值的较大者</summary>
-    public Int64 DisplayFileCount => HasCache && CachedFileCount > FileCount ? CachedFileCount : FileCount;
+    public Int64 DisplayFileCount => !IsComplete && HasCache && CachedFileCount > FileCount ? CachedFileCount : FileCount;
 
     /// <summary>展示用子目录数：复核期间取缓存值与实时值的较大者</summary>
-    public Int64 DisplayDirCount => HasCache && CachedDirCount > DirCount ? CachedDirCount : DirCount;
+    public Int64 DisplayDirCount => !IsComplete && HasCache && CachedDirCount > DirCount ? CachedDirCount : DirCount;
 
     /// <summary>子目录</summary>
     public IReadOnlyList<DiskNode> Children => Volatile.Read(ref _children) ?? [];
@@ -292,7 +292,7 @@ public sealed class DiskNode
     public Int64[] GetDisplayCategorySizes()
     {
         var real = GetCategorySizes();
-        if (HasCache && CachedSize > Size)
+        if (HasCache && !IsComplete && CachedSize > Size)
         {
             // 复核尚未达到上次总量时，缓存分类更接近整体构成
             var cached = GetCachedCategorySizes();
@@ -307,7 +307,7 @@ public sealed class DiskNode
             if (real[i] > 0) return real;
         }
 
-        return HasCache ? GetCachedCategorySizes() : real;
+        return HasCache && !IsComplete ? GetCachedCategorySizes() : real;
     }
 
     /// <summary>读取各类别字节数快照</summary>
