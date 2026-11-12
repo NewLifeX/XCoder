@@ -75,7 +75,7 @@ public static class TextLogExporter
             Title = title,
             SuggestedFileName = suggestedName,
             DefaultExtension = "txt",
-            FileTypeChoices = [new FilePickerFileType("文本") { Patterns = ["*.txt", "*.log"] }],
+            FileTypeChoices = [new FilePickerFileType(LocalizationService.T("Text files")) { Patterns = ["*.txt", "*.log"] }],
         });
         if (file == null) return null;
 

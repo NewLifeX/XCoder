@@ -97,7 +97,7 @@
 
         <!-- 状态 -->
         <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2">
-            <TextBlock Text="{Binding Status}"/>
+            <TextBlock Text="{Binding Status, Converter={x:Static loc:LocalizedTextConverter.Instance}}"/>
         </Border>
     </Grid>
 </Window>

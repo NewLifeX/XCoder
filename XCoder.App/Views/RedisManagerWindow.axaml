@@ -124,7 +124,7 @@
             </Border>
 
             <Border Grid.Row="4" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2">
-                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Status, Converter={x:Static loc:LocalizedTextConverter.Instance}}" TextWrapping="Wrap"/>
             </Border>
         </Grid>
     </Grid>

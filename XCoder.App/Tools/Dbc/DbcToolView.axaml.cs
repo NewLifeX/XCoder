@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Dbc;
 
@@ -33,7 +34,7 @@ public partial class DbcToolView : UserControl
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "选择 DBC 文件",
+            Title = LocalizationService.T("Select DBC file"),
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("DBC") { Patterns = ["*.dbc"] }],
         });
@@ -51,16 +52,16 @@ public partial class DbcToolView : UserControl
             var path = PathBox.Text?.Trim();
             if (String.IsNullOrEmpty(path))
             {
-                SetStatus("请选择 DBC 文件", true);
+                SetStatus(LocalizationService.T("Please select a DBC file"), true);
                 return;
             }
 
             _messages = DbcParser.Parse(File.ReadAllText(path));
             MessageList.ItemsSource = _messages
-                .Select(e => $"0x{e.Id:X3}  {e.Name}  ({e.Dlc} 字节)")
+                .Select(e => LocalizationService.Format("0x{0:X3}  {1}  ({2} bytes)", e.Id, e.Name, e.Dlc))
                 .ToList();
 
-            SetStatus($"解析完成：{_messages.Count} 个报文", false);
+            SetStatus(LocalizationService.Format("Parsing complete: {0} messages", _messages.Count), false);
             MessageList.SelectedIndex = _messages.Count > 0 ? 0 : -1;
         }
         catch (Exception ex)
@@ -68,7 +69,7 @@ public partial class DbcToolView : UserControl
             _messages = [];
             MessageList.ItemsSource = null;
             SignalBox.Text = "";
-            SetStatus("解析失败：" + ex.Message, true);
+            SetStatus(LocalizationService.T("Parsing failed:") + " " + ex.Message, true);
         }
     }
 
@@ -81,18 +82,27 @@ public partial class DbcToolView : UserControl
         var message = Selected;
         if (message == null)
         {
-            MessageTitle.Text = "选择左侧报文查看信号";
+            MessageTitle.Text = LocalizationService.T("Select a message on the left to view signals");
             SignalBox.Text = "";
             return;
         }
 
-        MessageTitle.Text = $"0x{message.Id:X3} {message.Name} · {message.Dlc} 字节 · 发送 {message.Sender} · {message.Signals.Count} 个信号";
+        MessageTitle.Text = LocalizationService.Format("0x{0:X3} {1} · {2} bytes · sender {3} · {4} signals", message.Id, message.Name, message.Dlc, message.Sender, message.Signals.Count);
 
         var sb = new StringBuilder();
-        sb.AppendLine("信号\t起始\t长度\t字节序\t类型\t系数\t偏移\t范围\t单位");
+        sb.AppendLine(String.Join("\t",
+            LocalizationService.T("Signal"),
+            LocalizationService.T("Start"),
+            LocalizationService.T("Length"),
+            LocalizationService.T("Byte order"),
+            LocalizationService.T("Type"),
+            LocalizationService.T("Factor"),
+            LocalizationService.T("Offset"),
+            LocalizationService.T("Range"),
+            LocalizationService.T("Unit")));
         foreach (var signal in message.Signals)
         {
-            sb.AppendLine($"{signal.Name}\t{signal.Start}\t{signal.Length}\t{(signal.LittleEndian ? "Intel" : "Motorola")}\t{(signal.Signed ? "有符号" : "无符号")}\t{signal.Factor}\t{signal.Offset}\t[{signal.Minimum},{signal.Maximum}]\t{signal.Unit}");
+            sb.AppendLine($"{signal.Name}\t{signal.Start}\t{signal.Length}\t{(signal.LittleEndian ? "Intel" : "Motorola")}\t{(signal.Signed ? LocalizationService.T("Signed") : LocalizationService.T("Unsigned"))}\t{signal.Factor}\t{signal.Offset}\t[{signal.Minimum},{signal.Maximum}]\t{signal.Unit}");
         }
         SignalBox.Text = sb.ToString().TrimEnd();
     }
@@ -102,7 +112,7 @@ public partial class DbcToolView : UserControl
         var message = Selected;
         if (message == null)
         {
-            SetStatus("请先选择报文", true);
+            SetStatus(LocalizationService.T("Select a message first"), true);
             return;
         }
 
@@ -111,7 +121,7 @@ public partial class DbcToolView : UserControl
             var data = DbcParser.ParseHex(PayloadBox.Text ?? "");
             if (data.Length < message.Dlc)
             {
-                SetStatus($"报文数据不足 {message.Dlc} 字节", true);
+                SetStatus(LocalizationService.Format("Message data is shorter than {0} bytes", message.Dlc), true);
                 return;
             }
 
@@ -120,16 +130,16 @@ public partial class DbcToolView : UserControl
             {
                 var raw = DbcParser.DecodeRaw(signal, data);
                 var value = DbcParser.DecodePhysical(signal, data);
-                sb.AppendLine($"{signal.Name}\t原始 {raw}\t物理 {value:G6} {signal.Unit}".TrimEnd());
+                sb.AppendLine($"{signal.Name}\t{LocalizationService.T("Raw")} {raw}\t{LocalizationService.T("Physical")} {value:G6} {signal.Unit}".TrimEnd());
             }
 
             DecodeBox.Text = sb.ToString().TrimEnd();
-            SetStatus("解码完成", false);
+            SetStatus(LocalizationService.T("Decode complete"), false);
         }
         catch (Exception ex)
         {
             DecodeBox.Text = "";
-            SetStatus("解码失败：" + ex.Message, true);
+            SetStatus(LocalizationService.T("Decode failed:") + " " + ex.Message, true);
         }
     }
 

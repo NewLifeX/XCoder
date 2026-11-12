@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NewLife;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Platform;
 
@@ -44,24 +45,24 @@ public static class PlatformCapabilities
     {
         var list = new List<PlatformCapability>();
 
-        list.Add(new("serial", "串口通信", true, isLinux ? "Linux 需将用户加入 dialout 组" : ""));
+        list.Add(new("serial", LocalizationService.T("Serial communication"), true, isLinux ? LocalizationService.T("Linux requires adding the user to the dialout group") : ""));
         list.Add(new("network", "TCP/UDP/MQTT/SSH", true));
         list.Add(new("modbus", "Modbus TCP/RTU", true));
-        list.Add(new("usb", "USB 设备枚举", true, isLinux ? "读取 sysfs" : isMacOS ? "调用 system_profiler" : "读取 WMI"));
-        list.Add(new("audio", "声卡枚举与录音回放", true, isLinux ? "依赖 ALSA/PulseAudio" : isMacOS ? "依赖 CoreAudio" : ""));
-        list.Add(new("netconfig", "网卡地址配置", true, isLinux ? "依赖 NetworkManager（nmcli）" : isMacOS ? "netsh 等价命令为 networksetup" : ""));
+        list.Add(new("usb", LocalizationService.T("USB device enumeration"), true, isLinux ? LocalizationService.T("Read from sysfs") : isMacOS ? LocalizationService.T("Call system_profiler") : LocalizationService.T("Read from WMI")));
+        list.Add(new("audio", LocalizationService.T("Audio device enumeration and playback"), true, isLinux ? LocalizationService.T("Depends on ALSA/PulseAudio") : isMacOS ? LocalizationService.T("Depends on CoreAudio") : ""));
+        list.Add(new("netconfig", LocalizationService.T("NIC address configuration"), true, isLinux ? LocalizationService.T("Depends on NetworkManager (nmcli)") : isMacOS ? LocalizationService.T("netsh equivalent is networksetup") : ""));
 
         // CAN 依赖硬件与驱动：无适配层时显式说明
         if (isLinux)
-            list.Add(new("can", "CAN 总线", true, "SocketCAN 网卡自动探测，厂商通道待接"));
+            list.Add(new("can", LocalizationService.T("CAN bus"), true, LocalizationService.T("SocketCAN adapters are auto-detected; vendor channels pending")));
         else if (isWindows)
-            list.Add(new("can", "CAN 总线", true, "虚拟回环可用，ZLG/PCAN 厂商 DLL 待接"));
+            list.Add(new("can", LocalizationService.T("CAN bus"), true, LocalizationService.T("Virtual loopback available; ZLG/PCAN vendor DLLs pending")));
         else if (isMacOS)
-            list.Add(new("can", "CAN 总线", false, "macOS 需安装厂商驱动后方可使用真实通道"));
+            list.Add(new("can", LocalizationService.T("CAN bus"), false, LocalizationService.T("Vendor driver required for real channels on macOS")));
 
-        list.Add(new("credential", "凭据保存", true, isWindows ? "AES 本机绑定加密（后续接 DPAPI）" : "AES 本机绑定加密（后续接钥匙串/Secret Service）"));
-        list.Add(new("tray", "托盘常驻", true));
-        list.Add(new("single-instance", "单实例运行", true));
+        list.Add(new("credential", LocalizationService.T("Credential storage"), true, isWindows ? LocalizationService.T("AES local-bound encryption (DPAPI pending)") : LocalizationService.T("AES local-bound encryption (keychain/Secret Service pending)")));
+        list.Add(new("tray", LocalizationService.T("Tray resident"), true));
+        list.Add(new("single-instance", LocalizationService.T("Single instance"), true));
 
         return list;
     }

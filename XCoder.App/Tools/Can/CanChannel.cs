@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NewLife;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Can;
 
@@ -58,7 +59,7 @@ public interface ICanChannel : IDisposable
 public class VirtualCanChannel : ICanChannel
 {
     /// <summary>通道名称</summary>
-    public String Name => "虚拟回环";
+    public String Name => LocalizationService.T("Virtual loopback");
 
     /// <summary>是否已打开</summary>
     public Boolean IsOpen { get; private set; }
@@ -88,7 +89,7 @@ public class VirtualCanChannel : ICanChannel
     public void Send(CanFrame frame)
     {
         if (frame == null) throw new ArgumentNullException(nameof(frame));
-        if (!IsOpen) throw new InvalidOperationException("通道未打开");
+        if (!IsOpen) throw new InvalidOperationException(LocalizationService.T("Channel is not open"));
 
         SentCount++;
         Received?.Invoke(this, frame);
@@ -119,7 +120,7 @@ public static class CanChannelFactory
     /// <returns>通道清单，第一项固定为虚拟回环</returns>
     public static IReadOnlyList<CanChannelInfo> Discover()
     {
-        var list = new List<CanChannelInfo> { new("虚拟回环", "virtual") };
+        var list = new List<CanChannelInfo> { new(LocalizationService.T("Virtual loopback"), "virtual") };
 
         if (IsLinux) list.AddRange(DiscoverSocketCan());
 
@@ -137,7 +138,7 @@ public static class CanChannelFactory
         {
             "virtual" => new VirtualCanChannel(),
             "socketcan" => new SocketCanChannel(info.Name),
-            _ => throw new NotSupportedException($"当前版本尚未接入通道 {info.Name}（{info.Kind}）"),
+            _ => throw new NotSupportedException(LocalizationService.Format("This build does not support channel {0} ({1})", info.Name, info.Kind)),
         };
     }
 
@@ -176,7 +177,7 @@ public static class CanChannelFactory
         if (text.IsNullOrEmpty()) return [];
 
         var hex = text!.Replace(" ", "").Replace(",", "").Replace("-", "").Replace("0x", "", StringComparison.OrdinalIgnoreCase);
-        if (hex.Length % 2 != 0) throw new ArgumentException("数据需为偶数个十六进制字符", nameof(text));
+        if (hex.Length % 2 != 0) throw new ArgumentException(LocalizationService.T("Data must contain an even number of hexadecimal characters"), nameof(text));
 
         return Convert.FromHexString(hex);
     }
@@ -186,7 +187,7 @@ public static class CanChannelFactory
     /// <returns>帧标识</returns>
     public static UInt32 ParseId(String? text)
     {
-        if (text.IsNullOrEmpty()) throw new ArgumentException("帧标识不能为空", nameof(text));
+        if (text.IsNullOrEmpty()) throw new ArgumentException(LocalizationService.T("Frame ID cannot be empty"), nameof(text));
 
         var value = text!.Trim();
         if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) value = value[2..];

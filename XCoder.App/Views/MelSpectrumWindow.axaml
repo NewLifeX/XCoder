@@ -86,7 +86,7 @@
         </Grid>
 
         <!-- 日志 -->
-        <TextBox Classes="console" Grid.Row="3" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True"
+        <TextBox Classes="console" Grid.Row="3" Text="{Binding Log, Converter={x:Static loc:LocalizedTextConverter.Instance}}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True"
                  FontFamily="Consolas" FontSize="12" MinHeight="60" Margin="0,4"
                  BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
     </Grid>

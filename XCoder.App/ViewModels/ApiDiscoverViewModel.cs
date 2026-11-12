@@ -338,7 +338,7 @@ public partial class ApiDiscoverViewModel : ObservableObject
     /// <param name="message">消息</param>
     public void Report(String message)
     {
-        Status = message;
+        Status = LocalizationService.Translate(message);
         AppendLog(message);
     }
 

@@ -106,7 +106,7 @@
         </Border>
 
         <!-- 日志 -->
-        <TextBox Classes="console" Grid.Row="2" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True"
+        <TextBox Classes="console" Grid.Row="2" Text="{Binding Log, Converter={x:Static loc:LocalizedTextConverter.Instance}}" AcceptsReturn="True" AcceptsTab="True"
                  FontFamily="Consolas" FontSize="12" Margin="0,4"
                  BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
     </Grid>

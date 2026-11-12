@@ -25,12 +25,12 @@ public partial class PlatformToolView : UserControl
         CapabilityBox.Text = FormatCapabilities();
 
         var serial = SerialPermissionProbe.Check();
-        SerialText.Text = (serial.CanOpenSerial ? "串口：✔ " : "串口：✘ ") + serial.Reason;
+        SerialText.Text = (serial.CanOpenSerial ? LocalizationService.T("Serial: ✔") : LocalizationService.T("Serial: ✘")) + " " + serial.Reason;
         SerialText.Classes.Set("error", !serial.CanOpenSerial);
         SerialText.Classes.Set("ok", serial.CanOpenSerial);
 
         UsbButton.Click += (_, _) => _ = ListAsync("USB", DeviceProbeService.ListUsbAsync);
-        AudioButton.Click += (_, _) => _ = ListAsync("声卡", DeviceProbeService.ListAudioAsync);
+        AudioButton.Click += (_, _) => _ = ListAsync(LocalizationService.T("Audio devices"), DeviceProbeService.ListAudioAsync);
         AdapterButton.Click += (_, _) => _ = ListAdaptersAsync();
         PlanButton.Click += (_, _) => BuildPlan(false);
         DhcpButton.Click += (_, _) => BuildPlan(true);
@@ -52,23 +52,23 @@ public partial class PlatformToolView : UserControl
 
     private async Task ListAsync(String title, Func<Task<IReadOnlyList<ProbeItem>>> action)
     {
-        SetStatus($"正在枚举{title}…", false);
+        SetStatus(LocalizationService.Format("Enumerating {0}...", title), false);
         var items = await action();
 
         DeviceBox.Text = items.Count == 0
-            ? $"未发现{title}设备（可能缺少命令或无设备）。"
+            ? LocalizationService.Format("No {0} devices found (missing command or no device).", title)
             : Format(items);
 
-        SetStatus($"{title}：{items.Count} 项", false);
+        SetStatus(LocalizationService.Format("{0}: {1} items", title, items.Count), false);
     }
 
     private async Task ListAdaptersAsync()
     {
-        SetStatus("正在枚举网卡…", false);
+        SetStatus(LocalizationService.T("Enumerating NICs..."), false);
         _adapters.Clear();
         _adapters.AddRange(await DeviceProbeService.ListAdaptersAsync());
 
-        DeviceBox.Text = _adapters.Count == 0 ? "未发现网卡。" : Format(_adapters);
+        DeviceBox.Text = _adapters.Count == 0 ? LocalizationService.T("No NICs found.") : Format(_adapters);
 
         AdapterBox.Items.Clear();
         foreach (var item in _adapters)
@@ -77,7 +77,7 @@ public partial class PlatformToolView : UserControl
         }
         if (_adapters.Count > 0) AdapterBox.SelectedIndex = 0;
 
-        SetStatus($"网卡：{_adapters.Count} 项", false);
+        SetStatus(LocalizationService.Format("NICs: {0} items", _adapters.Count), false);
     }
 
     private static String Format(IReadOnlyList<ProbeItem> items)
@@ -96,7 +96,7 @@ public partial class PlatformToolView : UserControl
         var adapter = AdapterBox.SelectedItem as String ?? AdapterBox.Text;
         if (adapter.IsNullOrEmpty())
         {
-            SetStatus("请先枚举网卡并选择", true);
+            SetStatus(LocalizationService.T("Please enumerate NICs and select one first"), true);
             return;
         }
 
@@ -107,13 +107,13 @@ public partial class PlatformToolView : UserControl
                 : NetworkConfigService.BuildStatic(adapter!, IpBox.Text ?? "", MaskBox.Text ?? "", GatewayBox.Text);
 
             PlanBox.Text = NetworkConfigService.Format(_plan);
-            SetStatus("已生成命令，确认后可复制或执行", false);
+            SetStatus(LocalizationService.T("Command generated; review then copy or execute"), false);
         }
         catch (Exception ex)
         {
             _plan = null;
             PlanBox.Text = "";
-            SetStatus("生成失败：" + ex.Message, true);
+            SetStatus(LocalizationService.T("Generation failed:") + " " + ex.Message, true);
         }
     }
 
@@ -122,19 +122,19 @@ public partial class PlatformToolView : UserControl
         var text = PlanBox.Text;
         if (text.IsNullOrEmpty())
         {
-            SetStatus("没有可复制的命令", true);
+            SetStatus(LocalizationService.T("No command to copy"), true);
             return;
         }
 
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard == null)
         {
-            SetStatus("当前环境无法访问剪贴板", true);
+            SetStatus(LocalizationService.T("Clipboard is unavailable in the current environment"), true);
             return;
         }
 
         await clipboard.SetTextAsync(text);
-        SetStatus("已复制到剪贴板", false);
+        SetStatus(LocalizationService.T("Copied to clipboard"), false);
     }
 
     private async Task ApplyAsync()
@@ -142,7 +142,7 @@ public partial class PlatformToolView : UserControl
         var plan = _plan;
         if (plan == null)
         {
-            SetStatus("请先生成命令", true);
+            SetStatus(LocalizationService.T("Generate a command first"), true);
             return;
         }
 
@@ -151,11 +151,11 @@ public partial class PlatformToolView : UserControl
         {
             var text = await NetworkConfigService.ApplyAsync(plan);
             PlanBox.Text = PlanBox.Text + Environment.NewLine + Environment.NewLine + text;
-            SetStatus("执行完成（如提示权限不足，请复制命令到管理员终端执行）", false);
+            SetStatus(LocalizationService.T("Execution completed (if permission is denied, copy the command to an administrator terminal)"), false);
         }
         catch (Exception ex)
         {
-            SetStatus("执行失败：" + ex.Message, true);
+            SetStatus(LocalizationService.T("Execution failed:") + " " + ex.Message, true);
         }
         finally
         {

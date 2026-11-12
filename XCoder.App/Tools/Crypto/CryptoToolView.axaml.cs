@@ -65,7 +65,7 @@ public partial class CryptoToolView : UserControl
             if (!_updatingInput && _chain.Count > 0)
             {
                 _chain.Clear();
-                ChainText.Text = "尚未执行";
+                ChainText.Text = LocalizationService.T("Not executed yet");
             }
         };
         InputTextRadio.IsCheckedChanged += (_, _) => UpdateInputInfo();
@@ -329,9 +329,9 @@ public partial class CryptoToolView : UserControl
         }
         catch (Exception ex)
         {
-            var error = new CryptoResult { Text = "执行失败：" + ex.Message, IsError = true };
+            var error = new CryptoResult { Text = LocalizationService.T("Execution failed:") + " " + ex.Message, IsError = true };
             RenderResult(error);
-            OutputInfoText.Text = $"{info.Title} · 失败";
+            OutputInfoText.Text = LocalizationService.Format("{0} · Failed", info.Title);
             SetStatus("执行失败：" + ex.Message, true);
         }
         finally
@@ -384,7 +384,7 @@ public partial class CryptoToolView : UserControl
         var format = _current.UsesInputFormat ? GetInputFormat() : CryptoInputFormat.Text;
         if (format == CryptoInputFormat.Text)
         {
-            InputInfoText.Text = $"{text.Length} 字符 · {Encoding.UTF8.GetByteCount(text)} 字节";
+            InputInfoText.Text = LocalizationService.Format("{0} chars · {1} bytes", text.Length, Encoding.UTF8.GetByteCount(text));
             InputInfoText.Classes.Set("error", false);
             return;
         }
@@ -393,12 +393,12 @@ public partial class CryptoToolView : UserControl
         try
         {
             var bytes = CryptoService.ParseInput(text, format);
-            InputInfoText.Text = $"{label} · {bytes.Length} 字节";
+            InputInfoText.Text = LocalizationService.Format("{0} · {1} bytes", label, bytes.Length);
             InputInfoText.Classes.Set("error", false);
         }
         catch
         {
-            InputInfoText.Text = $"{label} 格式有误";
+            InputInfoText.Text = LocalizationService.Format("{0} format is invalid", label);
             InputInfoText.Classes.Set("error", true);
         }
     }
@@ -560,7 +560,7 @@ public partial class CryptoToolView : UserControl
         _chain.Add(title);
         if (_chain.Count > 6) _chain.RemoveAt(0);
 
-        ChainText.Text = _chain.Count == 0 ? "尚未执行" : "链路：" + String.Join(" → ", _chain.TakeLast(4));
+        ChainText.Text = _chain.Count == 0 ? LocalizationService.T("Not executed yet") : LocalizationService.T("Chain: ") + String.Join(" → ", _chain.TakeLast(4));
     }
 
     private void UpdateActionState()
@@ -654,8 +654,8 @@ public partial class CryptoToolView : UserControl
         }
 
         EmptyHint.IsVisible = _results.Count == 0;
-        OutputInfoText.Text = "已互换";
-        SetStatus($"已互换：结果（{FormatLabel(primary.Format)}）→ 原文，可继续下一步", false);
+        OutputInfoText.Text = LocalizationService.T("Swapped");
+        SetStatus(LocalizationService.Format("Swapped: result ({0}) → original; continue with the next step", FormatLabel(primary.Format)), false);
         UpdateActionState();
     }
 
@@ -663,9 +663,9 @@ public partial class CryptoToolView : UserControl
     {
         InputBox.Text = "";
         _chain.Clear();
-        ChainText.Text = "尚未执行";
+        ChainText.Text = LocalizationService.T("Not executed yet");
         ClearResults();
-        SetStatus("已清空", false);
+        SetStatus(LocalizationService.T("Cleared"), false);
         if (InputPanel.IsVisible) InputBox.Focus();
     }
 

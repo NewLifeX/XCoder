@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.FileEncoding;
 
@@ -44,7 +45,7 @@ public partial class FileEncodingToolView : UserControl
         {
             var result = FileEncodingService.Detect(PathBox.Text ?? "");
             EncodingValue.Text = result.EncodingName;
-            BomValue.Text = result.HasBom ? "有" : "无";
+            BomValue.Text = result.HasBom ? LocalizationService.T("Yes") : LocalizationService.T("No");
             SizeValue.Text = Folder.FolderScanner.FormatSize(result.Length);
             PreviewBox.Text = result.Preview;
             SetStatus("探测完成", false);

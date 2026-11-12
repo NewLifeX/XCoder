@@ -197,7 +197,7 @@
 
         <!-- 第6行：状态栏 -->
         <Border Grid.Row="5" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0" Padding="4,2" Margin="0,4,0,0">
-            <TextBlock Text="{Binding Status}"/>
+            <TextBlock Text="{Binding Status, Converter={x:Static loc:LocalizedTextConverter.Instance}}"/>
         </Border>
 
         <!-- 第7行：批量替换面板 -->

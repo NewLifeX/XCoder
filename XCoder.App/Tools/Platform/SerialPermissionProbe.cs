@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using NewLife;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Platform;
 
@@ -25,18 +26,18 @@ public static class SerialPermissionProbe
     /// <returns>检查结果</returns>
     public static SerialPermission Check()
     {
-        if (!PlatformCapabilities.IsLinux) return new SerialPermission(true, "当前平台无需额外授权");
+        if (!PlatformCapabilities.IsLinux) return new SerialPermission(true, LocalizationService.T("No additional permission required on this platform"));
 
         var user = Environment.UserName;
         var content = ReadGroupFile();
-        if (content.IsNullOrEmpty()) return new SerialPermission(true, "无法读取 /etc/group，按可访问处理");
+        if (content.IsNullOrEmpty()) return new SerialPermission(true, LocalizationService.T("Unable to read /etc/group; assuming access is allowed"));
 
         foreach (var group in Groups)
         {
-            if (IsInGroup(content, user, group)) return new SerialPermission(true, $"用户已在 {group} 组");
+            if (IsInGroup(content, user, group)) return new SerialPermission(true, LocalizationService.Format("User is already in the {0} group", group));
         }
 
-        return new SerialPermission(false, $"当前用户 {user} 不在 dialout/uucp 组，串口无法打开。执行：sudo usermod -aG dialout {user}（重新登录生效）");
+        return new SerialPermission(false, LocalizationService.Format("Current user {0} is not in the dialout/uucp group; the serial port cannot be opened. Run: sudo usermod -aG dialout {0} (takes effect after re-login)", user));
     }
 
     /// <summary>判断用户是否在指定组内（解析 /etc/group 文本）</summary>

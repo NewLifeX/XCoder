@@ -105,7 +105,7 @@ public partial class IconToolViewModel : ObservableObject
 
         var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "选择图片",
+            Title = LocalizationService.T("Select image"),
             AllowMultiple = false,
             FileTypeFilter =
             [
@@ -157,7 +157,7 @@ public partial class IconToolViewModel : ObservableObject
 
         var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "保存图片",
+            Title = LocalizationService.T("Save image"),
             SuggestedFileName = "watermark",
             DefaultExtension = "png",
             FileTypeChoices =
@@ -201,7 +201,7 @@ public partial class IconToolViewModel : ObservableObject
 
         var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "保存图标",
+            Title = LocalizationService.T("Save icon"),
             SuggestedFileName = "icon",
             DefaultExtension = "ico",
             FileTypeChoices =
@@ -233,7 +233,7 @@ public partial class IconToolViewModel : ObservableObject
 
         var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "选择要批量处理的图片目录",
+            Title = LocalizationService.T("Select image folder"),
             AllowMultiple = false,
         });
         if (folders.Count == 0) return;

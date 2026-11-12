@@ -89,9 +89,9 @@
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="12,10,12,9">
                     <TextBlock Text="{loc:Tr 'Info'}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <Border Grid.Column="1" Classes="chip" Margin="8,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Services.Count, StringFormat='{}{0} 个服务'}" Classes="chipText" />
+                        <TextBlock Text="{Binding Services.Count, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter='{}{0} services'}" Classes="chipText" />
                     </Border>
-                    <TextBlock Grid.Column="3" Text="{Binding Status}" Classes="dim" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding Status, Converter={x:Static loc:LocalizedTextConverter.Instance}}" Classes="dim" VerticalAlignment="Center" />
                 </Grid>
                 <Border Grid.Row="1" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="0,1,0,0">
                     <Panel>
@@ -151,7 +151,7 @@
                 <Grid RowDefinitions="Auto,*" RowSpacing="4">
                     <TextBlock Text="{loc:Tr 'Scan log'}" FontWeight="SemiBold" />
                     <Border Grid.Row="1" Classes="editor" MinHeight="0">
-                        <TextBox Classes="console" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True" />
+                        <TextBox Classes="console" Text="{Binding Log, Converter={x:Static loc:LocalizedTextConverter.Instance}}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True" />
                     </Border>
                 </Grid>
             </Border>

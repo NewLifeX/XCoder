@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Tools.Coord;
 
@@ -40,7 +41,9 @@ public partial class CoordToolView : UserControl
         if (points.Count == 0)
         {
             BatchOutput.Text = "";
-            BatchStatus.Text = failedLines.Count == 0 ? "请输入坐标" : $"全部解析失败（{failedLines.Count} 行）";
+            BatchStatus.Text = failedLines.Count == 0
+                ? LocalizationService.T("Enter coordinates")
+                : LocalizationService.Format("All lines failed to parse ({0} lines)", failedLines.Count);
             BatchStatus.Classes.Set("error", true);
             BatchStatus.Classes.Set("ok", false);
             return;

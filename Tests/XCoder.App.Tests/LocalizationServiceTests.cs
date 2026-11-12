@@ -160,6 +160,42 @@ public class LocalizationServiceTests
     }
 
     [Fact]
+    [DisplayName("动态状态与日志模板按当前语言翻译")]
+    public void Translate_DynamicTemplates()
+    {
+        try
+        {
+            Assert.True(LocalizationService.Apply("ko", false));
+
+            Assert.Equal("foo에 연결됨, 총 3개 테이블", LocalizationService.Translate("已连接 foo，共 3 个表"));
+            Assert.Equal("열림: can0 @ 500000 bps", LocalizationService.Translate("已打开：can0 @ 500000 bps"));
+            Assert.Equal("총 5개 계산됨", LocalizationService.Translate("共计算 5 条"));
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
+    [DisplayName("本地化格式转换器按当前语言组合计数")]
+    public void FormatConverter_LocalizesCount()
+    {
+        try
+        {
+            Assert.True(LocalizationService.Apply("ko", false));
+
+            var text = LocalizedFormatConverter.Instance.Convert(3, typeof(String), "{0} services", System.Globalization.CultureInfo.CurrentCulture);
+
+            Assert.Equal("서비스 3개", text);
+        }
+        finally
+        {
+            LocalizationService.Apply("zh-CN", false);
+        }
+    }
+
+    [Fact]
     [DisplayName("11 种语言都有本地名称")]
     public void Languages_HaveNames()
     {

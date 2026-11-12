@@ -64,7 +64,7 @@ public partial class ApiDiscoverWindow : Window
 
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "导出发现结果",
+            Title = LocalizationService.T("Export discovery results"),
             SuggestedFileName = "api-discover.csv",
             DefaultExtension = "csv",
             FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],

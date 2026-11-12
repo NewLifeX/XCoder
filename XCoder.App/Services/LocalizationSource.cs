@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 
@@ -33,6 +36,7 @@ public static class LocalizationSource
     /// <param name="key">词表键（英文原文）</param>
     /// <returns>可绑定的译文条目</returns>
     public static LocalizationItem Get(String key) => _items.GetOrAdd(key, k => new LocalizationItem(k));
+
 
     private static void RaiseChanged()
     {
@@ -68,6 +72,68 @@ public static class LocalizationSource
         _subscribed = true;
         LocalizationService.Changed += _ => RaiseChanged();
     }
+}
+
+/// <summary>本地化文本转换器：把状态/日志等动态中文文本转换为当前语言</summary>
+/// <remarks>只做显示层转换，不修改 ViewModel 中的原始数据；未命中词表时保持原文。</remarks>
+public sealed class LocalizedTextConverter : IValueConverter
+{
+    /// <summary>共享实例，供 XAML 通过 <c>{x:Static}</c> 引用</summary>
+    public static readonly LocalizedTextConverter Instance = new();
+
+    /// <summary>转换文本</summary>
+    /// <param name="value">原始文本</param>
+    /// <param name="targetType">目标类型</param>
+    /// <param name="parameter">转换参数</param>
+    /// <param name="culture">格式化文化</param>
+    /// <returns>当前语言文本</returns>
+    public Object? Convert(Object? value, Type targetType, Object? parameter, CultureInfo culture)
+        => value is String text ? LocalizationService.Translate(text) : value;
+
+    /// <summary>反向转换保持原值，兼容可编辑控件的双向绑定</summary>
+    /// <param name="value">目标值</param>
+    /// <param name="targetType">目标类型</param>
+    /// <param name="parameter">转换参数</param>
+    /// <param name="culture">格式化文化</param>
+    /// <returns>原值</returns>
+    public Object? ConvertBack(Object? value, Type targetType, Object? parameter, CultureInfo culture) => value;
+}
+
+/// <summary>本地化格式转换器：把计数套入当前语言格式串</summary>
+/// <remarks>格式键通过 <c>ConverterParameter</c> 传入，每次计数变化时按当前语言重新格式化。</remarks>
+public sealed class LocalizedFormatConverter : IValueConverter
+{
+    /// <summary>共享实例，供 XAML 通过 <c>{x:Static}</c> 引用</summary>
+    public static readonly LocalizedFormatConverter Instance = new();
+
+    /// <summary>组合计数与格式串</summary>
+    /// <param name="value">计数值</param>
+    /// <param name="targetType">目标类型</param>
+    /// <param name="parameter">格式键，如 <c>{0} services</c></param>
+    /// <param name="culture">格式化文化</param>
+    /// <returns>格式化后的文本；缺少格式串时返回计数字符串</returns>
+    public Object? Convert(Object? value, Type targetType, Object? parameter, CultureInfo culture)
+    {
+        var format = parameter as String;
+        if (format.IsNullOrEmpty()) return value?.ToString() ?? "";
+
+        try
+        {
+            return String.Format(culture, LocalizationService.T(format), value);
+        }
+        catch (FormatException)
+        {
+            return format;
+        }
+    }
+
+    /// <summary>反向转换保持原值</summary>
+    /// <param name="value">目标值</param>
+    /// <param name="targetType">目标类型</param>
+    /// <param name="parameter">转换参数</param>
+    /// <param name="culture">格式化文化</param>
+    /// <returns>原值</returns>
+    public Object? ConvertBack(Object? value, Type targetType, Object? parameter, CultureInfo culture) => value;
 }
 
 /// <summary>XAML 译文标记扩展：<c>Text="{loc:Tr Workbench}"</c></summary>
