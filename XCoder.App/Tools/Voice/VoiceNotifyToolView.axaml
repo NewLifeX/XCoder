@@ -39,7 +39,7 @@
                 <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                     <TextBlock Text="{loc:Tr 'Received records'}" Classes="dim" />
                     <TextBox Classes="console" Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
-                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                             FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
                         <Button Name="ClearButton" Classes="secondary" Content="{loc:Tr 'Clear records'}" />
                         <Button Name="ExportButton" Classes="secondary" Content="{loc:Tr 'Export records'}" />

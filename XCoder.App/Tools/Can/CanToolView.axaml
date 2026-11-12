@@ -36,7 +36,7 @@
 
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                         <TextBlock Text="{loc:Tr 'Data'}" Classes="dim" VerticalAlignment="Center" />
-                        <TextBox Grid.Column="1" Name="DataBox" PlaceholderText="01 02 03 04" FontFamily="Consolas" />
+                        <TextBox Grid.Column="1" Name="DataBox" PlaceholderText="01 02 03 04" FontFamily="{DynamicResource FontMono}" />
                         <Button Grid.Column="2" Name="SendButton" Classes="primary" Content="{loc:Tr 'Send'}" />
                         <Button Grid.Column="3" Name="ClearButton" Classes="secondary" Content="{loc:Tr 'Clear records'}" />
                         <Button Grid.Column="4" Name="ExportButton" Classes="secondary" Content="{loc:Tr 'Export records'}" />
@@ -48,7 +48,7 @@
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
                     <TextBlock Text="{loc:Tr 'Send/receive records'}" Classes="dim" />
                     <TextBox Classes="console" Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
-                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                             FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                 </Grid>
             </Border>
         </Grid>

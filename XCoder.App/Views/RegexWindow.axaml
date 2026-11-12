@@ -127,7 +127,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{Binding Index}" Width="30" FontWeight="Bold"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Consolas"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{DynamicResource FontMono}"/>
                                 <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource TextTertiary}"/>
                             </Grid>
                         </DataTemplate>
@@ -160,7 +160,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding Name}" Width="40" FontWeight="Bold"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{DynamicResource FontMono}"/>
                                     <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource TextTertiary}"/>
                                 </Grid>
                             </DataTemplate>
@@ -185,7 +185,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding Index}" Width="30" FontWeight="Bold"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{DynamicResource FontMono}"/>
                                     <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource TextTertiary}"/>
                                 </Grid>
                             </DataTemplate>

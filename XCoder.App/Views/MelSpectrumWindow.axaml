@@ -77,17 +77,17 @@
             </Grid.RowDefinitions>
             <TextBlock Text="{loc:Tr 'Mel spectrum (first 12 frames x first 8 bands, log values)'}" FontWeight="Bold" Margin="4,2"/>
             <TextBox Grid.Row="1" Text="{Binding MelPreview}" IsReadOnly="True" AcceptsReturn="True"
-                     FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
+                     FontFamily="{DynamicResource FontMono}" FontSize="12" TextWrapping="NoWrap"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" Margin="0,0,0,4"/>
             <TextBlock Grid.Row="2" Text="{loc:Tr 'Volume curve'}" FontWeight="Bold" Margin="4,2"/>
             <TextBox Grid.Row="3" Text="{Binding VolumePreview}" IsReadOnly="True" AcceptsReturn="True"
-                     FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
+                     FontFamily="{DynamicResource FontMono}" FontSize="12" TextWrapping="Wrap"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" MinHeight="70"/>
         </Grid>
 
         <!-- 日志 -->
         <TextBox Classes="console" Grid.Row="3" Text="{Binding Log, Converter={x:Static loc:LocalizedTextConverter.Instance}}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True"
-                 FontFamily="Consolas" FontSize="12" MinHeight="60" Margin="0,4"
+                 FontFamily="{DynamicResource FontMono}" FontSize="12" MinHeight="60" Margin="0,4"
                  BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
     </Grid>
 </Window>

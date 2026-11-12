@@ -150,7 +150,7 @@
                     </Grid>
 
                     <TextBox Grid.Row="1" Text="{Binding PublishText}" AcceptsReturn="True"
-                             MinHeight="80" FontFamily="Consolas" Margin="2"/>
+                             MinHeight="80" FontFamily="{DynamicResource FontMono}" Margin="2"/>
 
                     <Button Grid.Row="2" Content="{loc:Tr 'Publish'}" Command="{Binding PublishCommand}"
                             Classes="SendButton" Height="40" Margin="4,4"/>

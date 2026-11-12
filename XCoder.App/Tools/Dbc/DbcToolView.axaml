@@ -33,14 +33,14 @@
                         <Grid Grid.Column="1" RowDefinitions="Auto,2*,Auto,*" RowSpacing="8">
                             <TextBlock Name="MessageTitle" Text="{loc:Tr 'Select a message on the left to view signals'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="SignalBox" AcceptsReturn="True" IsReadOnly="True" MinHeight="100"
-                                     FontFamily="Consolas" TextWrapping="NoWrap" />
+                                     FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                             <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                                 <TextBlock Text="{loc:Tr 'Frame data (HEX)'}" Classes="dim" VerticalAlignment="Center" />
                                 <TextBox Grid.Column="1" Name="PayloadBox" PlaceholderText="{loc:Tr 'e.g. 01 A2 3F 00 00 00 00 00'}" />
                                 <Button Grid.Column="2" Name="DecodeButton" Classes="primary" Content="{loc:Tr 'Decode'}" />
                             </Grid>
                             <TextBox Grid.Row="3" Name="DecodeBox" AcceptsReturn="True" MinHeight="100"
-                                     IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
+                                     IsReadOnly="True" FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                         </Grid>
                     </Grid>
                 </Grid>

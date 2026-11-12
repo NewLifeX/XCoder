@@ -61,14 +61,14 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="{loc:Tr 'Device details'}" FontWeight="Bold" Margin="4,2"/>
                 <TextBox Grid.Row="1" Text="{Binding DeviceDetail}" AcceptsReturn="True" MinHeight="120"
-                         FontFamily="Consolas" FontSize="12"
+                         FontFamily="{DynamicResource FontMono}" FontSize="12"
                          BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
             </Grid>
         </Border>
 
         <!-- 日志 -->
         <TextBox Classes="console" Grid.Row="2" Text="{Binding Log, Converter={x:Static loc:LocalizedTextConverter.Instance}}" AcceptsReturn="True" AcceptsTab="True"
-                 FontFamily="Consolas" FontSize="12" Margin="0,4"
+                 FontFamily="{DynamicResource FontMono}" FontSize="12" Margin="0,4"
                  BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
     </Grid>
 </Window>

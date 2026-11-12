@@ -83,13 +83,13 @@
                             <StackPanel Spacing="4">
                                 <TextBlock Text="{loc:Tr 'Private key (decrypt / sign)'}" Classes="fieldLabel" />
                                 <TextBox Name="PrivateKeyBox" Height="64" AcceptsReturn="True"
-                                         TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                                         TextWrapping="Wrap" FontFamily="{DynamicResource FontMono}" FontSize="11"
                                          PlaceholderText="{loc:Tr 'XML / PEM / Base64 private key; leave empty to generate automatically when encrypting or signing'}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock Text="{loc:Tr 'Public key (encrypt / verify)'}" Classes="fieldLabel" />
                                 <TextBox Name="PublicKeyBox" Height="64" AcceptsReturn="True"
-                                         TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                                         TextWrapping="Wrap" FontFamily="{DynamicResource FontMono}" FontSize="11"
                                          PlaceholderText="{loc:Tr 'Leave empty to use the public key from the private key'}" />
                             </StackPanel>
                         </Grid>
@@ -101,7 +101,7 @@
                         <StackPanel Name="SignaturePanel" Spacing="4" IsVisible="False">
                             <TextBlock Text="{loc:Tr 'Signature (Base64 or HEX)'}" Classes="fieldLabel" />
                             <TextBox Name="SignatureBox" Height="44" AcceptsReturn="True" TextWrapping="Wrap"
-                                     FontFamily="Consolas" FontSize="11" PlaceholderText="{loc:Tr 'Paste signature'}" />
+                                     FontFamily="{DynamicResource FontMono}" FontSize="11" PlaceholderText="{loc:Tr 'Paste signature'}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

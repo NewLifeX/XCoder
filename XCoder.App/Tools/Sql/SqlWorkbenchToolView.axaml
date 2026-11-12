@@ -28,7 +28,7 @@
                     </Grid>
 
                     <TextBlock Grid.Row="2" Text="SQL" Classes="dim" />
-                    <TextBox Grid.Row="3" Name="SqlBox" AcceptsReturn="True" MinHeight="120" FontFamily="Consolas"
+                    <TextBox Grid.Row="3" Name="SqlBox" AcceptsReturn="True" MinHeight="120" FontFamily="{DynamicResource FontMono}"
                              TextWrapping="NoWrap" PlaceholderText="select * from Members limit 20" />
                 </Grid>
             </Border>
@@ -45,7 +45,7 @@
                     <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6">
                         <TextBlock Text="{loc:Tr 'Result'}" Classes="dim" />
                         <TextBox Grid.Row="1" Name="ResultBox" AcceptsReturn="True" MinHeight="160"
-                                 IsReadOnly="True" FontFamily="Consolas" TextWrapping="NoWrap" />
+                                 IsReadOnly="True" FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                     </Grid>
                 </Grid>
             </Border>

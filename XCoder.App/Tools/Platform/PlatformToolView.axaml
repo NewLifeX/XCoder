@@ -18,7 +18,7 @@
                     <TextBlock Name="PlatformText" Classes="cardTitle" Text="" />
                     <TextBlock Name="SerialText" Classes="dim" TextWrapping="Wrap" Text="" />
                     <TextBox Name="CapabilityBox" AcceptsReturn="True" MinHeight="110" IsReadOnly="True"
-                             FontFamily="Consolas" TextWrapping="Wrap" />
+                             FontFamily="{DynamicResource FontMono}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
@@ -32,7 +32,7 @@
                         <TextBlock Name="ListStatus" Classes="dim" VerticalAlignment="Center" Text="{loc:Tr 'Not enumerated'}" />
                     </StackPanel>
                     <TextBox Grid.Row="2" Name="DeviceBox" AcceptsReturn="True" MinHeight="140" IsReadOnly="True"
-                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                             FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                 </Grid>
             </Border>
 
@@ -59,7 +59,7 @@
                     </StackPanel>
 
                     <TextBox Name="PlanBox" AcceptsReturn="True" MinHeight="90" IsReadOnly="True"
-                             FontFamily="Consolas" TextWrapping="NoWrap"
+                             FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap"
                              PlaceholderText="{loc:Tr 'Generated commands appear here and can be copied to a terminal'}" />
                 </StackPanel>
             </Border>

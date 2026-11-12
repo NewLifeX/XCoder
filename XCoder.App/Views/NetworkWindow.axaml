@@ -157,7 +157,7 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBox Grid.Column="0" Text="{Binding SendText}" AcceptsReturn="True"
-                                 MinHeight="60" FontFamily="Consolas" Margin="2"/>
+                                 MinHeight="60" FontFamily="{DynamicResource FontMono}" Margin="2"/>
                         <Button Grid.Column="1" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}"
                                 Classes="SendButton" Width="100"/>
                         <StackPanel Grid.Column="2" Margin="4,0">

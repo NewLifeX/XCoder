@@ -106,7 +106,7 @@
             </Border>
 
             <TextBox Grid.Row="2" Text="{Binding KeyValue}" AcceptsReturn="True" AcceptsTab="True"
-                     FontFamily="Consolas" FontSize="12" Margin="0,4"
+                     FontFamily="{DynamicResource FontMono}" FontSize="12" Margin="0,4"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}"/>
 
             <Border Grid.Row="3" Classes="GroupBorder" Padding="4">

@@ -113,7 +113,7 @@
             </Grid.RowDefinitions>
             <TextBlock Text="{loc:Tr 'Read results'}" Classes="SectionTitle"/>
             <TextBox Classes="console" Grid.Row="1" Text="{Binding ReadResult}" AcceptsReturn="True"
-                     FontFamily="Consolas" FontSize="12"
+                     FontFamily="{DynamicResource FontMono}" FontSize="12"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" Margin="0,4,0,0"/>
         </Grid>
     </Grid>

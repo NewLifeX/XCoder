@@ -39,7 +39,7 @@
                         <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6">
                             <TextBlock Text="{loc:Tr 'Result'}" FontWeight="SemiBold" />
                             <TextBox Grid.Row="1" Name="OutputBox" AcceptsReturn="True" MinHeight="160"
-                                     TextWrapping="NoWrap" IsReadOnly="True" FontFamily="Consolas" />
+                                     TextWrapping="NoWrap" IsReadOnly="True" FontFamily="{DynamicResource FontMono}" />
                         </Grid>
                     </Grid>
 

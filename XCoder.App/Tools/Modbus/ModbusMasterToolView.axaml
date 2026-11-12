@@ -45,7 +45,7 @@
                 <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                     <TextBlock Text="{loc:Tr 'Communication log'}" Classes="dim" />
                     <TextBox Classes="console" Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
-                             FontFamily="Consolas" TextWrapping="NoWrap" />
+                             FontFamily="{DynamicResource FontMono}" TextWrapping="NoWrap" />
                     <TextBlock Grid.Row="2" Name="StatusText" Classes="dim" Text="{loc:Tr 'Waiting'}" />
                 </Grid>
             </Border>
