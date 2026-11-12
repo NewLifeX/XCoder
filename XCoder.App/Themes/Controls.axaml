@@ -497,6 +497,39 @@
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />
     </Style>
 
+    <!-- 控制台/日志：浅深主题都保持深底，鼠标悬停与聚焦只变边框，不变底色 -->
+    <Style Selector="TextBox.console">
+        <Setter Property="Background" Value="{DynamicResource ConsoleBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource ConsoleText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ConsoleText}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource ConsoleSelection}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource ConsoleMuted}" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style Selector="TextBox.console /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource ConsoleBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleBorder}" />
+    </Style>
+    <Style Selector="TextBox.console:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource ConsoleBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleBorderHover}" />
+    </Style>
+    <Style Selector="TextBox.console:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource ConsoleBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="TextBox.console:disabled /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource ConsoleBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ConsoleBorder}" />
+    </Style>
+
     <!-- 工具内部编辑区 -->
     <Style Selector="Border.editor">
         <Setter Property="Background" Value="{DynamicResource BgSurface2}" />

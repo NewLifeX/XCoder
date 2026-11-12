@@ -64,8 +64,12 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
-    <!-- 与主题无关的通用画刷 -->
+    <!-- 与主题无关的通用画刷；控制台在两套主题下都保持深底 -->
     <SolidColorBrush x:Key="Separator" Color="#22808080" />
+    <SolidColorBrush x:Key="ConsoleBorder" Color="#2B3D52" />
+    <SolidColorBrush x:Key="ConsoleBorderHover" Color="#3B5570" />
+    <SolidColorBrush x:Key="ConsoleSelection" Color="#1E4C7A" />
+    <SolidColorBrush x:Key="ConsoleMuted" Color="#7C8FA6" />
 
     <!-- 尺寸令牌（与主题无关） -->
     <x:Double x:Key="SidebarWidth">216</x:Double>

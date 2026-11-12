@@ -111,7 +111,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <TextBlock Text="读取结果 / 日志" Classes="SectionTitle"/>
-            <TextBox Grid.Row="1" Text="{Binding Log}" AcceptsReturn="True"
+            <TextBox Classes="console" Grid.Row="1" Text="{Binding Log}" AcceptsReturn="True"
                      FontFamily="Consolas" FontSize="12"
                      BorderThickness="1" BorderBrush="{DynamicResource BorderDefault}" Margin="0,4,0,0"/>
         </Grid>

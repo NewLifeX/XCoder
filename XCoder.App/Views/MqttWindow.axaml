@@ -171,9 +171,8 @@
                         <Button Grid.Column="1" Content="清空" Command="{Binding ClearLogCommand}"
                                 Height="26" Margin="2" Padding="8,0"/>
                     </Grid>
-                    <TextBox Grid.Row="1" x:Name="txtLog" IsReadOnly="True"
+                    <TextBox Classes="console" Grid.Row="1" x:Name="txtLog" IsReadOnly="True"
                              AcceptsReturn="True"
-                             FontFamily="Consolas" FontSize="12" Background="{DynamicResource ConsoleBg}" Foreground="{DynamicResource ConsoleText}"
                              Margin="2"/>
                 </Grid>
             </Border>

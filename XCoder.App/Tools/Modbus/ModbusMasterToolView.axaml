@@ -43,7 +43,7 @@
             <Border Grid.Row="2" Classes="panel" Padding="16" MinHeight="220">
                 <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                     <TextBlock Text="通信日志" Classes="dim" />
-                    <TextBox Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
+                    <TextBox Classes="console" Grid.Row="1" Name="LogBox" AcceptsReturn="True" MinHeight="160" IsReadOnly="True"
                              FontFamily="Consolas" TextWrapping="NoWrap" />
                     <TextBlock Grid.Row="2" Name="StatusText" Classes="dim" Text="等待操作" />
                 </Grid>

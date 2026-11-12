@@ -150,7 +150,7 @@
                 <Grid RowDefinitions="Auto,*" RowSpacing="4">
                     <TextBlock Text="扫描日志" FontWeight="SemiBold" />
                     <Border Grid.Row="1" Classes="editor" MinHeight="0">
-                        <TextBox Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True" />
+                        <TextBox Classes="console" Text="{Binding Log}" AcceptsReturn="True" AcceptsTab="True" IsReadOnly="True" />
                     </Border>
                 </Grid>
             </Border>

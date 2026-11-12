@@ -149,6 +149,47 @@ public class ControlSkinTests
     }
 
     [Fact]
+    [DisplayName("控制台日志聚焦时保持深底，不闪白")]
+    public async Task Console_KeepsDarkBackgroundOnFocus()
+    {
+        await RunOnUi(() =>
+        {
+            try
+            {
+                ThemeService.Apply("light", false);
+                var window = new Window { Width = 420, Height = 240 };
+                var box = new TextBox { Classes = { "console" }, Text = "log line" };
+                window.Content = box;
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+
+                var border = box.GetVisualDescendants().OfType<Border>()
+                    .FirstOrDefault(e => e.Name == "PART_BorderElement");
+                Assert.NotNull(border);
+
+                box.Focus();
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+
+                Assert.Equal(Color.Parse("#0A0F16"), Assert.IsAssignableFrom<ISolidColorBrush>(border!.Background).Color);
+                Assert.Equal(Color.Parse("#0B72D9"), Assert.IsAssignableFrom<ISolidColorBrush>(border.BorderBrush).Color);
+
+                ThemeService.Apply("dark", false);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(Color.Parse("#070C13"), Assert.IsAssignableFrom<ISolidColorBrush>(border.Background).Color);
+
+                window.Close();
+            }
+            finally
+            {
+                ThemeService.Apply("auto", false);
+            }
+
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     [DisplayName("输入框获得焦点时边框切换为主色")]
     public async Task TextBox_Focus_UsesAccentBorder()
     {

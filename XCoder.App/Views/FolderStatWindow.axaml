@@ -38,10 +38,6 @@
         <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="{DynamicResource BgSubtle}"/>
 
         <!-- 日志输出 -->
-        <Border Grid.Row="2" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1">
-            <TextBox x:Name="txtLog" IsReadOnly="True"
-                     FontFamily="Consolas" FontSize="12" Background="{DynamicResource ConsoleBg}" Foreground="{DynamicResource ConsoleText}"
-                     Margin="2"/>
-        </Border>
+        <TextBox Grid.Row="2" Classes="console" x:Name="txtLog" IsReadOnly="True" Margin="2" />
     </Grid>
 </Window>
