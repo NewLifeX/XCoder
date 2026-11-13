@@ -99,22 +99,22 @@
                                    SelectedItem="{Binding SelectedService, Mode=TwoWay}"
                                    CanUserResizeColumns="True" Background="Transparent" BorderThickness="0">
                             <TableView.Columns>
-                                <TableViewColumn Header="Id" Binding="{Binding Id}" Width="80" />
-                                <TableViewColumn Header="Name" Width="110">
+                                <TableViewColumn Header="{loc:Tr 'ID'}" Binding="{Binding Id}" Width="80" />
+                                <TableViewColumn Header="{loc:Tr 'Name'}" Width="110">
                                     <TableViewColumn.CellTemplate>
                                         <DataTemplate x:DataType="models:ApiServiceInfo">
                                             <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                         </DataTemplate>
                                     </TableViewColumn.CellTemplate>
                                 </TableViewColumn>
-                                <TableViewColumn Header="LocalIP" Binding="{Binding LocalIP}" Width="170" />
-                                <TableViewColumn Header="MachineName" Binding="{Binding MachineName}" Width="110" />
-                                <TableViewColumn Header="FileVersion" Binding="{Binding FileVersion}" Width="100" />
-                                <TableViewColumn Header="OS" Binding="{Binding OS}" Width="190" />
-                                <TableViewColumn Header="RemoteIP" Binding="{Binding RemoteIP}" Width="100" />
-                                <TableViewColumn Header="Time" Binding="{Binding TimeText}" Width="140" />
-                                <TableViewColumn Header="Code" Binding="{Binding Code}" Width="90" />
-                                <TableViewColumn Header="Address" Binding="{Binding ServerAddress}" Width="*" MinWidth="160" />
+                                <TableViewColumn Header="{loc:Tr 'LocalIP'}" Binding="{Binding LocalIP}" Width="170" />
+                                <TableViewColumn Header="{loc:Tr 'MachineName'}" Binding="{Binding MachineName}" Width="110" />
+                                <TableViewColumn Header="{loc:Tr 'FileVersion'}" Binding="{Binding FileVersion}" Width="100" />
+                                <TableViewColumn Header="{loc:Tr 'OS'}" Binding="{Binding OS}" Width="190" />
+                                <TableViewColumn Header="{loc:Tr 'RemoteIP'}" Binding="{Binding RemoteIP}" Width="100" />
+                                <TableViewColumn Header="{loc:Tr 'Time'}" Binding="{Binding TimeText}" Width="140" />
+                                <TableViewColumn Header="{loc:Tr 'Code'}" Binding="{Binding Code}" Width="90" />
+                                <TableViewColumn Header="{loc:Tr 'Address'}" Binding="{Binding ServerAddress}" Width="*" MinWidth="160" />
                             </TableView.Columns>
                         </TableView>
                         <StackPanel IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" Spacing="4"
