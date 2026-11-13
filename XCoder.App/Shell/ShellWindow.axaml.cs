@@ -729,6 +729,13 @@ public partial class ShellWindow : Window
 
     private void Activate(ToolSession session)
     {
+        // 浮动中的会话内容在独立窗口里，激活只聚焦窗口，避免把视图从窗口搬走
+        if (session.FloatingWindow != null)
+        {
+            session.FloatingWindow.Activate();
+            return;
+        }
+
         _active = session;
         ToolContent.Content = session.View;
         ShowWorkspace();
@@ -740,37 +747,51 @@ public partial class ShellWindow : Window
         SetStatus(session.Descriptor.DisplayTitle, LocalizationService.T("Opened · Session kept"));
     }
 
-    private void CloseSession(ToolSession session)
+    private void CloseSession(ToolSession session) => CloseSessions([session]);
+
+    /// <summary>批量关闭标签；合并为一次标签重建，避免逐项关闭时反复闪烁</summary>
+    /// <param name="sessions">待关闭的会话</param>
+    private void CloseSessions(IEnumerable<ToolSession> sessions)
     {
-        var wasActive = session == _active;
-        _sessions.Remove(session);
+        var targets = sessions.Where(_sessions.Contains).Distinct().ToList();
+        if (targets.Count == 0) return;
 
-        if (session.FloatingWindow != null)
+        var activeClosed = false;
+        foreach (var session in targets)
         {
-            var win = session.FloatingWindow;
-            session.FloatingWindow = null;
-            try { win.Close(); } catch { }
-        }
+            activeClosed |= session == _active;
+            _sessions.Remove(session);
 
-        if (ToolContent.Content == session.View) ToolContent.Content = null;
-        try { session.SourceWindow?.Close(); } catch { }
-
-        if (wasActive)
-        {
-            if (_sessions.Count > 0) Activate(_sessions[^1]);
-            else
+            if (session.FloatingWindow != null)
             {
-                _active = null;
-                ShowHome(LocalizationService.T("Workbench"), LocalizationService.Format("All tools · {0}", ToolRegistry.Tools.Count));
-                BuildHome();
-                UpdateNav();
+                var win = session.FloatingWindow;
+                session.FloatingWindow = null;
+                try { win.Close(); } catch { }
             }
+
+            if (ToolContent.Content == session.View) ToolContent.Content = null;
+            try { session.SourceWindow?.Close(); } catch { }
         }
-        else
+
+        if (activeClosed)
         {
-            BuildTabs();
-            UpdateOpenPanel();
+            _active = null;
+
+            // 关闭活动标签后回到最近的标签页；全部浮动时回工作台
+            var next = _sessions.LastOrDefault(e => e.FloatingWindow == null);
+            if (next != null)
+            {
+                Activate(next);
+                return;
+            }
+
+            ShowHome(LocalizationService.T("Workbench"), LocalizationService.Format("All tools · {0}", ToolRegistry.Tools.Count));
+            BuildHome();
+            UpdateNav();
         }
+
+        BuildTabs();
+        UpdateOpenPanel();
     }
 
     private void BuildTabs()
@@ -786,6 +807,7 @@ public partial class ShellWindow : Window
             };
             if (session == _active) button.Classes.Add("active");
             button.Click += (_, _) => Activate(session);
+            button.ContextMenu = BuildTabMenu(session);
 
             var close = new Button
             {
@@ -795,6 +817,7 @@ public partial class ShellWindow : Window
                 Padding = new Thickness(4, 2),
             };
             close.Click += (_, _) => CloseSession(session);
+            close.ContextMenu = BuildTabMenu(session);
 
             TabsPanel.Children.Add(button);
             TabsPanel.Children.Add(close);
@@ -802,16 +825,61 @@ public partial class ShellWindow : Window
 
         if (_active != null)
         {
+            var session = _active;
+            var floating = session.FloatingWindow != null;
             var pop = new Button
             {
-                Content = LocalizationService.T("⧉ Pop out as floating window"),
+                Content = floating ? LocalizationService.T("Move back to tab") : LocalizationService.T("⧉ Pop out as floating window"),
                 Classes = { "ghost" },
                 FontSize = 11,
                 Margin = new Thickness(8, 0, 0, 0),
             };
-            pop.Click += (_, _) => PopoutActive();
+            pop.Click += (_, _) =>
+            {
+                if (floating) ReturnToTab(session);
+                else Popout(session);
+            };
             TabsPanel.Children.Add(pop);
         }
+    }
+
+    /// <summary>标签右键菜单：关闭自身/其他/左侧/右侧/全部，以及标签与浮动窗口互迁</summary>
+    /// <param name="session">右键点中的会话</param>
+    private ContextMenu BuildTabMenu(ToolSession session)
+    {
+        var index = _sessions.IndexOf(session);
+        var left = index > 0 ? _sessions.Take(index).ToList() : [];
+        var right = index >= 0 && index < _sessions.Count - 1 ? _sessions.Skip(index + 1).ToList() : [];
+
+        var close = new MenuItem { Header = LocalizationService.T("Close") };
+        close.Click += (_, _) => CloseSession(session);
+
+        var closeOthers = new MenuItem { Header = LocalizationService.T("Close Others"), IsEnabled = _sessions.Count > 1 };
+        closeOthers.Click += (_, _) => CloseSessions(_sessions.Where(e => e != session).ToList());
+
+        var closeLeft = new MenuItem { Header = LocalizationService.T("Close to the Left"), IsEnabled = left.Count > 0 };
+        closeLeft.Click += (_, _) => CloseSessions(left);
+
+        var closeRight = new MenuItem { Header = LocalizationService.T("Close to the Right"), IsEnabled = right.Count > 0 };
+        closeRight.Click += (_, _) => CloseSessions(right);
+
+        var closeAll = new MenuItem { Header = LocalizationService.T("Close All") };
+        closeAll.Click += (_, _) => CloseSessions(_sessions.ToList());
+
+        var pop = new MenuItem
+        {
+            Header = session.FloatingWindow == null
+                ? LocalizationService.T("⧉ Pop out as floating window")
+                : LocalizationService.T("Move back to tab"),
+        };
+        pop.Click += (_, _) =>
+        {
+            if (session.FloatingWindow != null) ReturnToTab(session);
+            else Popout(session);
+        };
+
+        List<Object> items = [close, closeOthers, closeLeft, closeRight, closeAll, new Separator(), pop];
+        return new ContextMenu { ItemsSource = items };
     }
 
     private void UpdateOpenPanel()
@@ -837,21 +905,18 @@ public partial class ShellWindow : Window
 
             var button = new Button { Content = text, Classes = { "nav" }, FontSize = 12 };
             if (session == _active) button.Classes.Add("active");
-            button.Click += (_, _) =>
-            {
-                if (session.FloatingWindow != null) session.FloatingWindow.Activate();
-                else Activate(session);
-            };
+            button.Click += (_, _) => Activate(session);
             OpenPanel.Children.Add(button);
         }
     }
 
-    private void PopoutActive()
+    /// <summary>把指定会话迁移到浮动窗口</summary>
+    /// <param name="session">待弹出的会话</param>
+    private void Popout(ToolSession session)
     {
-        if (_active == null) return;
+        if (session.FloatingWindow != null) return;
 
-        var session = _active;
-        ToolContent.Content = null;
+        if (ToolContent.Content == session.View) ToolContent.Content = null;
 
         var win = new FloatingToolWindow(session.Descriptor, session.View, () => ReturnToTab(session));
         session.FloatingWindow = win;
