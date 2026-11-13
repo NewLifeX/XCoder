@@ -1,14 +1,14 @@
-﻿using ALib.Audio;
-using NAudio.CoreAudioApi;
-using NAudio.Utils;
-using NAudio.Wave;
+using ALib.Audio;
 using NewLife;
+using NewLife.Audio;
+using NewLife.Audio.Devices;
 using NewLife.Log;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -64,12 +64,10 @@ namespace ALib.Audio
             var dev = Devices[cid];
             rtb_Info.Text = dev.ToString();
 
-            // 需要有播放和录音设备，且至少是立体声，才能启用确定按钮
+            // 需要有播放和录音设备，才能启用确定按钮
             bool en = true;
             if (dev.PlaybackDevice == null) en = false;
             if (dev.RecordingDevice == null) en = false;
-            if (dev.PlaybackDevice?.AudioClient.MixFormat.Channels < 2) en = false;
-            if (dev.RecordingDevice?.AudioClient.MixFormat.Channels < 2) en = false;
             btn_ok.Enabled = en;
 
             // 如果有播放设备，启用测试按钮
@@ -92,26 +90,49 @@ namespace ALib.Audio
             var cid = cb_Dev.SelectedItem as String;
             if (cid.IsNullOrEmpty()) return;
             var dev = Devices[cid];
+            if (dev.PlaybackDevice == null) return;
 
-            // 设置音量
-            dev.PlaybackDevice.AudioEndpointVolume.MasterVolumeLevelScalar = tb_Volume.Value * 0.02f;
-            // 确保未静音
-            dev.PlaybackDevice.AudioEndpointVolume.Mute = false;
-
-            // 指定声卡播放测试音频
-            // var af = new AudioFileReader(@"playTest.wav");
-            var af = new WaveFileReader(new MemoryStream(ALib.Properties.Resources.playTest));
-            // af.TotalTime;
-            var waveOut = new WasapiOut(dev.PlaybackDevice, AudioClientShareMode.Shared, false, 100);
-            waveOut.Init(af);
-            waveOut.PlaybackStopped += (s, a) =>
+            // 设置端点音量并确保未静音（等同系统音量合成器对该设备的调整）
+            AudioEndpointVolume endpointVolume = null;
+            if (AudioEndpointVolume.IsSupported)
             {
-                af.Dispose();
-                waveOut.Dispose();
-                this.Invoke(() => { btn_Spk.Enabled = true; });
-            };
+                try
+                {
+                    endpointVolume = AudioEndpointVolume.Open(dev.PlaybackDevice.Id);
+                    endpointVolume.Volume = tb_Volume.Value * 0.02f;
+                    endpointVolume.Mute = false;
+                }
+                catch (Exception ex)
+                {
+                    WriteLog("设置端点音量失败: {0}", ex.Message);
+                }
+            }
+
             btn_Spk.Enabled = false;
-            waveOut.Play();
+
+            // 指定声卡播放测试音频，播放较慢不阻塞界面
+            Task.Run(() =>
+            {
+                try
+                {
+                    using var player = new AudioPlayer(deviceId: dev.PlaybackDevice.Id);
+                    using var ms = new MemoryStream(ALib.Properties.Resources.playTest);
+                    player.Play(ms);
+                }
+                catch (Exception ex)
+                {
+                    WriteLog("播放测试音频失败: {0}", ex.Message);
+                }
+                finally
+                {
+                    endpointVolume?.Dispose();
+                    try
+                    {
+                        if (!IsDisposed && IsHandleCreated) this.Invoke(() => { btn_Spk.Enabled = true; });
+                    }
+                    catch (Exception) { }
+                }
+            });
         }
 
         #region 日志

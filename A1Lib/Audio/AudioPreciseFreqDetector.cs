@@ -1,6 +1,6 @@
 using MathNet.Numerics;
 using MathNet.Numerics.IntegralTransforms;
-using NAudio.Wave;
+using NewLife.Audio.DSP;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -97,7 +97,7 @@ namespace ALib.Audio
             Initialize();
         }
 
-        public AudioPreciseFreqDetector(WaveFormat format, int pointsPerSecond = 30)
+        public AudioPreciseFreqDetector(AudioFormat format, int pointsPerSecond = 30)
         {
             SampleRate = format.SampleRate;
             PointsPerSecond = pointsPerSecond;

@@ -2,38 +2,12 @@ using System.Collections.ObjectModel;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NAudio.CoreAudioApi;
 using NewLife;
+using NewLife.Audio;
+using NewLife.Audio.Devices;
+using NewLife.Audio.DSP;
 
 namespace CrazyCoder.ViewModels;
-
-/// <summary>音频设备信息</summary>
-public class AudioDeviceInfo
-{
-    /// <summary>设备 ID</summary>
-    public String Id { get; set; } = "";
-
-    /// <summary>设备名称</summary>
-    public String Name { get; set; } = "";
-
-    /// <summary>设备友好名称</summary>
-    public String FriendlyName { get; set; } = "";
-
-    /// <summary>声道数</summary>
-    public Int32 Channels { get; set; }
-
-    /// <summary>采样率</summary>
-    public Int32 SampleRate { get; set; }
-
-    /// <summary>是否有播放功能</summary>
-    public Boolean HasPlayback { get; set; }
-
-    /// <summary>是否有录音功能</summary>
-    public Boolean HasRecording { get; set; }
-
-    /// <summary>音量</summary>
-    public Single Volume { get; set; } = 0.5f;
-}
 
 /// <summary>声卡选择器 ViewModel</summary>
 public partial class AudioDeviceViewModel : ObservableObject
@@ -58,8 +32,8 @@ public partial class AudioDeviceViewModel : ObservableObject
     [ObservableProperty]
     private String _log = "";
 
-    private MMDeviceEnumerator _enumerator;
-    private Dictionary<String, AudioDeviceInfo> _devices = [];
+    private readonly List<AudioDeviceInfo> _devices = [];
+    private Boolean _updatingVolume;
     #endregion
 
     #region 构造
@@ -68,7 +42,6 @@ public partial class AudioDeviceViewModel : ObservableObject
     {
         try
         {
-            _enumerator = new MMDeviceEnumerator();
             RefreshDevices();
         }
         catch (Exception ex)
@@ -88,60 +61,21 @@ public partial class AudioDeviceViewModel : ObservableObject
 
         try
         {
-            // 枚举播放设备
-            var playbackDevices = _enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
-            foreach (var dev in playbackDevices)
+            if (!WasapiDriver.IsPlatformSupported)
             {
-                var id = dev.ID;
-                if (!_devices.ContainsKey(id))
-                {
-                    _devices[id] = new AudioDeviceInfo
-                    {
-                        Id = id,
-                        Name = dev.FriendlyName,
-                        FriendlyName = dev.DeviceFriendlyName,
-                        HasPlayback = true,
-                        Channels = dev.AudioClient.MixFormat.Channels,
-                        SampleRate = dev.AudioClient.MixFormat.SampleRate,
-                    };
-                }
-                else
-                {
-                    _devices[id].HasPlayback = true;
-                }
+                AppendLog("当前平台不支持 WASAPI 音频设备");
+                return;
             }
 
-            // 枚举录音设备
-            var recordingDevices = _enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
-            foreach (var dev in recordingDevices)
+            foreach (var dev in new WasapiDriver().EnumerateDevices())
             {
-                var id = dev.ID;
-                if (!_devices.ContainsKey(id))
-                {
-                    _devices[id] = new AudioDeviceInfo
-                    {
-                        Id = id,
-                        Name = dev.FriendlyName,
-                        FriendlyName = dev.DeviceFriendlyName,
-                        HasRecording = true,
-                        Channels = dev.AudioClient.MixFormat.Channels,
-                        SampleRate = dev.AudioClient.MixFormat.SampleRate,
-                    };
-                }
-                else
-                {
-                    _devices[id].HasRecording = true;
-                }
-            }
-
-            foreach (var kv in _devices)
-            {
-                DeviceList.Add(kv.Value.Name);
+                _devices.Add(dev);
+                DeviceList.Add($"{dev.Name}（{(dev.IsInput ? "录音" : "播放")}）");
             }
 
             if (DeviceList.Count > 0) SelectedDeviceIndex = 0;
 
-            AppendLog($"刷新完成，找到 {_devices.Count} 个音频设备");
+            AppendLog($"刷新完成，找到 {_devices.Count} 个音频端点");
         }
         catch (Exception ex)
         {
@@ -151,30 +85,120 @@ public partial class AudioDeviceViewModel : ObservableObject
 
     partial void OnSelectedDeviceIndexChanged(Int32 value)
     {
-        if (value < 0 || value >= DeviceList.Count) return;
+        if (value < 0 || value >= _devices.Count) return;
 
-        var name = DeviceList[value];
-        var dev = _devices.Values.FirstOrDefault(d => d.Name == name);
-        if (dev == null) return;
-
+        var dev = _devices[value];
         var sb = new StringBuilder();
         sb.AppendLine($"设备: {dev.Name}");
-        sb.AppendLine($"友好名称: {dev.FriendlyName}");
-        sb.AppendLine($"播放: {(dev.HasPlayback ? "是" : "否")}");
-        sb.AppendLine($"录音: {(dev.HasRecording ? "是" : "否")}");
-        sb.AppendLine($"声道数: {dev.Channels}");
-        sb.AppendLine($"采样率: {dev.SampleRate} Hz");
+        sb.AppendLine($"接口: {dev.DeviceFriendlyName}");
+        sb.AppendLine($"方向: {(dev.IsInput ? "录音" : "播放")}");
+        sb.AppendLine($"默认设备: {(dev.IsDefault ? "是" : "否")}");
+        var fmt = dev.MixFormat;
+        if (fmt != null)
+        {
+            sb.AppendLine($"声道数: {fmt.Channels}");
+            sb.AppendLine($"采样率: {fmt.SampleRate} Hz");
+            sb.AppendLine($"位深: {fmt.BitsPerSample} 位{(fmt.IsFloat ? "（浮点）" : "")}");
+        }
+        sb.AppendLine($"设备 ID: {dev.Id}");
 
         DeviceDetail = sb.ToString();
-        VolumeValue = dev.Volume * 100;
+
+        // 同步端点音量
+        _updatingVolume = true;
+        try
+        {
+            using var volume = AudioEndpointVolume.Open(dev.Id);
+            VolumeValue = volume.Volume * 100;
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"读取端点音量失败: {ex.Message}");
+        }
+        finally
+        {
+            _updatingVolume = false;
+        }
+    }
+
+    partial void OnVolumeValueChanged(Double value)
+    {
+        if (_updatingVolume) return;
+        if (SelectedDeviceIndex < 0 || SelectedDeviceIndex >= _devices.Count) return;
+
+        var dev = _devices[SelectedDeviceIndex];
+        try
+        {
+            using var volume = AudioEndpointVolume.Open(dev.Id);
+            volume.Volume = (Single)(value / 100);
+            volume.Mute = false;
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"设置端点音量失败: {ex.Message}");
+        }
     }
 
     /// <summary>测试播放</summary>
     [RelayCommand]
     private void TestPlayback()
     {
-        // NAudio 播放测试需要额外实现，这里简化处理
-        AppendLog("播放测试功能需要在 View 层实现");
+        if (SelectedDeviceIndex < 0 || SelectedDeviceIndex >= _devices.Count) return;
+
+        var dev = _devices[SelectedDeviceIndex];
+        if (dev.IsInput)
+        {
+            AppendLog("录音端点不能用于播放");
+            return;
+        }
+
+        try
+        {
+            using var volume = AudioEndpointVolume.Open(dev.Id);
+            volume.Volume = (Single)(VolumeValue / 100);
+            volume.Mute = false;
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"设置端点音量失败: {ex.Message}");
+        }
+
+        var pcm = BuildTone();
+        AppendLog($"开始播放测试音: {dev.Name}");
+
+        // 播放阻塞到播完，放到后台线程避免卡界面
+        Task.Run(() =>
+        {
+            try
+            {
+                using var player = new AudioPlayer(deviceId: dev.Id);
+                player.Play(pcm);
+                AppendLog("测试播放完成");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"测试播放失败: {ex.Message}");
+            }
+        });
+    }
+
+    /// <summary>生成 1 秒 440Hz 立体声 16 位 PCM 测试音</summary>
+    private static AudioPcm BuildTone()
+    {
+        var format = new AudioFormat { SampleRate = 48000, Channels = 2, BitsPerSample = 16 };
+        var frames = format.SampleRate;
+        var data = new Byte[frames * format.Channels * 2];
+        for (var i = 0; i < frames; i++)
+        {
+            var v = (Int16)(6000 * Math.Sin(2 * Math.PI * 440 * i / format.SampleRate));
+            for (var c = 0; c < format.Channels; c++)
+            {
+                data[(i * format.Channels + c) * 2] = (Byte)(v & 0xFF);
+                data[(i * format.Channels + c) * 2 + 1] = (Byte)((v >> 8) & 0xFF);
+            }
+        }
+
+        return new AudioPcm { Format = format, Data = data };
     }
 
     private void AppendLog(String msg)

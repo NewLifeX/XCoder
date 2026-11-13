@@ -3,7 +3,9 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
-using NewLife.XCoder.Models;
+using NewLife.Audio;
+using NewLife.Audio.Devices;
+using NewLife.Audio.DSP;
 
 namespace NewLife.XCoder.ViewModels;
 
@@ -30,16 +32,23 @@ public partial class AudioDeviceViewModel : ObservableObject
     [ObservableProperty]
     private String _log = "";
 
-    private Dictionary<String, AudioDeviceInfo> _devices = [];
+    private readonly List<AudioDeviceInfo> _devices = [];
+    private IAudioDriver? _driver;
+    private Boolean _updatingVolume;
     #endregion
 
     #region 构造
     /// <summary>实例化声卡选择器 ViewModel</summary>
     public AudioDeviceViewModel()
     {
-        // NAudio 在 Avalonia 跨平台不可用，显示友好提示
-        AppendLog("声卡选择器在跨平台环境下使用简化功能。");
-        AppendLog("完整功能需要 NAudio 库（仅支持 Windows）。");
+        try
+        {
+            RefreshDevices();
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"初始化音频设备失败: {ex.Message}");
+        }
     }
     #endregion
 
@@ -53,8 +62,21 @@ public partial class AudioDeviceViewModel : ObservableObject
 
         try
         {
-            // 跨平台兼容：使用简化设备枚举
-            AppendLog("刷新设备功能在跨平台环境下受限。");
+            var driver = GetDriver();
+            foreach (var dev in driver.EnumerateDevices())
+            {
+                _devices.Add(dev);
+                DeviceList.Add($"{dev.Name}（{(dev.IsInput ? "录音" : "播放")}）");
+            }
+
+            if (DeviceList.Count > 0) SelectedDeviceIndex = 0;
+
+            if (_devices.Count == 0)
+                AppendLog(WasapiDriver.IsPlatformSupported
+                    ? "未找到音频设备"
+                    : "当前平台暂不支持音频设备枚举");
+            else
+                AppendLog($"刷新完成，找到 {_devices.Count} 个音频端点");
         }
         catch (Exception ex)
         {
@@ -64,29 +86,129 @@ public partial class AudioDeviceViewModel : ObservableObject
 
     partial void OnSelectedDeviceIndexChanged(Int32 value)
     {
-        if (value < 0 || value >= DeviceList.Count) return;
+        if (value < 0 || value >= _devices.Count) return;
 
-        var name = DeviceList[value];
-        if (!_devices.TryGetValue(name, out var dev)) return;
-
+        var dev = _devices[value];
         var sb = new StringBuilder();
         sb.AppendLine($"设备: {dev.Name}");
-        sb.AppendLine($"友好名称: {dev.FriendlyName}");
-        sb.AppendLine($"播放: {(dev.HasPlayback ? "是" : "否")}");
-        sb.AppendLine($"录音: {(dev.HasRecording ? "是" : "否")}");
-        sb.AppendLine($"声道数: {dev.Channels}");
-        sb.AppendLine($"采样率: {dev.SampleRate} Hz");
+        sb.AppendLine($"接口: {dev.DeviceFriendlyName}");
+        sb.AppendLine($"方向: {(dev.IsInput ? "录音" : "播放")}");
+        sb.AppendLine($"默认设备: {(dev.IsDefault ? "是" : "否")}");
+        var fmt = dev.MixFormat;
+        if (fmt != null)
+        {
+            sb.AppendLine($"声道数: {fmt.Channels}");
+            sb.AppendLine($"采样率: {fmt.SampleRate} Hz");
+            sb.AppendLine($"位深: {fmt.BitsPerSample} 位{(fmt.IsFloat ? "（浮点）" : "")}");
+        }
+        sb.AppendLine($"设备 ID: {dev.Id}");
 
         DeviceDetail = sb.ToString();
-        VolumeValue = dev.Volume * 100;
+
+        // 同步端点音量（仅 Windows WASAPI 支持）
+        if (!AudioEndpointVolume.IsSupported) return;
+
+        _updatingVolume = true;
+        try
+        {
+            using var volume = AudioEndpointVolume.Open(dev.Id);
+            VolumeValue = volume.Volume * 100;
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"读取端点音量失败: {ex.Message}");
+        }
+        finally
+        {
+            _updatingVolume = false;
+        }
+    }
+
+    partial void OnVolumeValueChanged(Double value)
+    {
+        if (_updatingVolume || !AudioEndpointVolume.IsSupported) return;
+        if (SelectedDeviceIndex < 0 || SelectedDeviceIndex >= _devices.Count) return;
+
+        var dev = _devices[SelectedDeviceIndex];
+        try
+        {
+            using var volume = AudioEndpointVolume.Open(dev.Id);
+            volume.Volume = (Single)(value / 100);
+            volume.Mute = false;
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"设置端点音量失败: {ex.Message}");
+        }
     }
 
     /// <summary>测试播放</summary>
     [RelayCommand]
     private void TestPlayback()
     {
-        AppendLog("播放测试功能在跨平台环境受限。");
+        if (SelectedDeviceIndex < 0 || SelectedDeviceIndex >= _devices.Count) return;
+
+        var dev = _devices[SelectedDeviceIndex];
+        if (dev.IsInput)
+        {
+            AppendLog("录音端点不能用于播放");
+            return;
+        }
+
+        if (AudioEndpointVolume.IsSupported)
+        {
+            try
+            {
+                using var volume = AudioEndpointVolume.Open(dev.Id);
+                volume.Volume = (Single)(VolumeValue / 100);
+                volume.Mute = false;
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"设置端点音量失败: {ex.Message}");
+            }
+        }
+
+        var pcm = BuildTone();
+        AppendLog($"开始播放测试音: {dev.Name}");
+
+        // 播放阻塞到播完，放到后台线程避免卡界面
+        Task.Run(() =>
+        {
+            try
+            {
+                using var player = new AudioPlayer(GetDriver(), dev.Id);
+                player.Play(pcm);
+                AppendLog("测试播放完成");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"测试播放失败: {ex.Message}");
+            }
+        });
     }
+
+    /// <summary>生成 1 秒 440Hz 立体声 16 位 PCM 测试音</summary>
+    private static AudioPcm BuildTone()
+    {
+        var format = new AudioFormat { SampleRate = 48000, Channels = 2, BitsPerSample = 16 };
+        var frames = format.SampleRate;
+        var data = new Byte[frames * format.Channels * 2];
+        for (var i = 0; i < frames; i++)
+        {
+            var v = (Int16)(6000 * Math.Sin(2 * Math.PI * 440 * i / format.SampleRate));
+            for (var c = 0; c < format.Channels; c++)
+            {
+                data[(i * format.Channels + c) * 2] = (Byte)(v & 0xFF);
+                data[(i * format.Channels + c) * 2 + 1] = (Byte)((v >> 8) & 0xFF);
+            }
+        }
+
+        return new AudioPcm { Format = format, Data = data };
+    }
+
+    /// <summary>获取驱动：Windows 用 WASAPI（端点 ID 与端点音量），其它平台交给驱动工厂</summary>
+    private IAudioDriver GetDriver() => _driver ??= WasapiDriver.IsPlatformSupported ? new WasapiDriver() : AudioDriverFactory.Create();
 
     private void AppendLog(String msg)
 

@@ -1,6 +1,6 @@
 using MathNet.Numerics;
 using MathNet.Numerics.IntegralTransforms;
-using NAudio.Wave;
+using NewLife.Audio.DSP;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -99,7 +99,7 @@ namespace ALib.Audio
         /// <summary>
         /// 创建音频特征提取器实例，指定音频格式
         /// </summary>
-        public AudioFeatureExtractor(WaveFormat format, int melPoint = 30)
+        public AudioFeatureExtractor(AudioFormat format, int melPoint = 30)
         {
             SampleRate = format.SampleRate;
             MelPointsPerSecond = melPoint;

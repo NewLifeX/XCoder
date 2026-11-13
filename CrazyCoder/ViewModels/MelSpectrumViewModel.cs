@@ -4,6 +4,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewLife;
+using NewLife.Audio;
 
 namespace CrazyCoder.ViewModels;
 
@@ -64,25 +65,28 @@ public partial class MelSpectrumViewModel : ObservableObject
         {
             Log += $"正在处理: {value}\r\n";
 
-            // 使用 NAudio 读取 WAV 文件
-            using var reader = new NAudio.Wave.AudioFileReader(value);
-            var channels = reader.WaveFormat.Channels;
-            var sampleRate = reader.WaveFormat.SampleRate;
-            var bitsPerSample = reader.WaveFormat.BitsPerSample;
+            // 使用 NewLife.Audio 解码为 16 位 PCM，跨平台且不依赖系统解码器
+            var pcm = AudioFile.ReadPcm(value);
+            var channels = pcm.Format.Channels;
+            var sampleRate = pcm.Format.SampleRate;
+            var bitsPerSample = pcm.Format.BitsPerSample;
 
             Log += $"声道数: {channels}, 采样率: {sampleRate}, 位深: {bitsPerSample}\r\n";
 
-            var totalSamples = (Int32)(reader.Length / (bitsPerSample / 8));
+            var data = pcm.Data;
+            var totalSamples = data.Length / 2;
             var samplesPerChannel = totalSamples / channels;
-
-            // 读取所有样本
-            var allSamples = new Single[totalSamples];
-            var read = reader.Read(allSamples, 0, totalSamples);
-
-            if (read == 0)
+            if (totalSamples == 0)
             {
                 Log += "未能读取音频数据\r\n";
                 return;
+            }
+
+            // 读取所有样本为 [-1,1] 的浮点
+            var allSamples = new Single[totalSamples];
+            for (var i = 0; i < totalSamples; i++)
+            {
+                allSamples[i] = BitConverter.ToInt16(data, i * 2) / 32768f;
             }
 
             // 为每个声道生成频谱

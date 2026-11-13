@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,7 @@ using System.Drawing.Imaging;
 using System.Linq;
 using MathNet.Numerics;
 using MathNet.Numerics.IntegralTransforms;
-using NAudio.Wave;
+using NewLife.Audio;
 using System.Numerics;
 using System.Collections.Generic;
 
@@ -250,37 +250,35 @@ namespace ALib.Audio
 
         private float[][] ReadAudioFile(string filePath)
         {
-            using (var audioFile = new AudioFileReader(filePath))
+            // 解码为 16 位小端交错 PCM，跨平台且不依赖系统解码器
+            var pcm = AudioFile.ReadPcm(filePath);
+            var format = pcm.Format;
+            SampleRate = format.SampleRate;
+
+            int channelCount = format.Channels;
+            var data = pcm.Data;
+            int bytesPerSample = 2;
+            int frameSize = bytesPerSample * channelCount;
+            int sampleCount = data.Length / frameSize;
+
+            // 为每个声道创建缓冲区
+            float[][] channelBuffers = new float[channelCount][];
+            for (int i = 0; i < channelCount; i++)
             {
-                // 获取参数
-                int channelCount = audioFile.WaveFormat.Channels;
-                int sampleRate = audioFile.WaveFormat.SampleRate;
-                SampleRate = sampleRate;
-
-                // 为每个声道创建缓冲区
-                float[][] channelBuffers = new float[channelCount][];
-                for (int i = 0; i < channelCount; i++)
-                {
-                    channelBuffers[i] = new float[audioFile.Length / (4 * channelCount)]; // 每个float占4字节
-                }
-
-                // 临时缓冲区用于读取
-                float[] interleavedBuffer = new float[audioFile.Length / 4];
-                int samplesRead = audioFile.Read(interleavedBuffer, 0, interleavedBuffer.Length);
-
-                // 解交错音频数据(多声道交错存储)
-                for (int i = 0; i < samplesRead; i++)
-                {
-                    int channel = i % channelCount;
-                    int position = i / channelCount;
-                    if (position < channelBuffers[channel].Length)
-                    {
-                        channelBuffers[channel][position] = interleavedBuffer[i];
-                    }
-                }
-
-                return channelBuffers;
+                channelBuffers[i] = new float[sampleCount];
             }
+
+            // 解交错音频数据(多声道交错存储)
+            for (int i = 0; i < sampleCount; i++)
+            {
+                for (int ch = 0; ch < channelCount; ch++)
+                {
+                    var value = BitConverter.ToInt16(data, i * frameSize + ch * bytesPerSample);
+                    channelBuffers[ch][i] = value / 32768f;
+                }
+            }
+
+            return channelBuffers;
         }
 
         private double[][] CreateMelFilterBank()

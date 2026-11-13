@@ -1,5 +1,4 @@
-﻿using ALib.ComPort;
-using NAudio.Mixer;
+using ALib.ComPort;
 using NewLife;
 using NewLife.Data;
 using NewLife.Net;

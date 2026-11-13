@@ -1,16 +1,7 @@
-﻿using ALib.UsbHub;
+using ALib.UsbHub;
 using Microsoft.Win32;
-using NAudio.CoreAudioApi;
 using NewLife;
-using NewLife.Collections;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
+using NewLife.Audio.Devices;
 
 namespace ALib.Audio
 {
@@ -45,35 +36,24 @@ namespace ALib.Audio
         public static Dictionary<string, AudioDevice> GetAudioDevices()
         {
             var dic = new Dictionary<string, AudioDevice>();
-            var enumerator = new MMDeviceEnumerator();
-            var playbackDevices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
-            var recordingDevices = enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
+            if (!WasapiDriver.IsPlatformSupported) return dic;
 
-            foreach (var dev in playbackDevices)
+            var devices = new WasapiDriver().EnumerateDevices();
+            foreach (var dev in devices)
             {
-                var containerId = GetAudioContainerID(dev.ID);
-                if (containerId != null)
+                var containerId = GetAudioContainerID(dev.Id);
+                if (containerId == null) continue;
+
+                if (!dic.TryGetValue(containerId, out var audioDevice))
                 {
-                    if (!dic.TryGetValue(containerId, out var audioDevice))
-                    {
-                        audioDevice = new AudioDevice { ContainerId = containerId };
-                        dic[containerId] = audioDevice;
-                    }
-                    audioDevice.PlaybackDevice = dev;
+                    audioDevice = new AudioDevice { ContainerId = containerId };
+                    dic[containerId] = audioDevice;
                 }
-            }
-            foreach (var dev in recordingDevices)
-            {
-                var containerId = GetAudioContainerID(dev.ID);
-                if (containerId != null)
-                {
-                    if (!dic.TryGetValue(containerId, out var audioDevice))
-                    {
-                        audioDevice = new AudioDevice { ContainerId = containerId };
-                        dic[containerId] = audioDevice;
-                    }
+
+                if (dev.IsInput)
                     audioDevice.RecordingDevice = dev;
-                }
+                else
+                    audioDevice.PlaybackDevice = dev;
             }
 
             foreach (var item in dic)

@@ -1,6 +1,6 @@
-﻿using ALib.Audio;
+using ALib.Audio;
 using ALib.FormComponent;
-using NAudio.Wave;
+using NewLife.Audio.DSP;
 using NewLife.Log;
 using System.Drawing;
 using NewLife;
@@ -84,7 +84,7 @@ namespace ALib.Audio
                 _recorder = new AudioRecord(SelectedDevice);
 
                 var recordFormat = _recorder.RecordFormat;
-                WriteLog($"设备实际格式: {recordFormat.Encoding}, {recordFormat.SampleRate}Hz, {recordFormat.Channels}声道, {recordFormat.BitsPerSample}位");
+                WriteLog($"采集格式: {recordFormat.Encoding}, {recordFormat.SampleRate}Hz, {recordFormat.Channels}声道, {recordFormat.BitsPerSample}位");
                 WriteLog($"保存文件: {(cbSaveFile.Checked ? "是" : "否")}");
 
                 // 初始化梅尔特征提取器（按设备实际格式与声道数）
@@ -125,15 +125,16 @@ namespace ALib.Audio
         /// <summary>音量更新回调</summary>
         private void OnVolumeUpdated(Object sender, byte[] vols)
         {
-            _leftVolume = vols[0];
-            _rightVolume = vols[1];
+            // 单声道设备只有一路音量，右声道复用左声道
+            _leftVolume = vols != null && vols.Length > 0 ? vols[0] : 0;
+            _rightVolume = vols != null && vols.Length > 1 ? vols[1] : _leftVolume;
 
             this.UpdateUIControl(UpdateVolumeDisplay);
         }
 
         /// <summary>创建梅尔特征提取器</summary>
         /// <param name="format">设备录音格式</param>
-        private void CreateMelExtractors(WaveFormat format)
+        private void CreateMelExtractors(AudioFormat format)
         {
             if (format == null) return;
 

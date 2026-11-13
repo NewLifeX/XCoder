@@ -1,13 +1,10 @@
-using NAudio.CoreAudioApi;
-using NAudio.Dmo;
-using NAudio.Wave;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using NewLife;
+using NewLife.Audio.Containers;
+using NewLife.Audio.Devices;
+using NewLife.Audio.DSP;
+using System;
+using System.IO;
+using System.Threading.Tasks;
 
 namespace ALib.Audio
 {
@@ -20,10 +17,10 @@ namespace ALib.Audio
         #region 属性
 
         /// <summary>存文件的wav格式，如果与设备录音格式不同，会自动转换为此格式</summary>
-        public WaveFormat Format { get; set; }
+        public AudioFormat Format { get; set; }
 
         /// <summary>设备实际录音格式</summary>
-        public WaveFormat RecordFormat => _waveIn?.WaveFormat;
+        public AudioFormat RecordFormat => _waveIn?.Format;
 
         /// <summary>是否正在录音</summary>
         public bool IsRecording { get; private set; }
@@ -45,7 +42,7 @@ namespace ALib.Audio
         public const long MaxMemorySize = 512L * 1024 * 1024;
 
         /// <summary>录音采集器</summary>
-        private WasapiCapture _waveIn;
+        private IAudioRecorder _waveIn;
 
         /// <summary>内存流，用于存储录音原始数据</summary>
         private MemoryStream _memoryStream;
@@ -68,20 +65,23 @@ namespace ALib.Audio
         {
             if (dev == null) throw new ArgumentNullException(nameof(dev));
             if (dev.RecordingDevice == null) throw new ArgumentException(L.T("The recording device's RecordingDevice cannot be null."), nameof(dev));
-            if (dev.RecordingDevice.AudioClient.MixFormat.Channels < 1)
+
+            // 设备混音格式的声道数决定采集声道数，缺省按立体声
+            var channels = dev.RecordingDevice.MixFormat?.Channels ?? 2;
+            if (channels < 1)
                 throw new ArgumentException(L.T("The recording device has an invalid channel count."), nameof(dev));
 
-            // 使用 WasapiCapture 直接通过 MMDevice 录音
-            _waveIn = new WasapiCapture(dev.RecordingDevice) { ShareMode = AudioClientShareMode.Shared };
+            // 使用 WASAPI 共享模式录音，统一请求 48kHz/16bit，设备格式差异由库内部转换
+            _waveIn = new WasapiDriver().CreateRecorder();
+            _waveIn.Init(new AudioFormat { SampleRate = 48000, Channels = channels, BitsPerSample = 16 }, dev.RecordingDevice.Id);
 
             // 初始化内存流
             _memoryStream = new MemoryStream();
 
             // 注册事件
             _waveIn.DataAvailable += OnDataAvailable;
-            _waveIn.RecordingStopped += OnRecordingStopped;
 
-            Format = new WaveFormat(16000, 16, RecordFormat.Channels);
+            Format = new AudioFormat { SampleRate = 16000, Channels = channels, BitsPerSample = 16 };
         }
 
         #endregion
@@ -112,11 +112,11 @@ namespace ALib.Audio
                 if (ms > 0)
                 {
                     _cts = new System.Threading.CancellationTokenSource();
-                    Task.Delay(ms, _cts.Token).ContinueWith(_ =>
+                    var token = _cts.Token;
+                    Task.Delay(ms, token).ContinueWith(t =>
                     {
-                        if (!_cts.Token.IsCancellationRequested)
-                            Stop();
-                    });
+                        if (!t.IsCanceled) Stop();
+                    }, TaskScheduler.Default);
                 }
 
                 return true;
@@ -143,6 +143,11 @@ namespace ALib.Audio
                 _waveIn.StopRecording();
             }
             catch (Exception) { }
+
+            IsRecording = false;
+
+            // 触发完成事件
+            OnRecordingStopped(this, EventArgs.Empty);
         }
 
         /// <summary>录音完成事件</summary>
@@ -189,40 +194,30 @@ namespace ALib.Audio
             try
             {
                 // 确定使用的格式：优先使用用户设定的 Format，否则使用实际录音格式
-                var targetFormat = Format ?? _waveIn.WaveFormat;
+                var sourceFormat = _waveIn.Format;
+                var targetFormat = Format ?? sourceFormat;
+
+                // 声道或位深不一致时不做转换，按源格式写出，避免写出与实际数据不符的格式
+                var sameLayout = targetFormat.Channels == sourceFormat.Channels &&
+                    targetFormat.BitsPerSample == sourceFormat.BitsPerSample &&
+                    targetFormat.IsFloat == sourceFormat.IsFloat;
+                if (!sameLayout) targetFormat = sourceFormat;
 
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                     Directory.CreateDirectory(dir);
 
-                using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
-                using var writer = new WaveFileWriter(fs, targetFormat);
-
                 // 将内存数据写入文件
                 var buffer = _memoryStream.ToArray();
 
-                // 如果目标格式与录音格式一致，直接写入
-                if (targetFormat.Encoding == _waveIn.WaveFormat.Encoding &&
-                    targetFormat.SampleRate == _waveIn.WaveFormat.SampleRate &&
-                    targetFormat.Channels == _waveIn.WaveFormat.Channels &&
-                    targetFormat.BitsPerSample == _waveIn.WaveFormat.BitsPerSample)
-                {
-                    writer.Write(buffer, 0, buffer.Length);
-                }
-                else
-                {
-                    // 需要转换格式：从内存流读取原始数据并重采样
-                    using var msCopy = new MemoryStream(buffer);
-                    using var reader = new RawWaveStream(msCopy, _waveIn.WaveFormat);
-                    using var resampler = new MediaFoundationResampler(reader, targetFormat);
+                // 采样率不一致时重采样（16位整型 PCM）
+                if (targetFormat.SampleRate != sourceFormat.SampleRate && !sourceFormat.IsFloat && sourceFormat.BitsPerSample == 16)
+                    buffer = Resampler.ResamplePcm(buffer, sourceFormat.SampleRate, targetFormat.SampleRate);
 
-                    byte[] resampleBuffer = new byte[4096];
-                    int read;
-                    while ((read = resampler.Read(resampleBuffer, 0, resampleBuffer.Length)) > 0)
-                    {
-                        writer.Write(resampleBuffer, 0, read);
-                    }
-                }
+                using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
+                using var writer = new WaveFileWriter(fs, targetFormat);
+                writer.WriteFrame(buffer);
+                writer.Flush();
 
                 return true;
             }
@@ -238,7 +233,7 @@ namespace ALib.Audio
         /// <returns>按照声道获取的音频数据，格式为 AudioFileReader 按照声道整理</returns>
         public float[][] ReadAudioData(int length = -1)
         {
-            int channelCount = _waveIn?.WaveFormat?.Channels ?? 1;
+            int channelCount = _waveIn?.Format?.Channels ?? 1;
 
             // 无数据时返回静音
             if (_memoryStream == null || _memoryStream.Length == 0)
@@ -254,7 +249,7 @@ namespace ALib.Audio
                 return silence;
             }
 
-            var format = _waveIn.WaveFormat;
+            var format = _waveIn.Format;
             int bytesPerSample = format.BitsPerSample / 8;
 
             // 获取原始数据
@@ -281,7 +276,7 @@ namespace ALib.Audio
                 for (int ch = 0; ch < channelCount; ch++)
                 {
                     int byteIndex = i * bytesPerSample * channelCount + ch * bytesPerSample;
-                    if (format.Encoding == WaveFormatEncoding.IeeeFloat)
+                    if (format.IsFloat)
                     {
                         channelBuffers[ch][i] = BitConverter.ToSingle(rawData, byteIndex);
                     }
@@ -306,7 +301,7 @@ namespace ALib.Audio
         /// <returns>按照声道获取的音频数据，格式为 AudioFileReader 按照声道整理</returns>
         public float[][] ReadAudioLastData(int length = -1)
         {
-            int channelCount = _waveIn?.WaveFormat?.Channels ?? 1;
+            int channelCount = _waveIn?.Format?.Channels ?? 1;
 
             // 无数据时返回静音
             if (_memoryStream == null || _memoryStream.Length == 0)
@@ -322,7 +317,7 @@ namespace ALib.Audio
                 return silence;
             }
 
-            var format = _waveIn.WaveFormat;
+            var format = _waveIn.Format;
             int bytesPerSample = format.BitsPerSample / 8;
 
             // 获取原始数据
@@ -351,7 +346,7 @@ namespace ALib.Audio
                 for (int ch = 0; ch < channelCount; ch++)
                 {
                     int srcByteIndex = (skipSamples + i) * bytesPerSample * channelCount + ch * bytesPerSample;
-                    if (format.Encoding == WaveFormatEncoding.IeeeFloat)
+                    if (format.IsFloat)
                     {
                         channelBuffers[ch][destOffset + i] = BitConverter.ToSingle(rawData, srcByteIndex);
                     }
@@ -392,7 +387,7 @@ namespace ALib.Audio
         /// <summary>给定时间算帧数</summary>
         /// <param name="ms">毫秒</param>
         /// <returns>音频帧数</returns>
-        public int FramsFormTime(int ms) { return (int)(ms * _waveIn.WaveFormat.SampleRate / 1000); }
+        public int FramsFormTime(int ms) { return (int)(ms * _waveIn.Format.SampleRate / 1000); }
 
         #endregion
 
@@ -424,27 +419,25 @@ namespace ALib.Audio
 
         #region 内部事件处理
 
-        private void OnDataAvailable(object sender, WaveInEventArgs e)
+        private void OnDataAvailable(object sender, byte[] e)
         {
-            if (e.BytesRecorded > 0)
+            var bytesRecorded = e?.Length ?? 0;
+            if (bytesRecorded > 0)
             {
                 if (_IgnoreRemain > 0)
                 {
-                    var blen = e.BytesRecorded;
                     var format = RecordFormat;
-                    var fmlen = format.Channels;
-                    if (format.Encoding == WaveFormatEncoding.IeeeFloat) { fmlen *= 4; }
-                    else if (format.BitsPerSample == 16) { fmlen *= 2; }
-                    else if (format.BitsPerSample == 32) { fmlen *= 2; }
+                    // 每帧字节数 = 声道数 × 每样本字节数
+                    var fmlen = format.Channels * format.BytesPerSample;
                     // 本次帧个数
-                    var fmsize = blen / fmlen;
+                    var fmsize = bytesRecorded / fmlen;
                     // 忽略掉的，可以多忽略一些，音频，无所谓。
                     _IgnoreRemain -= fmsize;
                     return;
                 }
 
                 // 检查内存限制
-                if (_memoryStream.Length + e.BytesRecorded > MaxMemorySize)
+                if (_memoryStream.Length + bytesRecorded > MaxMemorySize)
                 {
                     // 标记为内存满停止
                     _stoppedByMemoryLimit = true;
@@ -458,25 +451,25 @@ namespace ALib.Audio
                 }
 
                 // 写入内存
-                _memoryStream?.Write(e.Buffer, 0, e.BytesRecorded);
+                _memoryStream?.Write(e, 0, bytesRecorded);
 
                 // 计算并报告音量
                 if (VolumeUpdated != null)
                 {
-                    var vols = CalculateVolume(e.Buffer, e.BytesRecorded, _waveIn.WaveFormat);
+                    var vols = CalculateVolume(e, bytesRecorded, _waveIn.Format);
                     VolumeUpdated?.Invoke(this, vols);
                 }
 
                 // 触发音频数据事件
                 if (DataUpdated != null)
                 {
-                    var audioData = ConvertToAudioData(e.Buffer, e.BytesRecorded, _waveIn.WaveFormat);
+                    var audioData = ConvertToAudioData(e, bytesRecorded, _waveIn.Format);
                     DataUpdated?.Invoke(this, audioData);
                 }
             }
         }
 
-        private void OnRecordingStopped(object sender, StoppedEventArgs e)
+        private void OnRecordingStopped(object sender, EventArgs e)
         {
             IsRecording = false;
 
@@ -491,7 +484,7 @@ namespace ALib.Audio
         /// <param name="bytesRecorded">有效数据长度</param>
         /// <param name="format">音频格式</param>
         /// <returns>按声道组织的音频数据，第一维为声道索引</returns>
-        private static float[][] ConvertToAudioData(byte[] buffer, int bytesRecorded, WaveFormat format)
+        private static float[][] ConvertToAudioData(byte[] buffer, int bytesRecorded, AudioFormat format)
         {
             if (format.Channels < 1 || buffer == null || bytesRecorded <= 0)
             {
@@ -516,7 +509,7 @@ namespace ALib.Audio
                 for (int ch = 0; ch < channels; ch++)
                 {
                     int byteIndex = i * frameSize + ch * bytesPerSample;
-                    if (format.Encoding == WaveFormatEncoding.IeeeFloat)
+                    if (format.IsFloat)
                     {
                         channelBuffers[ch][i] = BitConverter.ToSingle(buffer, byteIndex);
                     }
@@ -538,7 +531,7 @@ namespace ALib.Audio
         /// 计算各声道音量
         /// </summary>
         /// <returns>各声道音量数组(0~100)，长度等于声道数</returns>
-        private static byte[] CalculateVolume(byte[] buffer, int bytesRecorded, WaveFormat format)
+        private static byte[] CalculateVolume(byte[] buffer, int bytesRecorded, AudioFormat format)
         {
             if (format.Channels < 1 || buffer == null || bytesRecorded <= 0)
             {
@@ -560,7 +553,7 @@ namespace ALib.Audio
                     int byteIndex = i + ch * bytesPerSample;
                     float sampleValue = 0;
 
-                    if (format.Encoding == WaveFormatEncoding.IeeeFloat)
+                    if (format.IsFloat)
                     {
                         sampleValue = Math.Abs(BitConverter.ToSingle(buffer, byteIndex));
                     }
@@ -603,10 +596,12 @@ namespace ALib.Audio
         public void Dispose()
         {
             Stop();
-            _waveIn.DataAvailable -= OnDataAvailable;
-            _waveIn.RecordingStopped -= OnRecordingStopped;
-            _waveIn?.Dispose();
-            _waveIn = null;
+            if (_waveIn != null)
+            {
+                _waveIn.DataAvailable -= OnDataAvailable;
+                _waveIn.Dispose();
+                _waveIn = null;
+            }
             _memoryStream?.Dispose();
             _memoryStream = null;
             _cts?.Dispose();
@@ -615,48 +610,4 @@ namespace ALib.Audio
 
         #endregion
     }
-
-    #region 辅助类 - RawWaveStream
-
-    /// <summary>
-    /// 将原始 PCM 数据包装为 IWaveProvider，用于格式转换时的输入源
-    /// </summary>
-    internal class RawWaveStream : Stream, IWaveProvider
-    {
-        private readonly Stream _source;
-        private readonly WaveFormat _waveFormat;
-
-        public RawWaveStream(Stream source, WaveFormat format)
-        {
-            _source = source;
-            _waveFormat = format;
-        }
-
-        public WaveFormat WaveFormat => _waveFormat;
-
-        public override bool CanRead => true;
-        public override bool CanSeek => _source.CanSeek;
-        public override bool CanWrite => false;
-        public override long Length => _source.Length;
-        public override long Position
-        {
-            get => _source.Position;
-            set => _source.Position = value;
-        }
-
-        public override void Flush() => _source.Flush();
-        public override long Seek(long offset, SeekOrigin origin) => _source.Seek(offset, origin);
-        public override void SetLength(long value) => _source.SetLength(value);
-
-        public override int Read(byte[] buffer, int offset, int count) => _source.Read(buffer, offset, count);
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) _source?.Dispose();
-            base.Dispose(disposing);
-        }
-    }
-
-    #endregion
 }
