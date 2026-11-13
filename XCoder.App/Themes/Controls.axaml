@@ -15,6 +15,9 @@
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <!-- ContentControl 默认 Stretch，宽度大于文字时文字会贴左；统一居中 -->
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Transitions">
@@ -161,6 +164,13 @@
         <Setter Property="Stroke" Value="{DynamicResource TextTertiary}" />
     </Style>
 
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="{DynamicResource BgSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
     <Style Selector="ListBoxItem">
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Padding" Value="8,5,8,5" />

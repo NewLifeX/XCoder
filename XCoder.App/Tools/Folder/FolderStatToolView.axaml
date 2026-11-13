@@ -41,7 +41,7 @@
                 <Button Name="RefreshButton" Classes="secondary" Content="{loc:Tr '⟳ Rescan'}" FontSize="12"
                         ToolTip.Tip="{loc:Tr 'Rescan current directory (F5)'}" />
                 <Button Name="ExportButton" Classes="secondary" Content="{loc:Tr '⤓ Export CSV'}" FontSize="12" />
-                <Button Name="InsightsButton" Classes="ghost" Content="◨" FontSize="14"
+                <Button Name="InsightsButton" Classes="secondary" Content="▤" FontSize="12"
                         ToolTip.Tip="{loc:Tr 'Show/hide the insights panel'}" />
             </StackPanel>
         </Grid>
@@ -127,7 +127,7 @@
         </Grid>
 
         <!-- 删除确认：默认回收站，永久删除需要再次勾选 -->
-        <Border Name="DeleteOverlay" Grid.RowSpan="3" IsVisible="False" Background="#99000000" ZIndex="20">
+        <Border Name="DeleteOverlay" Grid.RowSpan="3" IsVisible="False" Background="{DynamicResource Scrim}" ZIndex="20">
             <Border MaxWidth="560" Padding="20" CornerRadius="14" Background="{DynamicResource BgSurface}"
                     BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -175,7 +175,7 @@
         </Border>
 
         <!-- 清理确认：先点行内“清空/清理”，再勾选确认，避免误操作 -->
-        <Border Name="CleanupOverlay" Grid.RowSpan="3" IsVisible="False" Background="#99000000" ZIndex="21">
+        <Border Name="CleanupOverlay" Grid.RowSpan="3" IsVisible="False" Background="{DynamicResource Scrim}" ZIndex="21">
             <Border MaxWidth="520" Padding="20" CornerRadius="14" Background="{DynamicResource BgSurface}"
                     BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
                     HorizontalAlignment="Center" VerticalAlignment="Center">

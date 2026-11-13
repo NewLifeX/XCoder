@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:NewLife.XCoder.Services"
              x:Class="NewLife.XCoder.Tools.Regex.RegexToolView">
-    <ScrollViewer Name="PageScroll" Padding="20"
+    <ScrollViewer Name="PageScroll" Margin="20"
                   HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
         <Grid Name="PageRoot" RowDefinitions="Auto,*" RowSpacing="12"

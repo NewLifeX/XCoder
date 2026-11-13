@@ -24,7 +24,7 @@
         </Border>
 
         <!-- 右侧工作区：原文 → 密码/参数 → 结果 的纵向流水线 -->
-        <ScrollViewer Grid.Column="1" Name="PageScroll" Padding="18,14,18,12"
+        <ScrollViewer Grid.Column="1" Name="PageScroll" Margin="18,14,18,12"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <Grid Name="ContentRoot" RowDefinitions="Auto,*,Auto"
               MinHeight="{Binding #PageScroll.Viewport.Height}">
