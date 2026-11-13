@@ -23,6 +23,9 @@ public class RegexMatchItem
     /// <summary>位置描述</summary>
     public String Location => $"({Line},{Position},{Length})";
 
+    /// <summary>单行显示值（转义换行与制表符）</summary>
+    public String Display => RegexTextHelper.Escape(Value);
+
     /// <summary>原始 Match 对象</summary>
     public Match? Match { get; set; }
 }

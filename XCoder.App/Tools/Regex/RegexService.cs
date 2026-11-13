@@ -23,7 +23,7 @@ public static class RegexService
         if (input == null) throw new ArgumentNullException(nameof(input));
         if (pattern == null) throw new ArgumentNullException(nameof(pattern));
 
-        var regex = CreateRegex(pattern, options, 0);
+        var regex = Create(pattern, options);
         var list = new List<RegexMatchResult>();
         foreach (Match match in regex.Matches(input))
         {
@@ -45,13 +45,20 @@ public static class RegexService
         if (input == null) throw new ArgumentNullException(nameof(input));
         if (pattern == null) throw new ArgumentNullException(nameof(pattern));
 
-        var regex = CreateRegex(pattern, options, 0);
+        var regex = Create(pattern, options);
 
         return regex.Replace(input, replacement ?? "");
     }
 
-    private static System.Text.RegularExpressions.Regex CreateRegex(String pattern, RegexOptions options, Int32 timeoutSeconds)
+    /// <summary>创建带 2 秒超时保护的正则对象</summary>
+    /// <param name="pattern">表达式</param>
+    /// <param name="options">选项</param>
+    /// <returns>正则对象</returns>
+    /// <exception cref="ArgumentException">表达式非法</exception>
+    public static System.Text.RegularExpressions.Regex Create(String pattern, RegexOptions options = RegexOptions.None)
     {
+        if (pattern == null) throw new ArgumentNullException(nameof(pattern));
+
         try
         {
             // 加超时，避免灾难性回溯卡死界面

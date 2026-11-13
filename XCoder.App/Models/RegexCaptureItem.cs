@@ -11,6 +11,9 @@ public class RegexCaptureItem
     /// <summary>值</summary>
     public String Value { get; set; } = "";
 
+    /// <summary>行号</summary>
+    public Int32 Line { get; set; }
+
     /// <summary>位置</summary>
     public Int32 Position { get; set; }
 
@@ -19,6 +22,9 @@ public class RegexCaptureItem
 
     /// <summary>位置描述</summary>
     public String Location => $"({Position},{Length})";
+
+    /// <summary>单行显示值（转义换行与制表符）</summary>
+    public String Display => RegexTextHelper.Escape(Value);
 
     /// <summary>原始 Capture 对象</summary>
     public Capture? Capture { get; set; }
