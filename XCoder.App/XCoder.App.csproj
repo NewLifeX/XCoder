@@ -27,6 +27,11 @@
     <AvaloniaResource Include="Assets\leaf.ico" />
   </ItemGroup>
   <ItemGroup>
+    <!-- 正则模板随程序输出，运行期右键菜单直接读取，用户也可自行增删 -->
+    <None Remove="Assets\Regex\**\*.txt" />
+    <Content Include="Assets\Regex\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />

@@ -106,6 +106,60 @@ public class ToolViewLoadTests
     }
 
     [Fact]
+    [DisplayName("正则工具右键菜单可插入正则模板与测试内容")]
+    public async Task RegexTool_TemplateMenus()
+    {
+        await RunOnUi(() =>
+        {
+            var view = new NewLife.XCoder.Tools.Regex.RegexToolView();
+            view.Measure(new Size(1200, 800));
+            view.Arrange(new Rect(0, 0, 1200, 800));
+
+            var pattern = view.FindControl<TextBox>("PatternBox");
+            var input = view.FindControl<TextBox>("InputBox");
+            Assert.NotNull(pattern);
+            Assert.NotNull(input);
+            Assert.NotNull(pattern!.ContextMenu);
+            Assert.NotNull(input!.ContextMenu);
+
+            var window = new Window { Content = view, Width = 1200, Height = 800 };
+            window.Show();
+            try
+            {
+                // 打开右键菜单会重建菜单项，验证不会因重复设置 ItemsSource 抛异常
+                var menu = pattern.ContextMenu!;
+                menu.Open(pattern);
+                Assert.True(menu.IsOpen);
+
+                var titles = menu.Items.OfType<MenuItem>().Select(e => e.Header as String).ToList();
+                var templateTitle = NewLife.XCoder.Services.LocalizationService.T("Pattern templates");
+                Assert.Contains(templateTitle, titles);
+
+                var templates = menu.Items.OfType<MenuItem>().First(e => Equals(e.Header, templateTitle));
+                Assert.Equal(4, templates.ItemCount);
+
+                // 插入带注释的平衡组模板，应自动勾选忽略空白并落到正则框
+                var group = templates.Items.OfType<MenuItem>().First(e => Equals(e.Header, "平衡组"));
+                var item = group.Items.OfType<MenuItem>().First(e => Equals(e.Header, "完整示例"));
+                item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+                Assert.Contains("(?<Open>)", pattern.Text ?? "");
+                var whitespace = view.FindControl<CheckBox>("IgnorePatternWhitespaceBox");
+                Assert.NotNull(whitespace);
+                Assert.True(whitespace!.IsChecked);
+
+                var sampleTitle = NewLife.XCoder.Services.LocalizationService.T("Sample texts");
+                var sample = input.ContextMenu!.Items.OfType<MenuItem>().First(e => Equals(e.Header, sampleTitle));
+                Assert.Equal(3, sample.ItemCount);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
     [DisplayName("加密解密左侧命令栏列出 34 个命令并可筛选")]
     public async Task CryptoTool_CommandRail()
     {
