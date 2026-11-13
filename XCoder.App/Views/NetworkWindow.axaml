@@ -12,9 +12,12 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
         <Style Selector="TextBlock.SectionTitle">
             <Setter Property="FontWeight" Value="Bold"/>
@@ -23,13 +26,14 @@
         </Style>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Button.SendButton">
@@ -49,7 +53,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="300"/>
             <ColumnDefinition Width="*"/>
@@ -63,7 +67,7 @@
                     <StackPanel>
                         <TextBlock Text="{loc:Tr 'Work mode'}" Classes="SectionTitle"/>
                         <ComboBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding SelectedModeIndex}"
-                                  Margin="4,2" Height="30"/>
+                                  Margin="4,2" Height="32"/>
                     </StackPanel>
                 </Border>
 
@@ -159,7 +163,7 @@
                         <TextBox Grid.Column="0" Text="{Binding SendText}" AcceptsReturn="True"
                                  MinHeight="60" FontFamily="{DynamicResource FontMono}" Margin="2"/>
                         <Button Grid.Column="1" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}"
-                                Classes="SendButton" Width="100"/>
+                                Classes="SendButton" Width="100" VerticalAlignment="Top" Margin="2"/>
                         <StackPanel Grid.Column="2" Margin="4,0">
                             <CheckBox Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}" Margin="2"/>
                             <StackPanel Orientation="Horizontal">
@@ -194,7 +198,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{loc:Tr 'Log'}" FontWeight="Bold" Margin="4,2"/>
                         <Button Grid.Column="1" Content="{loc:Tr 'Clear'}" Command="{Binding ClearReceiveLogCommand}"
-                                Height="26" Margin="2" Padding="8,0"/>
+                                Height="32" Margin="2" Padding="8,0"/>
                     </Grid>
                     <controls:LogView Grid.Row="2" Entries="{Binding LogEntries}" Margin="2"/>
                 </Grid>

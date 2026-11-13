@@ -38,6 +38,16 @@ public partial class DataSyncViewModel : ObservableObject
     [ObservableProperty]
     private Boolean _isTargetConnected;
 
+    /// <summary>源库连接按钮文本</summary>
+    public String ConnectSourceText => IsSourceConnected ? LocalizationService.T("Disconnect") : LocalizationService.T("Connect");
+
+    /// <summary>目标库连接按钮文本</summary>
+    public String ConnectTargetText => IsTargetConnected ? LocalizationService.T("Disconnect") : LocalizationService.T("Connect");
+
+    partial void OnIsSourceConnectedChanged(Boolean value) => OnPropertyChanged(nameof(ConnectSourceText));
+
+    partial void OnIsTargetConnectedChanged(Boolean value) => OnPropertyChanged(nameof(ConnectTargetText));
+
     /// <summary>同步表集合</summary>
     public ObservableCollection<SyncTableModel> Tables { get; } = [];
 

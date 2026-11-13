@@ -17,23 +17,27 @@
         </Style>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -46,6 +50,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -55,17 +60,17 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="{loc:Tr 'Serial Port'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding PortNames}" SelectedItem="{Binding PortName}" Margin="2" Height="28"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding PortNames}" SelectedItem="{Binding PortName}" Margin="2" Height="32"/>
                 <TextBlock Grid.Column="2" Text="{loc:Tr 'Baud rate'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="2" Height="28"/>
+                <ComboBox Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="2" Height="32"/>
 
                 <TextBlock Grid.Row="1" Text="{loc:Tr 'Parity'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" Margin="2" Height="28"/>
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" Margin="2" Height="32"/>
                 <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:Tr 'Data bits'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Margin="2" Height="28"/>
+                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Margin="2" Height="32"/>
 
                 <TextBlock Grid.Row="2" Text="{loc:Tr 'Stop bits'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex}" Margin="2" Height="28"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex}" Margin="2" Height="32"/>
                 <Button Grid.Row="2" Grid.Column="3" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
@@ -80,19 +85,19 @@
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="160"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="90"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="90"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="{loc:Tr 'Slave'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="1" Text="{Binding SlaveAddress}" Classes="ConfigTextBox"/>
                 <TextBlock Grid.Column="2" Text="{loc:Tr 'Function code'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Column="3" ItemsSource="{Binding FunctionCodes}" SelectedIndex="{Binding FunctionCodeIndex}" Height="28"/>
+                <ComboBox Grid.Column="3" ItemsSource="{Binding FunctionCodes}" SelectedIndex="{Binding FunctionCodeIndex}" Height="32"/>
                 <TextBlock Grid.Column="4" Text="{loc:Tr 'Start address'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="5" Text="{Binding StartAddress}" Classes="ConfigTextBox"/>
                 <TextBlock Grid.Column="6" Text="{loc:Tr 'Quantity'}" VerticalAlignment="Center" Margin="4,2"/>

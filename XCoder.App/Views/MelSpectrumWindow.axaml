@@ -12,23 +12,27 @@
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -60,9 +64,9 @@
         <Border Grid.Row="1" Classes="GroupBorder" Padding="4">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{loc:Tr 'Channels'}" VerticalAlignment="Center" Margin="4,0"/>
-                <ComboBox ItemsSource="{Binding ChannelList}" SelectedIndex="{Binding SelectedChannelIndex}" Width="120" Height="28" Margin="4,0"/>
+                <ComboBox ItemsSource="{Binding ChannelList}" SelectedIndex="{Binding SelectedChannelIndex}" Width="120" Height="32" Margin="4,0"/>
                 <TextBlock Text="{loc:Tr 'Mel bands'}" VerticalAlignment="Center" Margin="12,0,4,0"/>
-                <NumericUpDown Value="{Binding MelBins}" Minimum="8" Maximum="128" Increment="8" Width="110" Height="28" Margin="4,0"/>
+                <NumericUpDown Value="{Binding MelBins}" Minimum="8" Maximum="128" Increment="8" Width="110" Height="32" Margin="4,0"/>
                 <Button Content="{loc:Tr 'Clear'}" Command="{Binding ClearCommand}" Classes="ActionButton" Width="70" Margin="12,0,0,0"/>
             </StackPanel>
         </Border>

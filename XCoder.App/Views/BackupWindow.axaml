@@ -12,23 +12,27 @@
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -105,7 +109,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{loc:Tr 'Device'}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                    <ComboBox Grid.Column="1" ItemsSource="{Binding Devices}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="28"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Devices}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="32"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
                         <Button Content="{loc:Tr 'Pull to target directory'}" Command="{Binding PullFromDeviceCommand}" Classes="ActionButton" Width="130"/>
                         <Button Content="{loc:Tr 'Full device backup'}" Command="{Binding BackupAllCommand}" Classes="ActionButton" Width="90"/>

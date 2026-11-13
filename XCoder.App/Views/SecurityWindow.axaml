@@ -32,7 +32,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
@@ -134,7 +134,7 @@
                         <RadioButton Grid.Column="2" Content="HEX" IsChecked="{Binding IsPassHex}" Margin="4,0"/>
                         <RadioButton Grid.Column="3" Content="Base64" IsChecked="{Binding IsPassBase64}" Margin="4,0"/>
                         <Button Grid.Column="4" Content="{loc:Tr 'Swap'}" Command="{Binding ExchangeCommand}"
-                                Height="26" Margin="2" Padding="8,0"/>
+                                Height="32" Margin="2" Padding="8,0"/>
                     </Grid>
                     <TextBox Grid.Row="2" Text="{Binding PassText}" Classes="CodeTextBox" MinHeight="40"/>
                 </Grid>

@@ -12,23 +12,27 @@
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -39,6 +43,7 @@
         <Border Grid.Row="0" Classes="GroupBorder">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -65,10 +70,10 @@
                 <Button Grid.Row="1" Grid.Column="3" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
 
                 <TextBlock Grid.Row="2" Text="{loc:Tr 'Private key'}" VerticalAlignment="Center" Margin="4,2"/>
-                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding PrivateKeyPath}" Classes="ConfigTextBox"
+                <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding PrivateKeyPath}" Classes="ConfigTextBox"
                          PlaceholderText="{loc:Tr 'Optional: id_rsa path; if set, key authentication is preferred'}"/>
-                <TextBlock Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" VerticalAlignment="Center"
-                           Margin="6,0" FontSize="11" Foreground="#888"
+                <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="5" VerticalAlignment="Center"
+                           Margin="4,4,0,0" FontSize="11" Foreground="{DynamicResource TextTertiary}"
                            Text="{loc:Tr 'Use either a password or a private key; the password can be empty when a key is provided'}"/>
             </Grid>
         </Border>

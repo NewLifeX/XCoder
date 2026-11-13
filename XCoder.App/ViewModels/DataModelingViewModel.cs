@@ -61,7 +61,7 @@ public partial class DataModelingViewModel : ObservableObject
     private Boolean _renderGenEntity;
 
     /// <summary>连接按钮文本</summary>
-    public String ConnectButtonText => IsConnected ? "断开" : "连接";
+    public String ConnectButtonText => IsConnected ? LocalizationService.T("Disconnect") : LocalizationService.T("Connect");
 
     partial void OnIsConnectedChanged(Boolean value)
     {

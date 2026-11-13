@@ -12,23 +12,27 @@
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -37,22 +41,14 @@
 
         <!-- 连接配置 -->
         <Border Grid.Row="0" Classes="GroupBorder">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,*,Auto" RowSpacing="6">
                 <TextBlock Text="{loc:Tr 'Source database'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding Connections}" SelectedItem="{Binding SourceConn}" Margin="2" Height="28"/>
-                <Button Grid.Column="1" Content="{Binding IsSourceConnected, StringFormat='{}{0}'}" Command="{Binding ConnectSourceCommand}" Classes="ActionButton" Width="80" HorizontalAlignment="Right"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Connections}" SelectedItem="{Binding SourceConn}" Margin="2" Height="32"/>
+                <Button Grid.Column="2" Content="{Binding ConnectSourceText}" Command="{Binding ConnectSourceCommand}" Classes="ActionButton" Width="80"/>
 
-                <TextBlock Grid.Column="2" Text="{loc:Tr 'Target database'}" VerticalAlignment="Center" Margin="8,2,4,2"/>
-                <ComboBox Grid.Column="3" ItemsSource="{Binding TargetConnections}" SelectedItem="{Binding TargetConn}" Margin="2" Height="28"/>
-                <Button Grid.Column="4" Content="{loc:Tr 'Connection target'}" Command="{Binding ConnectTargetCommand}" Classes="ActionButton" Width="80"/>
+                <TextBlock Grid.Column="3" Text="{loc:Tr 'Target database'}" VerticalAlignment="Center" Margin="12,2,4,2"/>
+                <ComboBox Grid.Column="4" ItemsSource="{Binding TargetConnections}" SelectedItem="{Binding TargetConn}" Margin="2" Height="32"/>
+                <Button Grid.Column="5" Content="{Binding ConnectTargetText}" Command="{Binding ConnectTargetCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 

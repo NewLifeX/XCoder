@@ -11,9 +11,12 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
         <Style Selector="TextBlock.SectionTitle">
             <Setter Property="FontWeight" Value="Bold"/>
@@ -28,7 +31,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid Margin="8">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -56,7 +59,7 @@
                     <TextBlock Grid.Column="0" Text="{loc:Tr 'Voice'}" VerticalAlignment="Center" Width="70"/>
                     <ComboBox Grid.Column="1" ItemsSource="{Binding Voices}"
                               SelectedIndex="{Binding SelectedVoiceIndex}"
-                              Height="28" Margin="2"/>
+                              Height="32" Margin="2"/>
                 </Grid>
 
                 <Grid Grid.Row="2" Margin="4,0,4,4">
@@ -64,7 +67,9 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0" Text="{loc:Tr 'Volume'}" VerticalAlignment="Center" Width="40"/>
@@ -100,11 +105,11 @@
         </Border>
 
         <!-- 操作按钮 -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center"
-                    VerticalAlignment="Center" Spacing="10">
-            <Button Content="{loc:Tr 'Speak'}" Command="{Binding SpeakCommand}" Classes="ActionButton" Width="100"/>
-            <Button Content="{loc:Tr 'Stop'}" Command="{Binding StopCommand}" Classes="ActionButton" Width="100"/>
-            <Button Content="{loc:Tr 'Export audio'}" Command="{Binding SaveWavCommand}" Classes="ActionButton" Width="100"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left"
+                    VerticalAlignment="Center" Spacing="8">
+            <Button Content="{loc:Tr 'Speak'}" Command="{Binding SpeakCommand}" Classes="primary" Width="100"/>
+            <Button Content="{loc:Tr 'Stop'}" Command="{Binding StopCommand}" Classes="secondary" Width="100"/>
+            <Button Content="{loc:Tr 'Export audio'}" Command="{Binding SaveWavCommand}" Classes="secondary" Width="120"/>
         </StackPanel>
 
         <!-- 状态栏 -->

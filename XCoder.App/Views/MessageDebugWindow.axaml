@@ -12,23 +12,27 @@
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -49,7 +53,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="{loc:Tr 'Mode'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedIndex="{Binding SelectedModeIndex}" Height="28" Margin="2"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedIndex="{Binding SelectedModeIndex}" Height="32" Margin="2"/>
                 <TextBlock Grid.Column="2" Text="{loc:Tr 'Address'}" VerticalAlignment="Center" Margin="4,2"/>
                 <TextBox Grid.Column="3" Text="{Binding Address}" Classes="ConfigTextBox"/>
                 <Button Grid.Column="4" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
@@ -58,20 +62,24 @@
 
         <!-- 选项 -->
         <Border Grid.Row="1" Classes="GroupBorder" Padding="4">
-            <WrapPanel>
-                <CheckBox Content="{loc:Tr 'Log'}" IsChecked="{Binding ShowLog}" Margin="4,0"/>
-                <CheckBox Content="{loc:Tr 'Network'}" IsChecked="{Binding ShowSocketLog}" Margin="4,0"/>
-                <CheckBox Content="{loc:Tr 'Receive string'}" IsChecked="{Binding ShowReceiveString}" Margin="4,0"/>
-                <CheckBox Content="{loc:Tr 'Send'}" IsChecked="{Binding ShowSend}" Margin="4,0"/>
-                <CheckBox Content="{loc:Tr 'Receive'}" IsChecked="{Binding ShowReceive}" Margin="4,0"/>
-                <CheckBox Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}" Margin="4,0"/>
-                <TextBlock Text="{loc:Tr 'Times'}" VerticalAlignment="Center" Margin="8,0,2,0"/>
-                <TextBox Text="{Binding SendTimes}" Width="50" Classes="ConfigTextBox"/>
-                <TextBlock Text="{loc:Tr 'Interval'}" VerticalAlignment="Center" Margin="8,0,2,0"/>
-                <TextBox Text="{Binding SendSleep}" Width="60" Classes="ConfigTextBox"/>
-                <TextBlock Text="{loc:Tr 'Concurrency'}" VerticalAlignment="Center" Margin="8,0,2,0"/>
-                <TextBox Text="{Binding SendThreads}" Width="50" Classes="ConfigTextBox"/>
-            </WrapPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <CheckBox Content="{loc:Tr 'Log'}" IsChecked="{Binding ShowLog}"/>
+                    <CheckBox Content="{loc:Tr 'Network'}" IsChecked="{Binding ShowSocketLog}"/>
+                    <CheckBox Content="{loc:Tr 'Receive string'}" IsChecked="{Binding ShowReceiveString}"/>
+                    <CheckBox Content="{loc:Tr 'Send'}" IsChecked="{Binding ShowSend}"/>
+                    <CheckBox Content="{loc:Tr 'Receive'}" IsChecked="{Binding ShowReceive}"/>
+                    <CheckBox Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Tr 'Times'}" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SendTimes}" Width="64" Classes="ConfigTextBox"/>
+                    <TextBlock Text="{loc:Tr 'Interval'}" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SendSleep}" Width="64" Classes="ConfigTextBox"/>
+                    <TextBlock Text="{loc:Tr 'Concurrency'}" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SendThreads}" Width="64" Classes="ConfigTextBox"/>
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!-- 日志 -->

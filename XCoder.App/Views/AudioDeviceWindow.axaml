@@ -12,23 +12,27 @@
     <Window.Styles>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -46,7 +50,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="{loc:Tr 'Audio devices'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding DeviceList}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="28" Margin="2"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding DeviceList}" SelectedIndex="{Binding SelectedDeviceIndex}" Height="32" Margin="2"/>
                 <Button Grid.Column="2" Content="{loc:Tr 'Refresh'}" Command="{Binding RefreshDevicesCommand}" Classes="ActionButton" Width="60"/>
                 <Button Grid.Column="3" Content="{loc:Tr 'Test playback'}" Command="{Binding TestPlaybackCommand}" Classes="ActionButton" Width="80"/>
             </Grid>

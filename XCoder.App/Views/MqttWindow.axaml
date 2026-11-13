@@ -12,9 +12,12 @@
         WindowStartupLocation="CenterOwner">
     <Window.Styles>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
         <Style Selector="TextBlock.SectionTitle">
             <Setter Property="FontWeight" Value="Bold"/>
@@ -23,15 +26,15 @@
         </Style>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Padding" Value="8,0"/>
         </Style>
         <Style Selector="Button.SendButton">
             <Setter Property="Height" Value="50"/>
@@ -41,7 +44,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="300"/>
             <ColumnDefinition Width="*"/>
@@ -102,16 +105,18 @@
                                 <ColumnDefinition Width="50"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Theme'}" VerticalAlignment="Center" Margin="4,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Topic'}" VerticalAlignment="Center" Margin="4,2"/>
                             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SubscribeTopic}" Classes="ConfigTextBox"/>
-                            <ComboBox Grid.Row="0" Grid.Column="2" ItemsSource="{Binding QosOptions}"
-                                      SelectedIndex="{Binding SubscribeQos}" Width="60" Margin="2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="QoS" VerticalAlignment="Center" Margin="6,0,2,0"/>
+                            <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding QosOptions}"
+                                      SelectedIndex="{Binding SubscribeQos}" Width="64" Margin="2"/>
 
-                            <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                            <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4"
                                     Content="{loc:Tr 'Subscribe'}" Command="{Binding SubscribeCommand}"
-                                    Classes="ActionButton" Margin="4,4"/>
+                                    Classes="ActionButton" Margin="4,4" HorizontalAlignment="Left" Width="110"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -130,7 +135,6 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -141,19 +145,21 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{loc:Tr 'Theme'}" VerticalAlignment="Center" Margin="4,2"/>
+                        <TextBlock Grid.Column="0" Text="{loc:Tr 'Topic'}" VerticalAlignment="Center" Margin="4,2"/>
                         <TextBox Grid.Column="1" Text="{Binding PublishTopic}" Classes="ConfigTextBox"/>
-                        <ComboBox Grid.Column="2" ItemsSource="{Binding QosOptions}"
-                                  SelectedIndex="{Binding PublishQos}" Width="60" Margin="2"/>
-                        <CheckBox Grid.Column="3" Content="{loc:Tr 'Keep'}" IsChecked="{Binding Retain}" VerticalAlignment="Center" Margin="4,0"/>
+                        <TextBlock Grid.Column="2" Text="QoS" VerticalAlignment="Center" Margin="6,0,2,0"/>
+                        <ComboBox Grid.Column="3" ItemsSource="{Binding QosOptions}"
+                                  SelectedIndex="{Binding PublishQos}" Width="64" Margin="2"/>
+                        <CheckBox Grid.Column="4" Content="{loc:Tr 'Keep'}" IsChecked="{Binding Retain}" VerticalAlignment="Center" Margin="4,0"/>
                     </Grid>
 
                     <TextBox Grid.Row="1" Text="{Binding PublishText}" AcceptsReturn="True"
                              MinHeight="80" FontFamily="{DynamicResource FontMono}" Margin="2"/>
 
                     <Button Grid.Row="2" Content="{loc:Tr 'Publish'}" Command="{Binding PublishCommand}"
-                            Classes="SendButton" Height="40" Margin="4,4"/>
+                            Classes="primary" HorizontalAlignment="Left" Width="110" Margin="4,4"/>
                 </Grid>
             </Border>
 
@@ -171,7 +177,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{loc:Tr 'Log'}" FontWeight="Bold" Margin="4,2"/>
                         <Button Grid.Column="1" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}"
-                                Height="26" Margin="2" Padding="8,0"/>
+                                Height="32" Margin="2" Padding="8,0"/>
                     </Grid>
                     <controls:LogView Grid.Row="1" Entries="{Binding LogEntries}" Margin="2"/>
                 </Grid>

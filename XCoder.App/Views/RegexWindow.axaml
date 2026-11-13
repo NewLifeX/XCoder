@@ -26,7 +26,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid Margin="8">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -71,7 +71,7 @@
             <RadioButton Grid.Column="5" Content="{loc:Tr 'Replace'}" IsChecked="{Binding IsReplaceMode}" Margin="4,0,8,0" VerticalAlignment="Center"/>
 
             <Button Grid.Column="6" Content="{Binding ExecuteButtonText}" Command="{Binding ExecuteCommand}"
-                    MinWidth="100" Height="28" HorizontalAlignment="Right" Margin="0,0,4,0"/>
+                    MinWidth="100" Height="32" HorizontalAlignment="Right" Margin="0,0,4,0"/>
         </Grid>
 
         <!-- 第3行：替换输入（替换模式可见） -->
@@ -212,10 +212,10 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0" Text="{loc:Tr 'Directory:'}" VerticalAlignment="Center" Margin="4,2"/>
-                <TextBox Grid.Column="1" Text="{Binding DirectoryPath}" Margin="2" Height="26"/>
-                <TextBox Grid.Column="2" Text="{Binding FileFilter}" Width="80" Margin="2" Height="26"/>
+                <TextBox Grid.Column="1" Text="{Binding DirectoryPath}" Margin="2" Height="32"/>
+                <TextBox Grid.Column="2" Text="{Binding FileFilter}" Width="80" Margin="2" Height="32"/>
                 <Button Grid.Column="3" Content="{loc:Tr 'Batch replace'}" Command="{Binding BatchReplaceCommand}"
-                        Height="26" Margin="2" Padding="8,0"/>
+                        Height="32" Margin="2" Padding="8,0"/>
             </Grid>
         </Border>
     </Grid>

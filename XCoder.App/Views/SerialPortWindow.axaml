@@ -18,23 +18,27 @@
         </Style>
         <Style Selector="TextBox.ConfigTextBox">
             <Setter Property="Margin" Value="2"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
         </Style>
         <Style Selector="Button.ActionButton">
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <Style Selector="Border.GroupBorder">
+            <Setter Property="Background" Value="{DynamicResource BgSurface2}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0"/>
         </Style>
     </Window.Styles>
 
-    <Grid Margin="6">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -54,22 +58,22 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr 'Serial Port'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding PortNames}" SelectedItem="{Binding PortName}" Margin="2" Height="28"/>
-                <Button Grid.Row="0" Grid.Column="1" Content="{loc:Tr 'Refresh'}" Command="{Binding RefreshPortsCommand}" Classes="ActionButton" Width="50" HorizontalAlignment="Right"/>
+                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding PortNames}" SelectedItem="{Binding PortName}" Margin="2" Height="32"/>
                 <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Tr 'Baud rate'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="2" Height="28"/>
+                <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="2" Height="32"/>
+                <Button Grid.Row="0" Grid.Column="4" Content="{loc:Tr 'Refresh'}" Command="{Binding RefreshPortsCommand}" Classes="ActionButton" Width="80"/>
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr 'Parity'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" Margin="2" Height="28"/>
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" Margin="2" Height="32"/>
                 <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:Tr 'Data bits'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Margin="2" Height="28"/>
+                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Margin="2" Height="32"/>
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr 'Stop bits'}" VerticalAlignment="Center" Margin="4,2"/>
-                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex}" Margin="2" Height="28"/>
-                <Button Grid.Row="2" Grid.Column="1" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80" HorizontalAlignment="Right"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex}" Margin="2" Height="32"/>
                 <TextBlock Grid.Row="2" Grid.Column="2" Text="{loc:Tr 'Send / Receive'}" VerticalAlignment="Center" Margin="4,2"/>
                 <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal">
                     <TextBlock Text="{loc:Tr 'Sent:'}" VerticalAlignment="Center"/>
@@ -77,6 +81,7 @@
                     <TextBlock Text="{loc:Tr 'Received:'}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     <TextBlock Text="{Binding BytesReceived}" Margin="4,0" VerticalAlignment="Center"/>
                 </StackPanel>
+                <Button Grid.Row="2" Grid.Column="4" Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Classes="ActionButton" Width="80"/>
             </Grid>
         </Border>
 
@@ -94,13 +99,14 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SendText}" Classes="ConfigTextBox" Margin="2"/>
                 <CheckBox Grid.Row="0" Grid.Column="1" Content="{loc:Tr 'Send HEX'}" IsChecked="{Binding HexSend}" Margin="4,2" VerticalAlignment="Center"/>
                 <CheckBox Grid.Row="0" Grid.Column="1" Content="{loc:Tr 'Show HEX'}" IsChecked="{Binding HexDisplay}" Margin="4,2" VerticalAlignment="Center" IsVisible="False"/>
-                <Button Grid.Row="0" Grid.Column="2" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}" Classes="ActionButton" Width="80" Height="30"/>
-                <Button Grid.Row="0" Grid.Column="2" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="60" Height="30" HorizontalAlignment="Right" Margin="0,0,90,0"/>
+                <Button Grid.Row="0" Grid.Column="2" Content="{loc:Tr 'Send'}" Command="{Binding SendCommand}" Classes="ActionButton" Width="80" Height="32"/>
+                <Button Grid.Row="0" Grid.Column="3" Content="{loc:Tr 'Clear'}" Command="{Binding ClearLogCommand}" Classes="ActionButton" Width="80" Height="32"/>
             </Grid>
         </Border>
     </Grid>
