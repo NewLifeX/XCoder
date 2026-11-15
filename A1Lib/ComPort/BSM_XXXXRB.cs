@@ -21,7 +21,7 @@ namespace ALib.ComPort
     */
 
     /// <summary></summary>    
-    public class BSM_XXXXRB
+    public class BSM_XXXXRB : IDisposable
     {
         #region 串口
 
@@ -41,6 +41,12 @@ namespace ALib.ComPort
 
         /// <summary>打开</summary>
         public void Open() => _Port.Open();
+
+        /// <summary>关闭串口并释放资源。ModbusRtu 只有 Dispose 才会关闭串口，不关闭会一直占用 COM</summary>
+        public void Close() => _Port?.Dispose();
+
+        /// <summary>释放资源</summary>
+        public void Dispose() => Close();
 
         #endregion
 

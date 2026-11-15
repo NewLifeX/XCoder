@@ -41,7 +41,8 @@ namespace ALib
                 Task.Delay(50).Wait();
                 if (RxMsg.Count() > 0)
                 {
-                    return Encoding.ASCII.GetString(RxMsg.Dequeue());
+                    var msg = RxMsg.Dequeue();
+                    return Encoding.ASCII.GetString(msg.Data);
                 }
             }
 

@@ -12,6 +12,20 @@ using System.Threading.Tasks;
 
 namespace ALib.ComPort
 {
+    public class ComRxMsg
+    {
+        /// <summary>数据内容</summary>
+        public byte[] Data { get; set; }
+        /// <summary>接收时间</summary>
+        public DateTime Time { get; set; }
+
+        public ComRxMsg(byte[] data)
+        {
+            Data = data;
+            Time = DateTime.Now;
+        }
+    }
+
     public abstract class Com_WithUnpack : DisposeBase
     {
         #region 构造，初始化，析构
@@ -52,6 +66,7 @@ namespace ALib.ComPort
                 _Port.Open();
 
                 StartCheck();
+                StartDispatch();
             }
 
             return true;
@@ -60,6 +75,7 @@ namespace ALib.ComPort
         public void Close()
         {
             StopCheck();
+            StopDispatch();
 
             try
             {
@@ -122,6 +138,9 @@ namespace ALib.ComPort
                 RxCache.Clear();
                 RxMsg.Clear();
 
+                // 断线时丢弃尚未处理的积压消息
+                ClearMsgQueue();
+
                 Disconnected?.Invoke(this, EventArgs.Empty);
             }
             catch { }
@@ -134,7 +153,7 @@ namespace ALib.ComPort
         #region 收包解包
 
         /// <summary>收数据缓冲</summary>
-        public CircularQueue<byte> RxCache { get; set; } = new CircularQueue<byte>(256);
+        public CircularQueue<byte> RxCache { get; set; } = new CircularQueue<byte>(4096);
 
         /// <summary>收数据</summary>
         /// <param name="sender"></param>
@@ -165,11 +184,12 @@ namespace ALib.ComPort
                     if (pk == null) break;
                     if (pk.Length == 0) break;
 
-                    if (RxMsg.Remain() < 1) RxMsg.Seek(1);
-                    RxMsg.Enqueue(pk);
+                    if (RxMsg.Remain() < 2) RxMsg.Seek(1);
+                    RxMsg.Enqueue(new ComRxMsg(pk));
 
-                    // 所有消息都处理抛
-                    MsgReceived?.Invoke(this, pk);
+                    // 所有消息都处理抛。入队后由后台任务顺序处理，不在当前线程执行
+                    var handler = MsgReceived;
+                    if (handler != null) _msgQueue?.Add(pk);
                 }
 
                 if (RxCache.IsEmpty()) RxCache.Clear();
@@ -192,10 +212,83 @@ namespace ALib.ComPort
 
 
         /// <summary>消息命令</summary>
-        public CircularQueue<byte[]> RxMsg { get; set; } = new CircularQueue<byte[]>(128);
+        public CircularQueue<ComRxMsg> RxMsg { get; set; } = new CircularQueue<ComRxMsg>(1024);
 
         /// <summary>清空接收数据包</summary>
         public void RxMsgClear() => RxMsg.Clear();
+
+        #region 异步派发消息事件
+
+        /// <summary>待派发的消息队列</summary>
+        private readonly System.Collections.Concurrent.BlockingCollection<byte[]> _msgQueue =
+            new System.Collections.Concurrent.BlockingCollection<byte[]>();
+
+        private CancellationTokenSource _msgCts;
+
+        void StartDispatch()
+        {
+            if (_msgCts != null) return;
+
+            _msgCts = new CancellationTokenSource();
+            Task.Run(() => DispatchLoop(_msgCts.Token));
+        }
+
+        void StopDispatch()
+        {
+            var cts = _msgCts;
+            _msgCts = null;
+            if (cts == null) return;
+
+            try
+            {
+                cts.Cancel();
+                ClearMsgQueue();
+            }
+            catch { }
+            finally
+            {
+                cts.Dispose();
+            }
+        }
+
+        /// <summary>清空尚未派发的消息，BlockingCollection 没有 Clear，需要逐条取出丢弃</summary>
+        void ClearMsgQueue()
+        {
+            var q = _msgQueue;
+            if (q == null) return;
+
+            while (q.TryTake(out _)) { }
+        }
+
+        /// <summary>后台顺序处理消息事件，避免堵塞串口线程</summary>
+        private void DispatchLoop(CancellationToken token)
+        {
+            try
+            {
+                foreach (var pk in _msgQueue.GetConsumingEnumerable(token))
+                {
+                    var handler = MsgReceived;
+                    if (handler == null) continue;
+
+                    try
+                    {
+                        handler(this, pk);
+                    }
+                    catch (Exception ex)
+                    {
+                        WriteLog("处理消息出错 " + ex.Message);
+                    }
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (ObjectDisposedException) { }
+            catch (Exception ex)
+            {
+                WriteLog("消息派发出错 " + ex.Message);
+            }
+        }
+
+        #endregion
 
         #endregion
 
