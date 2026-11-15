@@ -25,6 +25,9 @@ namespace ALib.ZLG_CAN
 
         private static readonly String DllFileName = "zlgcan.dll";
 
+        /// <summary>嵌入资源基名（不含扩展名），32 位进程追加 _x86，如 zlgcan_x86.zip</summary>
+        private const String DllBaseName = "zlgcan";
+
         /// <summary>
         /// 静态构造函数，确保DLL可用
         /// </summary>
@@ -54,8 +57,13 @@ namespace ALib.ZLG_CAN
                         return;
                     }
 
-                    // 2）再确保 zlgcan.dll 可用（资源名 ALib.ZLG_CAN.zlgcan.dll，见 A1Lib.csproj）
-                    var success = DllResourceManager.EnsureDllAvailable("ALib.ZLG_CAN", DllFileName);
+                    // 2）再确保 zlgcan.dll 可用。嵌入资源按进程位数区分：
+                    //    64 位进程用 zlgcan.zip / zlgcan.dll；32 位进程用 zlgcan_x86.zip / zlgcan_x86.dll。
+                    //    两种资源释放到磁盘后统一命名为 zlgcan.dll，DllImport 名称不变。
+                    //    若当前进程位数缺少对应资源，将得到明确的错误日志，而不是晦涩的 BadImageFormatException。
+                    var resourceBaseName = Environment.Is64BitProcess ? DllBaseName : DllBaseName + "_x86";
+                    CheckDllArch(resourceBaseName);
+                    var success = DllResourceManager.EnsureDllAvailable("ALib.ZLG_CAN", DllFileName, resourceBaseName);
                     if (!success)
                     {
                         XTrace.WriteLine($"{DllFileName} 加载失败");
@@ -81,6 +89,51 @@ namespace ALib.ZLG_CAN
 
         /// <summary>准备过程锁</summary>
         private static readonly Object _prepareLock = new Object();
+
+        /// <summary>
+        /// 位数自检：嵌入资源是否覆盖当前进程位数；磁盘上已有的 zlgcan.dll 位数是否匹配。
+        /// 不匹配时输出明确日志，避免只看到晦涩的 BadImageFormatException(0x8007000B)。
+        /// </summary>
+        /// <param name="resourceBaseName">按位数确定的嵌入资源基名</param>
+        private static void CheckDllArch(String resourceBaseName)
+        {
+            try
+            {
+                // 1）嵌入资源覆盖性检查：32 位进程必须有 zlgcan_x86(.zip/.dll)
+                var asm = typeof(ZlgCanPort).Assembly;
+                var hasRes = asm.GetManifestResourceNames().Any(n =>
+                    n.Equals($"ALib.ZLG_CAN.{resourceBaseName}.zip", StringComparison.OrdinalIgnoreCase) ||
+                    n.Equals($"ALib.ZLG_CAN.{resourceBaseName}.dll", StringComparison.OrdinalIgnoreCase));
+                if (!hasRes)
+                {
+                    XTrace.WriteLine($"未嵌入 {resourceBaseName} 资源：当前进程为 {(Environment.Is64BitProcess ? "64" : "32")} 位，" +
+                        "请将对应位数的 zlgcan.dll 打包放入 A1Lib\\CAN\\ZLG_CAN（zlgcan_x86.zip 内含 zlgcan.dll）");
+                }
+
+                // 2）应用目录已有的 zlgcan.dll 位数校验（该文件优先级最高，位数不符时 P/Invoke 必然抛 BadImageFormatException）
+                var appDll = Path.Combine(AppContext.BaseDirectory, DllFileName);
+                var mach = GetPeMachine(appDll);
+                if (mach == 0x14C && Environment.Is64BitProcess)
+                    XTrace.WriteLine("错误: 64 位进程加载了 32 位 zlgcan.dll，请删除应用目录下的 zlgcan.dll 后重试");
+                else if (mach == 0x8664 && !Environment.Is64BitProcess)
+                    XTrace.WriteLine("错误: 32 位进程加载了 64 位 zlgcan.dll，请删除应用目录下的 zlgcan.dll，或提供 32 位 zlgcan_x86 资源");
+            }
+            catch { }
+        }
+
+        /// <summary>读取 PE 头 Machine 字段：0x8664=x64，0x14C=x86，读取失败返回 0</summary>
+        private static UInt16 GetPeMachine(String path)
+        {
+            if (!File.Exists(path)) return 0;
+            var buf = new byte[4096];
+            using var fs = File.OpenRead(path);
+            if (fs.Read(buf, 0, buf.Length) < 0x40) return 0;
+
+            var pe = BitConverter.ToInt32(buf, 0x3C);
+            if (pe <= 0 || pe + 6 > buf.Length) return 0;
+
+            return BitConverter.ToUInt16(buf, pe + 4);
+        }
 
         /// <summary>
         /// 确保 zlgcan.dll 能找到同目录下的 kerneldlls 驱动目录。
