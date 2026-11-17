@@ -48,7 +48,10 @@ namespace ALib.ZLG_CAN
 
                     // 1）优先使用 zip 打包形式：kerneldlls 内含大量 DLL/XML，
                     //    整目录压缩后体积可减小数倍，且解压逻辑更简单。
-                    var zipName = $"{ResourcePrefix}.zip";
+                    //    zip 内容按进程位数区分：64 位用 kerneldlls.zip，32 位用 kerneldlls_x86.zip。
+                    //    zlgcan.dll 固定按「同级目录\kerneldlls\」查找，两种位数都释放到同名目录。
+                    var archSuffix = Environment.Is64BitProcess ? "" : "_x86";
+                    var zipName = $"{ResourcePrefix}{archSuffix}.zip";
                     if (Assembly.GetExecutingAssembly().GetManifestResourceStream(zipName) != null)
                     {
                         if (ZipResourceExtractor.ExtractToDirectory(zipName, root, CfgFileName))
@@ -57,6 +60,11 @@ namespace ALib.ZLG_CAN
                             return true;
                         }
                         XTrace.WriteLine("zip 形式释放失败，回退逐个资源释放");
+                    }
+                    else if (!Environment.Is64BitProcess)
+                    {
+                        XTrace.WriteLine($"未嵌入 {zipName} 资源：32 位进程需要 32 位版 kerneldlls" +
+                            "（取自致远 SDK 的 x86 目录，打包名 kerneldlls_x86.zip）");
                     }
 
                     // 2）回退：逐个嵌入资源释放（兼容未打包的旧配置）

@@ -1,4 +1,4 @@
-using ALib.UsbHub;
+﻿using ALib.UsbHub;
 using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Net;
@@ -132,6 +132,10 @@ namespace xDesktopInfo
                     if ((dev.SubDev != null)&&(dev.SubDev.Count > 0))
                     {
                         name = string.Join(" + ", dev.SubDev);
+                        if (name.Length > 50)
+                        {
+                            name = name.Replace("+","\r\n  +");
+                        }
                     }
 
                     sb.AppendLine($"{dev.Port} {name}");

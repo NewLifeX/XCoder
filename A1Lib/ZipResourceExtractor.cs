@@ -60,6 +60,10 @@ namespace ALib
 
                     using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
 
+                    // 自动剥离共同顶层目录：部分打包工具会保留 kerneldlls/ 之类的前缀，
+                    // 不剥离会把内容释放到「destDir\kerneldlls\」下，导致校验文件找不到。
+                    var stripPrefix = GetCommonRootFolder(zip);
+
                     Directory.CreateDirectory(destDir);
 
                     var count = 0;
@@ -68,7 +72,10 @@ namespace ALib
                         // 目录项（以 / 结尾）本身不写文件，但其下的文件会隐式建目录
                         if (String.IsNullOrEmpty(entry.Name)) continue;
 
-                        var rel = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
+                        var fullName = stripPrefix == null
+                            ? entry.FullName
+                            : entry.FullName.Substring(stripPrefix.Length);
+                        var rel = fullName.Replace('/', Path.DirectorySeparatorChar);
 
                         // 防目录穿越：只允许解压到 destDir 之内
                         var dest = Path.GetFullPath(Path.Combine(destDir, rel));
@@ -194,6 +201,32 @@ namespace ALib
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// 计算 zip 中所有文件条目的共同顶层目录（如 "kerneldlls/"）。
+        /// 没有共同顶层目录（条目在根下）时返回 null。
+        /// </summary>
+        /// <param name="zip">zip 归档</param>
+        /// <returns>共同顶层目录前缀（含末尾斜杠），无则 null</returns>
+        private static String GetCommonRootFolder(ZipArchive zip)
+        {
+            String prefix = null;
+
+            foreach (var entry in zip.Entries)
+            {
+                // 目录项不参与判定
+                if (String.IsNullOrEmpty(entry.Name)) continue;
+
+                var sep = entry.FullName.IndexOf('/');
+                if (sep <= 0) return null;
+
+                var cand = entry.FullName.Substring(0, sep + 1);
+                if (prefix == null) { prefix = cand; }
+                else if (!String.Equals(prefix, cand, StringComparison.OrdinalIgnoreCase)) return null;
+            }
+
+            return prefix;
         }
 
         /// <summary>把 zip 条目写入磁盘（先写临时文件再原子替换）</summary>

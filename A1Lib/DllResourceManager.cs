@@ -30,54 +30,62 @@ namespace ALib
         /// </summary>
         /// <param name="resourcePrefix">资源前缀（通常是命名空间路径）</param>
         /// <param name="dllFileName">DLL文件名</param>
+        /// <param name="resourceBaseName">
+        /// 嵌入资源基名（不含扩展名），缺省取 dllFileName 去扩展名。
+        /// 用于同一逻辑 DLL 按位数区分资源时（如 zlgcan.dll / zlgcan_x86）指定实际资源名，
+        /// 释放到磁盘后仍使用 dllFileName，保证 DllImport 名称不变。
+        /// </param>
         /// <returns>是否成功</returns>
-        public static bool EnsureDllAvailable(string resourcePrefix, string dllFileName)
+        public static bool EnsureDllAvailable(string resourcePrefix, string dllFileName, string resourceBaseName = null)
         {
-            lock (_lockObject)
+            if (string.IsNullOrEmpty(resourceBaseName)) resourceBaseName = Path.GetFileNameWithoutExtension(dllFileName);
             {
-                if (_loadedDlls.ContainsKey(dllFileName) && _loadedDlls[dllFileName])
+                lock (_lockObject)
                 {
-                    return true;
-                }
-
-                try
-                {
-                    RegisterResolver();
-
-                    // 1）优先应用目录：Release 后与主程序同目录，DllImport 默认搜索顺序即可命中
-                    // 注意：单文件发布时 Assembly.Location 为空，必须用 AppContext.BaseDirectory
-                    var appDir = GetAppDirectory();
-                    if (!string.IsNullOrEmpty(appDir))
+                    if (_loadedDlls.ContainsKey(dllFileName) && _loadedDlls[dllFileName])
                     {
-                        var appDllPath = Path.Combine(appDir, dllFileName);
-                        if (File.Exists(appDllPath))
-                        {
-                            CacheResolvedPath(dllFileName, appDllPath);
-                            _loadedDlls[dllFileName] = true;
-                            return true;
-                        }
-                    }
-
-                    // 2）系统路径（应用目录 / PATH）中已存在，直接使用
-                    var existPath = FindDllInSystem(dllFileName);
-                    if (!string.IsNullOrEmpty(existPath))
-                    {
-                        CacheResolvedPath(dllFileName, existPath);
-                        _loadedDlls[dllFileName] = true;
                         return true;
                     }
 
-                    // 3）从嵌入资源中释放（释放到应用目录，失败则回退临时目录）
-                    var dllPath = ExtractDllFromResource(resourcePrefix, dllFileName);
-                    CacheResolvedPath(dllFileName, dllPath);
+                    try
+                    {
+                        RegisterResolver();
 
-                    // 显式加载DLL
-                    return LoadDllExplicitly(dllFileName, dllPath);
-                }
-                catch (Exception ex)
-                {
-                    XTrace.WriteLine($"DLL加载失败 {dllFileName}: {ex.Message}");
-                    return false;
+                        // 1）优先应用目录：Release 后与主程序同目录，DllImport 默认搜索顺序即可命中
+                        // 注意：单文件发布时 Assembly.Location 为空，必须用 AppContext.BaseDirectory
+                        var appDir = GetAppDirectory();
+                        if (!string.IsNullOrEmpty(appDir))
+                        {
+                            var appDllPath = Path.Combine(appDir, dllFileName);
+                            if (File.Exists(appDllPath))
+                            {
+                                CacheResolvedPath(dllFileName, appDllPath);
+                                _loadedDlls[dllFileName] = true;
+                                return true;
+                            }
+                        }
+
+                        // 2）系统路径（应用目录 / PATH）中已存在，直接使用
+                        var existPath = FindDllInSystem(dllFileName);
+                        if (!string.IsNullOrEmpty(existPath))
+                        {
+                            CacheResolvedPath(dllFileName, existPath);
+                            _loadedDlls[dllFileName] = true;
+                            return true;
+                        }
+
+                        // 3）从嵌入资源中释放（释放到应用目录，失败则回退临时目录）
+                        var dllPath = ExtractDllFromResource(resourcePrefix, dllFileName, resourceBaseName);
+                        CacheResolvedPath(dllFileName, dllPath);
+
+                        // 显式加载DLL
+                        return LoadDllExplicitly(dllFileName, dllPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        XTrace.WriteLine($"DLL加载失败 {dllFileName}: {ex.Message}");
+                        return false;
+                    }
                 }
             }
         }
@@ -232,13 +240,13 @@ namespace ALib
         ///   1）zip 压缩：{前缀}.{dll名去扩展名}.zip，内含同名 dll，体积可减小数倍（推荐）
         ///   2）裸文件：{前缀}.{dll文件名}
         /// </summary>
-        private static string ExtractDllFromResource(string resourcePrefix, string dllFileName)
+        private static string ExtractDllFromResource(string resourcePrefix, string dllFileName, string resourceBaseName = null)
         {
             var assembly = Assembly.GetExecutingAssembly();
 
-            // 约定：zlgcan.dll -> ALib.ZLG_CAN.zlgcan.zip
-            var baseName = Path.GetFileNameWithoutExtension(dllFileName);
-            var zipResourceName = $"{resourcePrefix}.{baseName}.zip";
+            // 约定：zlgcan.dll -> ALib.ZLG_CAN.zlgcan.zip（可按位数指定基名，如 zlgcan_x86）
+            if (string.IsNullOrEmpty(resourceBaseName)) resourceBaseName = Path.GetFileNameWithoutExtension(dllFileName);
+            var zipResourceName = $"{resourcePrefix}.{resourceBaseName}.zip";
 
             // 优先释放到应用目录，确保 DllImport("xxx.dll") 能被默认搜索路径命中
             // （临时目录不在原生DLL默认搜索路径中，会导致 DllImport 运行时找不到库而抛 DllNotFoundException）
@@ -246,7 +254,7 @@ namespace ALib
             if (!string.IsNullOrEmpty(appDir))
             {
                 var appDllPath = Path.Combine(appDir, dllFileName);
-                if (TryExtract(assembly, zipResourceName, $"{resourcePrefix}.{dllFileName}", appDllPath))
+                if (TryExtract(assembly, zipResourceName, $"{resourcePrefix}.{resourceBaseName}.dll", appDllPath))
                 {
                     XTrace.WriteLine($"DLL已释放到: {appDllPath}");
                     return appDllPath;
@@ -257,9 +265,9 @@ namespace ALib
             // 释放到 Temp 后必须依赖已注册的 DllImport 解析器按绝对路径加载，否则 DllImport 找不到库。
             var tempDir = Path.Combine(Path.GetTempPath(), "ALib.Native");
             string tempDllPath = Path.Combine(tempDir, dllFileName);
-            if (!TryExtract(assembly, zipResourceName, $"{resourcePrefix}.{dllFileName}", tempDllPath))
+            if (!TryExtract(assembly, zipResourceName, $"{resourcePrefix}.{resourceBaseName}.dll", tempDllPath))
             {
-                throw new InvalidOperationException($"无法释放嵌入资源: {resourcePrefix}.{dllFileName} 或 {zipResourceName}");
+                throw new InvalidOperationException($"无法释放嵌入资源: {resourcePrefix}.{resourceBaseName}.dll 或 {zipResourceName}");
             }
 
             // 进程退出时清理临时目录内本次释放的文件
