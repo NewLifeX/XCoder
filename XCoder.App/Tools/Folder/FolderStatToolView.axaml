@@ -28,8 +28,31 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <Button Name="BackButton" Classes="secondary" Content="{loc:Tr '↑ Up'}" FontSize="12"
                     ToolTip.Tip="{loc:Tr 'Go up (Alt+Up or Backspace)'}" />
-            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Disabled">
+            <!-- AllowAutoHide=False 让滚动条独占一行，Fluent 默认的悬浮滚动条会盖住路径文字 -->
+            <ScrollViewer Name="CrumbScroll" Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
+                <ScrollViewer.Resources>
+                    <!-- 细滚动条：8 像素高，尽量少占工具栏高度 -->
+                    <x:Double x:Key="ScrollBarSize">8</x:Double>
+                </ScrollViewer.Resources>
+                <ScrollViewer.Styles>
+                    <!-- 面包屑只保留滑块，去掉箭头按钮与轨道底色 -->
+                    <Style Selector="ScrollBar:horizontal">
+                        <Setter Property="Margin" Value="0,1,0,0" />
+                    </Style>
+                    <Style Selector="ScrollBar:horizontal /template/ RepeatButton">
+                        <Setter Property="IsVisible" Value="False" />
+                    </Style>
+                    <Style Selector="ScrollBar:horizontal /template/ Rectangle#TrackRect">
+                        <Setter Property="IsVisible" Value="False" />
+                    </Style>
+                    <Style Selector="ScrollBar:horizontal /template/ Thumb">
+                        <Setter Property="CornerRadius" Value="4" />
+                    </Style>
+                    <Style Selector="ScrollBar:horizontal /template/ Grid#Root">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </ScrollViewer.Styles>
                 <StackPanel Name="CrumbsPanel" Orientation="Horizontal" Spacing="2"
                             VerticalAlignment="Center" Margin="2,0" />
             </ScrollViewer>
