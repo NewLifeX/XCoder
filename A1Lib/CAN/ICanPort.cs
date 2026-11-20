@@ -65,6 +65,8 @@ namespace ALib.CAN
 
         /// <summary>
         /// 枚举各 ICanPort 实现（ZLG/CX/PCAN 等）的设备并汇总输出。
+        /// 各硬件的启用开关由 <see cref="ALibConfig"/> 控制；关闭的硬件不会被枚举，
+        /// 其静态构造函数（含 DLL 加载）也不会触发。
         /// 注意：这里显式调用各实现的静态 EnumDevices()，不使用反射 Invoke。
         /// 原因：部分实现内部调用含 unsafe/fixed 结构体 ref 参数的 P/Invoke，
         /// 反射 Invoke 会走通用封送路径，导致传给原生库的指针错误而原生崩溃（0xC0000409）。
@@ -73,11 +75,15 @@ namespace ALib.CAN
         public static Dictionary<String, ICanPort> EnumDevices()
         {
             var dict = new Dictionary<String, ICanPort>();
+            var cfg = ALibConfig.Current;
 
-            // 新增 ICanPort 实现时，在此追加一行
-            _Collect(dict, () => ALib.ZLG_CAN.ZlgCanPort.EnumDevices());
-            _Collect(dict, () => ALib.CX_CAN.CxCanPort.EnumDevices());
-            _Collect(dict, () => ALib.PEAK_CAN.PeakCanPort.EnumDevices());
+            // 新增 ICanPort 实现时，在此追加一行，并在 ALibConfig 中添加对应开关
+            if (cfg.EnableZlgCan)
+                _Collect(dict, () => ALib.ZLG_CAN.ZlgCanPort.EnumDevices());
+            if (cfg.EnableCxCan)
+                _Collect(dict, () => ALib.CX_CAN.CxCanPort.EnumDevices());
+            if (cfg.EnablePcan)
+                _Collect(dict, () => ALib.PEAK_CAN.PeakCanPort.EnumDevices());
 
             return dict;
         }
