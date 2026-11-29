@@ -55,8 +55,10 @@ public class ApiDiscoverLoopTests
     private static (ApiServer server, Int32 port) StartUdpServer()
     {
         var server = new ApiServer(new NetUri("udp://127.0.0.1:0")) { Log = Logger.Null };
-        server.Register<LoopInfoApi>();
         server.Start();
+
+        // 新版本 Register<T> 按类型名注册为 LoopInfoApi/Info，不再自动落到 Api 控制器，这里直接覆盖内置 Api/Info
+        Register(server.Manager, new LoopInfoApi(), nameof(LoopInfoApi.Info), "Api/Info");
 
         return (server, server.Port);
     }

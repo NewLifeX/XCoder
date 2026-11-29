@@ -68,16 +68,16 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualBasic" Version="10.3.0" />
-    <PackageReference Include="NewLife.Core" Version="12.0.2026.1109-beta0553" />
+    <PackageReference Include="NewLife.Core" Version="12.0.2026.1128-beta0257" />
     <PackageReference Include="NewLife.Map" Version="2.8.2026.1024" />
     <PackageReference Include="NewLife.ModbusRTU" Version="2.1.2026.1024" />
-    <PackageReference Include="NewLife.MQTT" Version="4.0.2026.1024" />
+    <PackageReference Include="NewLife.MQTT" Version="4.0.2026.1122-beta1517" />
     <PackageReference Include="NewLife.Net" Version="4.4.2026.305-beta0011" />
-    <PackageReference Include="NewLife.Redis" Version="7.0.2026.1026-beta0931" />
-    <PackageReference Include="NewLife.Remoting" Version="4.0.2026.1109-beta0753" />
+    <PackageReference Include="NewLife.Redis" Version="7.0.2026.1122-beta1520" />
+    <PackageReference Include="NewLife.Remoting" Version="4.0.2026.1122-beta1417" />
     <PackageReference Include="NewLife.Security" Version="11.19.2026.926" />
-    <PackageReference Include="NewLife.Stardust" Version="3.10.2026.1111-beta0433" />
-    <PackageReference Include="NewLife.XCode" Version="12.3.2026.1109-beta1547" />
+    <PackageReference Include="NewLife.Stardust" Version="3.10.2026.1126-beta0758" />
+    <PackageReference Include="NewLife.XCode" Version="12.3.2026.1128-beta0445" />
     <PackageReference Include="SSH.NET" Version="2026.0.0" />
     <PackageReference Include="System.IO.Ports" Version="10.0.15" />
     <PackageReference Include="System.Management" Version="10.0.15" />
