@@ -20,6 +20,8 @@
     <OutputPath>..\Bin\XCoder</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <ApplicationIcon>Assets\leaf.ico</ApplicationIcon>
+    <!-- 发布时预编译（ReadyToRun），减少启动 JIT，代价是体积增大；LoongArch 等非官方 RID 不支持则跳过 -->
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.Contains('loongarch'))">true</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>
