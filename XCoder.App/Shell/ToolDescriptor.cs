@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using Avalonia.Controls;
 using NewLife.XCoder.Services;
 
 namespace NewLife.XCoder.Shell;
@@ -19,8 +20,9 @@ public sealed record ToolCategory(String Key, String Title, String Icon)
 /// <param name="Description">一句话说明</param>
 /// <param name="Category">所属分类</param>
 /// <param name="Icon">图标字形</param>
-/// <param name="ViewType">工具窗口类型；为空表示尚未迁移</param>
+/// <param name="ViewType">工具窗口类型，仅供诊断与测试；为空表示尚未迁移</param>
 /// <param name="Keywords">搜索关键字</param>
+/// <param name="ViewFactory">视图工厂；不依赖反射构造，AOT/裁剪下不会因构造器被裁掉而失效</param>
 public sealed record ToolDescriptor(
     String Key,
     String Title,
@@ -28,13 +30,18 @@ public sealed record ToolDescriptor(
     String Category,
     String Icon,
     Type? ViewType = null,
-    String[]? Keywords = null)
+    String[]? Keywords = null,
+    Func<Control>? ViewFactory = null)
 {
     /// <summary>当前语言下的工具名称</summary>
     public String DisplayTitle => LocalizationService.T(Title);
 
     /// <summary>当前语言下的一句话说明</summary>
     public String DisplayDescription => LocalizationService.T(Description);
+
+    /// <summary>创建新视图实例</summary>
+    /// <returns>新实例；尚未迁移时返回 null</returns>
+    public Control? CreateView() => ViewFactory?.Invoke();
 }
 
 /// <summary>已打开的工具实例；标签与浮动窗口共享同一实例</summary>

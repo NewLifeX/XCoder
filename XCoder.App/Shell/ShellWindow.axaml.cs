@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -500,7 +500,7 @@ public partial class ShellWindow : Window
 
     private Control BuildCard(ToolDescriptor tool, Boolean showCategory)
     {
-        var migrated = tool.ViewType != null;
+        var migrated = tool.ViewFactory != null;
         var card = new Border
         {
             Classes = { "card" },
@@ -629,7 +629,7 @@ public partial class ShellWindow : Window
 
     private void OpenTool(ToolDescriptor tool)
     {
-        if (tool.ViewType == null)
+        if (tool.ViewFactory == null)
         {
             SetStatus(tool.DisplayTitle, LocalizationService.T("Not migrated yet; see Doc/功能清单.md"));
             return;
@@ -649,10 +649,10 @@ public partial class ShellWindow : Window
             return;
         }
 
-        Object? instance;
+        Control? instance;
         try
         {
-            instance = Activator.CreateInstance(tool.ViewType);
+            instance = tool.CreateView();
         }
         catch (Exception ex)
         {
@@ -661,22 +661,23 @@ public partial class ShellWindow : Window
             return;
         }
 
-        // 新式工具：本身就是 UserControl，直接放进标签
-        if (instance is Control direct && instance is not Window)
+        if (instance == null)
         {
-            var item = new ToolSession(tool, direct, null);
+            SetStatus(tool.DisplayTitle, LocalizationService.T("Not migrated yet; see Doc/功能清单.md"));
+            return;
+        }
+
+        // 新式工具：本身就是 UserControl，直接放进标签
+        if (instance is not Window)
+        {
+            var item = new ToolSession(tool, instance, null);
             _sessions.Add(item);
             Activate(item);
             RecentToolsStore.Push(tool.Key);
             return;
         }
 
-        if (instance is not Window source)
-        {
-            SetStatus(tool.DisplayTitle, LocalizationService.Format("Unsupported tool type: {0}", tool.ViewType.FullName));
-            return;
-        }
-
+        var source = (Window)instance;
         Control? view = null;
         try
         {

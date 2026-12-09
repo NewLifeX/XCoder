@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Avalonia.Controls;
 using NewLife;
 using NewLife.XCoder.Tools.Can;
 using NewLife.XCoder.Tools.Coord;
@@ -32,8 +33,112 @@ public static class ToolRegistry
         new("sys", "System", "🛠"),
     ];
 
+
+    /// <summary>工具键到视图类型。视图工厂经 <see cref="CreateFactory"/> 按需生成，避免 37 个泛型工厂集中在一个静态构造里</summary>
+    private static readonly Dictionary<String, Type> _viewTypes = new(StringComparer.Ordinal)
+    {
+        ["modeling"] = typeof(DataModelingWindow),
+        ["sync"] = typeof(DataSyncWindow),
+        ["sql"] = typeof(SqlWorkbenchToolView),
+        ["api"] = typeof(ApiDebugWindow),
+        ["discover"] = typeof(ApiDiscoverWindow),
+        ["redis"] = typeof(RedisManagerWindow),
+        ["regex"] = typeof(RegexToolView),
+        ["crypto"] = typeof(CryptoToolView),
+        ["symmetric"] = typeof(SymmetricToolView),
+        ["md5"] = typeof(Md5ToolView),
+        ["filecode"] = typeof(FileEncodingToolView),
+        ["network"] = typeof(NetworkWindow),
+        ["message"] = typeof(MessageDebugWindow),
+        ["mqtt"] = typeof(MqttWindow),
+        ["ssh"] = typeof(SshWindow),
+        ["modbustcp"] = typeof(ModbusTcpWindow),
+        ["modbusrtu"] = typeof(ModbusRtuWindow),
+        ["serial"] = typeof(SerialPortWindow),
+        ["voicecast"] = typeof(VoiceNotifyToolView),
+        ["can"] = typeof(CanToolView),
+        ["settings"] = typeof(SettingsToolView),
+        ["platform"] = typeof(PlatformToolView),
+        ["dbc"] = typeof(DbcToolView),
+        ["mbmaster"] = typeof(ModbusMasterToolView),
+        ["mbslave"] = typeof(ModbusSlaveToolView),
+        ["io"] = typeof(IoControlWindow),
+        ["usb"] = typeof(UsbDeviceWindow),
+        ["audio"] = typeof(AudioDeviceWindow),
+        ["ip"] = typeof(IpConfigWindow),
+        ["icon"] = typeof(IconToolWindow),
+        ["folder"] = typeof(FolderStatToolView),
+        ["coord"] = typeof(CoordToolView),
+        ["gps"] = typeof(GpsWindow),
+        ["map"] = typeof(MapWindow),
+        ["backup"] = typeof(BackupWindow),
+        ["speech"] = typeof(SpeechWindow),
+        ["mel"] = typeof(MelSpectrumWindow),
+    };
+
+    /// <summary>按视图类型生成工厂委托。用静态泛型方法而非反射构造，AOT/裁剪下构造器不会被误删</summary>
+    /// <typeparam name="T">视图类型</typeparam>
+    /// <returns>视图工厂</returns>
+    private static Func<Control> Factory<T>() where T : Control, new() => static () => new T();
+
+    /// <summary>给工具补上视图工厂；视图类型为空的保持为空</summary>
+    /// <param name="tools">工具清单</param>
+    /// <returns>带工厂的工具清单</returns>
+    private static IReadOnlyList<ToolDescriptor> WithFactories(IReadOnlyList<ToolDescriptor> tools)
+    {
+        var list = new ToolDescriptor[tools.Count];
+        for (var i = 0; i < tools.Count; i++)
+        {
+            var tool = tools[i];
+            list[i] = tool.ViewType == null ? tool : tool with { ViewFactory = CreateFactory(tool.ViewType) };
+        }
+
+        return list;
+    }
+
+    private static Func<Control>? CreateFactory(Type type)
+    {
+        if (type == typeof(ApiDebugWindow)) return Factory<ApiDebugWindow>();
+        if (type == typeof(ApiDiscoverWindow)) return Factory<ApiDiscoverWindow>();
+        if (type == typeof(AudioDeviceWindow)) return Factory<AudioDeviceWindow>();
+        if (type == typeof(BackupWindow)) return Factory<BackupWindow>();
+        if (type == typeof(CanToolView)) return Factory<CanToolView>();
+        if (type == typeof(CoordToolView)) return Factory<CoordToolView>();
+        if (type == typeof(CryptoToolView)) return Factory<CryptoToolView>();
+        if (type == typeof(DataModelingWindow)) return Factory<DataModelingWindow>();
+        if (type == typeof(DataSyncWindow)) return Factory<DataSyncWindow>();
+        if (type == typeof(DbcToolView)) return Factory<DbcToolView>();
+        if (type == typeof(FileEncodingToolView)) return Factory<FileEncodingToolView>();
+        if (type == typeof(FolderStatToolView)) return Factory<FolderStatToolView>();
+        if (type == typeof(GpsWindow)) return Factory<GpsWindow>();
+        if (type == typeof(IconToolWindow)) return Factory<IconToolWindow>();
+        if (type == typeof(IoControlWindow)) return Factory<IoControlWindow>();
+        if (type == typeof(IpConfigWindow)) return Factory<IpConfigWindow>();
+        if (type == typeof(MapWindow)) return Factory<MapWindow>();
+        if (type == typeof(Md5ToolView)) return Factory<Md5ToolView>();
+        if (type == typeof(MelSpectrumWindow)) return Factory<MelSpectrumWindow>();
+        if (type == typeof(MessageDebugWindow)) return Factory<MessageDebugWindow>();
+        if (type == typeof(ModbusMasterToolView)) return Factory<ModbusMasterToolView>();
+        if (type == typeof(ModbusRtuWindow)) return Factory<ModbusRtuWindow>();
+        if (type == typeof(ModbusSlaveToolView)) return Factory<ModbusSlaveToolView>();
+        if (type == typeof(ModbusTcpWindow)) return Factory<ModbusTcpWindow>();
+        if (type == typeof(MqttWindow)) return Factory<MqttWindow>();
+        if (type == typeof(NetworkWindow)) return Factory<NetworkWindow>();
+        if (type == typeof(PlatformToolView)) return Factory<PlatformToolView>();
+        if (type == typeof(RedisManagerWindow)) return Factory<RedisManagerWindow>();
+        if (type == typeof(RegexToolView)) return Factory<RegexToolView>();
+        if (type == typeof(SerialPortWindow)) return Factory<SerialPortWindow>();
+        if (type == typeof(SettingsToolView)) return Factory<SettingsToolView>();
+        if (type == typeof(SpeechWindow)) return Factory<SpeechWindow>();
+        if (type == typeof(SqlWorkbenchToolView)) return Factory<SqlWorkbenchToolView>();
+        if (type == typeof(SshWindow)) return Factory<SshWindow>();
+        if (type == typeof(SymmetricToolView)) return Factory<SymmetricToolView>();
+        if (type == typeof(UsbDeviceWindow)) return Factory<UsbDeviceWindow>();
+        if (type == typeof(VoiceNotifyToolView)) return Factory<VoiceNotifyToolView>();
+        return null;
+    }
     /// <summary>全部工具（35 个）；ViewType 为空的表示尚未迁移</summary>
-    public static IReadOnlyList<ToolDescriptor> Tools { get; } =
+    public static IReadOnlyList<ToolDescriptor> Tools { get; } = WithFactories(
     [
         // 开发与数据
         new("modeling", "Data Modeling", "Connect to a database or import a model to generate entity code and DDL.", "dev", "🗄", typeof(DataModelingWindow), ["数据库", "实体", "代码生成", "DDL"]),
@@ -79,7 +184,7 @@ public static class ToolRegistry
         new("backup", "Phone Backup", "Back up and organize device files via adb.", "eff", "📱", typeof(BackupWindow), ["手机", "adb", "备份"]),
         new("speech", "Voice Assistant", "Text-to-speech broadcast and audio export.", "eff", "🗣", typeof(SpeechWindow), ["语音", "合成", "TTS"]),
         new("mel", "Mel Spectrum", "Audio capture, Mel spectrum computation and visualization.", "eff", "🎶", typeof(MelSpectrumWindow), ["频谱", "音频"]),
-    ];
+    ]);
 
     /// <summary>按分类取工具</summary>
     /// <param name="category">分类标识</param>
