@@ -196,6 +196,7 @@ public partial class MapViewModel : ObservableObject
                 if (methodName.Contains("city", StringComparison.OrdinalIgnoreCase)) ps["city"] = city;
                 if (methodName.Contains("point", StringComparison.OrdinalIgnoreCase)) ps["point"] = point;
 
+                // 兜底分支按方法名反射调用，服务商方法名来自静态表；裁剪下需保留公开方法
                 var method = map.GetType().GetMethod(methodName);
                 if (method == null) return;
 
