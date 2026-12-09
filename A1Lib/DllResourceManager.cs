@@ -150,24 +150,11 @@ namespace ALib
         }
 
         /// <summary>
-        /// 获取应用目录。单文件发布时 Assembly.Location 为空字符串，必须回退到 AppContext.BaseDirectory。
+        /// 获取应用目录。单文件与 NativeAOT 下 Assembly.Location 恒为空字符串，直接以 AppContext.BaseDirectory 为准。
         /// </summary>
-        private static string GetAppDirectory()
-        {
-            try
-            {
-                var location = Assembly.GetExecutingAssembly().Location;
-                if (!string.IsNullOrEmpty(location))
-                {
-                    var dir = Path.GetDirectoryName(location);
-                    if (!string.IsNullOrEmpty(dir)) return dir;
-                }
-            }
-            catch { }
-
-            // 单文件发布会走到这里：BaseDirectory 指向 exe 所在目录
-            return AppContext.BaseDirectory;
-        }
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("SingleFile", "IL3000:Avoid accessing Assembly file path when publishing as a single file",
+            Justification = "已直接使用 AppContext.BaseDirectory，不再访问 Assembly.Location")]
+        private static string GetAppDirectory() => AppContext.BaseDirectory;
 
         /// <summary>
         /// 在系统路径中查找DLL文件

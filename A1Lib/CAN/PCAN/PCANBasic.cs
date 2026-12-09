@@ -1609,7 +1609,7 @@ namespace Peak.Can.Basic
         {
             if (ChannelsBuffer == null)
                 return TPCANStatus.PCAN_ERROR_ILLPARAMVAL;
-            return GetValue(Channel, Parameter, ChannelsBuffer, (uint)(ChannelsBuffer.Length * Marshal.SizeOf(typeof(TPCANChannelInformation))));
+            return GetValue(Channel, Parameter, ChannelsBuffer, (uint)(ChannelsBuffer.Length * Marshal.SizeOf<TPCANChannelInformation>()));
         }
 
         /// <summary>
