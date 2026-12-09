@@ -1,6 +1,6 @@
 # NewLife.XCoder - XCoder Developer Toolbox
 
-![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.XCoder?logo=github)
+[![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.XCoder?logo=github)](LICENSE)
 ![NuGet Downloads](https://img.shields.io/nuget/dt/NewLife.XCoder?logo=nuget)
 ![NuGet](https://img.shields.io/nuget/v/NewLife.XCoder?logo=nuget)
 ![NuGet prerelease](https://img.shields.io/nuget/vpre/NewLife.XCoder?label=dev%20nuget&logo=nuget)
@@ -95,3 +95,9 @@ Website: https://newlifex.com · Open source organization: https://github.com/Ne
 ![智能大石头](https://newlifex.com/stone.jpg)
 
 </details>
+
+## License
+
+MIT License © 2002-2026 NewLife Team
+
+[GitHub](https://github.com/NewLifeX/NewLife.XCoder) | [Website](https://newlifex.com)

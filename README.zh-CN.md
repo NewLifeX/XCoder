@@ -1,6 +1,6 @@
 # NewLife.XCoder - 新生命码神工具
 
-![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.XCoder?logo=github)
+[![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.XCoder?logo=github)](LICENSE)
 ![NuGet Downloads](https://img.shields.io/nuget/dt/NewLife.XCoder?logo=nuget)
 ![NuGet](https://img.shields.io/nuget/v/NewLife.XCoder?logo=nuget)
 ![NuGet prerelease](https://img.shields.io/nuget/vpre/NewLife.XCoder?label=dev%20nuget&logo=nuget)
@@ -97,3 +97,9 @@ NewLife 生态按依赖分层，各项目独立版本、独立发版。下面的
 ![智能大石头](https://newlifex.com/stone.jpg)
 
 </details>
+
+## 授权
+
+MIT License © 2002-2026 新生命开发团队
+
+[GitHub](https://github.com/NewLifeX/NewLife.XCoder) | [Website](https://newlifex.com)
