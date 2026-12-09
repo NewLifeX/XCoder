@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -69,6 +69,22 @@ public partial class MapViewModel : ObservableObject
     private Boolean _formatAddress;
 
     private Dictionary<String, NewLife.Map.Map> _cache = [];
+
+    /// <summary>地图服务商工厂。显式登记而非扫描程序集子类，裁剪/AOT 下不会因类型被移除而丢失</summary>
+    /// <remarks>只登记工具界面支持的服务商；天地图/Nominatim 等未适配的服务商不在此列</remarks>
+    public static readonly Dictionary<String, Func<NewLife.Map.Map>> Providers = new(StringComparer.Ordinal)
+    {
+        [nameof(BaiduMap)] = static () => new BaiduMap(),
+        [nameof(AMap)] = static () => new AMap(),
+        [nameof(WeMap)] = static () => new WeMap(),
+    };
+
+    public static readonly Dictionary<String, String[]> ProviderMethods = new(StringComparer.Ordinal)
+    {
+        [nameof(BaiduMap)] = ["GetGeoAsync", "GetReverseGeoAsync", "GetDistanceAsync", "ConvertAsync"],
+        [nameof(AMap)] = ["GetGeoAsync", "GetReverseGeoAsync", "GetDistanceAsync", "ConvertAsync"],
+        [nameof(WeMap)] = ["GetGeoAsync", "GetReverseGeoAsync", "GetDistanceAsync", "ConvertAsync"],
+    };
     #endregion
 
     #region 构造
@@ -81,9 +97,9 @@ public partial class MapViewModel : ObservableObject
     private void LoadMaps()
     {
         MapTypes.Clear();
-        foreach (var item in typeof(IMap).GetAllSubclasses())
+        foreach (var item in Providers.Keys)
         {
-            MapTypes.Add(item.Name);
+            MapTypes.Add(item);
         }
         if (MapTypes.Count > 0) SelectedMap = MapTypes[0];
     }
@@ -93,12 +109,8 @@ public partial class MapViewModel : ObservableObject
         Methods.Clear();
         if (value.IsNullOrEmpty()) return;
 
-        var type = typeof(IMap).GetAllSubclasses().FirstOrDefault(e => e.Name == value);
-        if (type == null) return;
+        if (!ProviderMethods.TryGetValue(value, out var methods)) return;
 
-        var methods = type.GetMethods()
-            .Where(m => m.IsPublic && !m.IsStatic && m.DeclaringType != typeof(Object))
-            .Select(m => m.Name);
         foreach (var m in methods)
         {
             Methods.Add(m);
@@ -116,17 +128,13 @@ public partial class MapViewModel : ObservableObject
         var methodName = SelectedMethod;
         if (typeName.IsNullOrEmpty() || methodName.IsNullOrEmpty()) return;
 
-        var type = typeof(IMap).GetAllSubclasses().FirstOrDefault(e => e.Name == typeName);
-        if (type == null) return;
+        if (!Providers.ContainsKey(typeName)) return;
 
         try
         {
             if (!_cache.TryGetValue(typeName, out var map))
             {
-                var provider = ObjectContainer.Provider;
-                map = type.GetConstructor(new[] { typeof(IServiceProvider) }) != null
-                    ? type.CreateInstance(provider) as NewLife.Map.Map
-                    : type.CreateInstance() as NewLife.Map.Map;
+                map = Providers[typeName]();
                 if (map != null) map.Log = XTrace.Log;
                 if (map != null) _cache[typeName] = map;
             }
@@ -188,7 +196,10 @@ public partial class MapViewModel : ObservableObject
                 if (methodName.Contains("city", StringComparison.OrdinalIgnoreCase)) ps["city"] = city;
                 if (methodName.Contains("point", StringComparison.OrdinalIgnoreCase)) ps["point"] = point;
 
-                var task = map.InvokeWithParams(type.GetMethod(methodName), ps) as Task;
+                var method = map.GetType().GetMethod(methodName);
+                if (method == null) return;
+
+                var task = map.InvokeWithParams(method, ps) as Task;
                 if (task != null)
                 {
                     await task;
