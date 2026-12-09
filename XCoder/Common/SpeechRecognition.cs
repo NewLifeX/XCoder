@@ -1,13 +1,58 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection;
-using NewLife.IO;
+using System.Linq;
+using System.Speech.Recognition;
 using NewLife.Log;
 using NewLife.Model;
 using NewLife.Reflection;
 
 namespace NewLife.Windows
 {
+    /// <summary>系统语音识别器。直接引用 System.Speech 类型，不依赖运行期脚本编译，AOT 下同样可用</summary>
+    internal sealed class Speech : ISpeech
+    {
+        private readonly SpeechRecognitionEngine _engine = new();
+
+        /// <summary>语音识别事件</summary>
+        public event EventHandler<RecognitionEventArgs> SpeechRecognized;
+
+        /// <summary>初始化识别器</summary>
+        /// <returns>是否可用</returns>
+        public Boolean Init()
+        {
+            try
+            {
+                _engine.SpeechRecognized += (s, e) =>
+                {
+                    // 识别结果可能为空，或者唯一结果置信度不足，前者直接忽略
+                    var result = e.Result;
+                    if (result != null) SpeechRecognized?.Invoke(this, new RecognitionEventArgs(result.Confidence, result.Text));
+                };
+                _engine.SetInputToDefaultAudioDevice();
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>设置识别短语</summary>
+        /// <param name="phrases">短语清单</param>
+        public void SetChoices(IEnumerable<String> phrases)
+        {
+            var choices = phrases.Where(e => !e.IsNullOrEmpty()).Select(e => e.Trim()).Distinct().ToArray();
+            if (choices.Length == 0) return;
+
+            var builder = new GrammarBuilder(new Choices(choices));
+            _engine.LoadGrammarAsync(new Grammar(builder));
+        }
+
+        /// <summary>释放识别器</summary>
+        public void Dispose() => _engine.Dispose();
+    }
+
     /// <summary>语音识别</summary>
     public class SpeechRecognition : DisposeBase
     {
@@ -61,15 +106,7 @@ namespace NewLife.Windows
 
             try
             {
-                Assembly.Load("System.Speech, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35");
-
-                var code = Assembly.GetExecutingAssembly().GetFileResource("MySpeech.cs").ToStr();
-                var sc = ScriptEngine.Create(code, false);
-                sc.Compile();
-
-                _speech = sc.Type.CreateInstance() as ISpeech;
-                if (_speech == null) return false;
-
+                _speech = new Speech();
                 if (!_speech.Init()) return false;
 
                 _speech.SpeechRecognized += _rg_SpeechRecognized;
@@ -79,7 +116,8 @@ namespace NewLife.Windows
             catch (Exception ex)
             {
                 XTrace.WriteException(ex);
-                _speech.TryDispose();
+                (_speech as IDisposable)?.Dispose();
+                _speech = null;
                 return false;
             }
         }
