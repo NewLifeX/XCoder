@@ -28,6 +28,8 @@ public class ToolLayoutTests
 
     private sealed record LayoutResult(Double Width, Double Height, Double TextHeight, Boolean ChecksGrowth);
 
+    private static LayoutResult Measure(ToolDescriptor tool, Double width, Double height) => Measure(UiSession.CreateView(tool), width, height);
+
     private static LayoutResult Measure(Type viewType, Double width, Double height) => Measure((Control)Activator.CreateInstance(viewType)!, width, height);
 
     private static LayoutResult Measure(Control instance, Double width, Double height)
@@ -67,7 +69,7 @@ public class ToolLayoutTests
         {
             var failures = new List<String>();
             var views = ToolRegistry.Tools
-                .Where(e => e.ViewType != null)
+                .Where(e => e.ViewFactory != null)
                 .ToList();
 
             Assert.NotEmpty(views);
@@ -76,13 +78,13 @@ public class ToolLayoutTests
             {
                 try
                 {
-                    var large = Measure(tool.ViewType!, 1600, 1000);
+                    var large = Measure(tool, 1600, 1000);
                     if (large.Width <= 1500) failures.Add($"{tool.Key}: 页面宽度未铺满（{large.Width:F0}）");
                     if (large.Height <= 900) failures.Add($"{tool.Key}: 页面高度未铺满（{large.Height:F0}）");
 
                     if (large.ChecksGrowth && large.TextHeight > 0)
                     {
-                        var small = Measure(tool.ViewType!, 900, 600);
+                        var small = Measure(tool, 900, 600);
                         if (large.TextHeight <= small.TextHeight + 50)
                             failures.Add($"{tool.Key}: 文本框未随窗口放大（{small.TextHeight:F0} -> {large.TextHeight:F0}）");
                     }

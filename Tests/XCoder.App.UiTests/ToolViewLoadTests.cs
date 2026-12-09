@@ -49,12 +49,7 @@ public class ToolViewLoadTests
             {
                 try
                 {
-                    var instance = Activator.CreateInstance(tool.ViewType);
-                    if (instance is not Control control)
-                    {
-                        failures.Add($"{tool.Key}: 未生成 Control，实际 {instance?.GetType().Name ?? "null"}");
-                        continue;
-                    }
+                    var control = UiSession.CreateView(tool);
 
                     // 走一次布局，暴露 XAML 里的绑定/样式错误
                     control.Measure(new Size(1024, 768));

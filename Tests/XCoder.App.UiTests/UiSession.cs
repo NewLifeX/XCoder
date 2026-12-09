@@ -1,7 +1,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Controls;
 using Avalonia.Headless;
+using NewLife.XCoder.Shell;
 
 // Avalonia 无头会话是进程级单例，测试必须串行执行，否则会互相抢 UI 线程
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
@@ -17,6 +19,12 @@ internal static class UiSession
 {
     private static readonly Lazy<HeadlessUnitTestSession> _session = new(() =>
         HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder)));
+
+    /// <summary>按工具视图类型构造实例，与外壳走同一工厂，不依赖反射</summary>
+    /// <param name="tool">工具描述</param>
+    /// <returns>工具视图</returns>
+    public static Control CreateView(ToolDescriptor tool) =>
+        tool.CreateView() ?? throw new InvalidOperationException($"{tool.Key}: 未登记视图工厂");
 
     /// <summary>在 UI 线程上同步执行</summary>
     /// <param name="action">要执行的动作</param>

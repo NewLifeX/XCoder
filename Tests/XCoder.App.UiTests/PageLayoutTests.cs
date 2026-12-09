@@ -71,9 +71,9 @@ public class PageLayoutTests
         {
             var failures = new List<String>();
 
-            foreach (var tool in ToolRegistry.Tools.Where(e => e.ViewType != null))
+            foreach (var tool in ToolRegistry.Tools.Where(e => e.ViewFactory != null))
             {
-                var view = CreateView(tool.ViewType!);
+                var view = CreateView(tool);
                 var scroll = view.GetVisualDescendants().OfType<ScrollViewer>()
                     .FirstOrDefault(e => e.Name == "PageScroll");
                 if (scroll == null) continue;
@@ -98,7 +98,7 @@ public class PageLayoutTests
             var tool = ToolRegistry.Find("md5");
             Assert.NotNull(tool);
 
-            var view = CreateView(tool!.ViewType!);
+            var view = CreateView(tool!);
             var window = new Window
             {
                 Width = 1200,
@@ -132,9 +132,9 @@ public class PageLayoutTests
     /// <summary>构造工具视图；窗口型工具把内容与窗口级样式搬出来，与外壳行为一致</summary>
     /// <param name="viewType">视图类型</param>
     /// <returns>可放入窗口的内容控件</returns>
-    private static Control CreateView(Type viewType)
+    private static Control CreateView(ToolDescriptor tool)
     {
-        var instance = (Control)Activator.CreateInstance(viewType)!;
+        var instance = UiSession.CreateView(tool);
         if (instance is not Window source) return instance;
 
         var view = source.Content as Control ?? new Panel();
