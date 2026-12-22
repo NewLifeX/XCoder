@@ -247,6 +247,11 @@ namespace ALib.Can_Uds
             Transport = port.GetOrAdd(IsoTpChannel.KeyItems, () => new IsoTpChannel(port, responseId, requestId));
             Transport.Log = Log;
             Transport.MessageReceived += OnMessageReceived;
+
+            // 对齐固件线格式：流控帧走请求 ID（项目约定，见 02_ISO-TP传输规范.md），FC 参数 BS=8、STmin=1ms
+            Transport.FlowControlId = requestId;
+            Transport.RxBlockSize = 8;
+            Transport.RxSTmin = 1;
         }
 
         #region 注册

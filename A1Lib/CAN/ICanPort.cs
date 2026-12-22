@@ -337,10 +337,24 @@ namespace ALib.CAN
         /// <summary>日志</summary>
         public ILog Log { get; set; } = Logger.Null;
 
-        /// <summary>写日志</summary>
+        /// <summary>静态日志，用于 EnumDevices 等静态方法，由应用层注入</summary>
+        public static ILog StaticLog { get; set; } = Logger.Null;
+
+        /// <summary>写实例日志</summary>
         /// <param name="format"></param>
         /// <param name="args"></param>
-        protected void WriteLog(String format, params Object[] args) => Log?.Info(LogPre + format, args);
+        protected void WriteLog(String format, params Object[] args)
+        {
+            Log?.Info(LogPre + format, args);
+        }
+
+        /// <summary>写静态日志</summary>
+        /// <param name="format"></param>
+        /// <param name="args"></param>
+        protected static void WriteStaticLog(String format, params Object[] args)
+        {
+            StaticLog?.Info(format, args);
+        }
 
         /// <summary>日志前缀，由各实现指定（如 "ZLG " / "CX " / "PCAN "）</summary>
         protected virtual String LogPre => "CAN ";

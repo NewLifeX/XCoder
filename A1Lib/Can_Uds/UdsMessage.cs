@@ -179,6 +179,12 @@ namespace ALib.Can_Uds
                 ResponseSid = raw[0],
             };
 
+            // 否定响应回显的必须是本次请求的 SID
+            if (raw[0] == UdsConstants.NegativeResponseSid && raw.Length >= 2 && raw[1] != (Byte)requestSid) return null;
+
+            // 肯定响应必须是本次请求 SID + 0x40，否则视为无关报文（如残留的 7E 00）
+            if (raw[0] != UdsConstants.NegativeResponseSid && raw[0] != (Byte)((Byte)requestSid + 0x40)) return null;
+
             if (raw[0] == UdsConstants.NegativeResponseSid)
             {
                 res.IsNegative = true;

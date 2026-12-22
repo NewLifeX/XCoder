@@ -62,6 +62,7 @@
             lvMessage.UseCompatibleStateImageBehavior = false;
             lvMessage.View = View.Details;
             lvMessage.ItemSelectionChanged += lvMessage_ItemSelectionChanged;
+            lvMessage.ColumnClick += lvMessage_ColumnClick;
             // 
             // lvCanId
             // 

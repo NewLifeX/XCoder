@@ -50,7 +50,7 @@ namespace ALib.PEAK_CAN
         #region 设备枚举
 
         /// <summary>枚举当前计算机上所有可用的 PCAN 通道（未打开，仅列出）</summary>
-        /// <returns>key = "PCAN-{设备名}-{控制器号}"，value = 可配置的 ICanPort 实例</returns>
+        /// <returns>key = "PCAN-{设备名(去掉PCAN前缀)}-{控制器号}-0x{通道句柄}"，value = 可配置的 ICanPort 实例</returns>
         public new static Dictionary<String, ICanPort> EnumDevices()
         {
             var dict = new Dictionary<String, ICanPort>();
@@ -60,22 +60,37 @@ namespace ALib.PEAK_CAN
                 var st = PCANBasic.GetValue(PCANBasic.PCAN_NONEBUS, TPCANParameter.PCAN_ATTACHED_CHANNELS, buffer);
                 if (st != TPCANStatus.PCAN_ERROR_OK) return dict;
 
+                var attached = 0;
                 foreach (var ci in buffer)
                 {
                     if (ci.channel_handle == PCANBasic.PCAN_NONEBUS) continue;
                     // 跳过不可用通道（PCAN_CHANNEL_UNAVAILABLE = 0）
-                    if (ci.channel_condition == 0) continue;
+                    if (ci.channel_condition == PCANBasic.PCAN_CHANNEL_UNAVAILABLE) continue;
+                    attached++;
 
-                    var name = $"PCAN-{ci.device_name}-{ci.controller_number}";
+                    // 同型号 PCAN 的 device_name / controller_number 完全相同，
+                    // 必须把 channel_handle（USBBUS1=0x51、USBBUS2=0x52 ...）纳入 key，
+                    // 否则 dict[name] = port 会互相覆盖，表现为"插了两个只枚举出一个"。
+                    // device_name 通常已带 "PCAN-" 前缀（如 PCAN-USB），去掉避免重复
+                    var deviceName = ci.device_name ?? String.Empty;
+                    if (deviceName.StartsWith("PCAN-", StringComparison.OrdinalIgnoreCase))
+                        deviceName = deviceName.Substring(5);
+
+                    var name = $"PCAN-{deviceName}-{ci.controller_number}-0x{ci.channel_handle:X2}";
                     var port = new PeakCanPort(name);
                     port.Channel = ci.channel_handle;
-                    dict[name] = port;
+                    if (!dict.TryAdd(name, port))
+                        WriteStaticLog("PCAN 枚举跳过重复通道: {0}", name);
                 }
+
+                // 便于区分「驱动层只报一个」与「key 冲突被覆盖」两种情况
+                WriteStaticLog("PCAN 枚举完成: 驱动返回 {0} 个可用通道，列出 {1} 个", attached, dict.Count);
+                WriteStaticLog("abc");
             }
             catch (Exception ex)
             {
                 // 输出完整异常，便于定位（如 DllNotFoundException / EntryPointNotFoundException）
-                XTrace.WriteLine("枚举PCAN设备失败: " + ex.ToString());
+                WriteStaticLog("枚举PCAN设备失败: {0}", ex.ToString());
             }
             return dict;
         }
