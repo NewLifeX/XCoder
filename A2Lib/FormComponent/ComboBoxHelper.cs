@@ -12,7 +12,7 @@ namespace ALib.FormComponent
         private static bool needUp(this ComboBox cb, String[] strs)
         {
             var oldds = cb.DataSource as String[];
-            bool up = false;
+            
             if (oldds == null) return true;
             if (strs.Length != oldds.Length) return true;
             for (int i = 0; i < strs.Length; i++)

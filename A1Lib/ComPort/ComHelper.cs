@@ -34,7 +34,7 @@ namespace ALib.ComPort
                 {
                     var mi = -1;
                     var miStr = did.Split('&', '\\').FirstOrDefault(s => s.StartsWith("MI_"));
-                    mi = miStr != null ? miStr.TrimStart("MI_").ToInt() : -1;
+                    mi = miStr != null ? miStr.TrimPrefix("MI_").ToInt() : -1;
 
                     List<(int, string)> list;
                     if (midic.ContainsKey(key))

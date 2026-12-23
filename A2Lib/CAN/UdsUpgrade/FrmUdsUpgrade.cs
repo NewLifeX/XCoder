@@ -45,6 +45,10 @@ namespace UdsUpgrade
 
         readonly Dictionary<String, ICanPort> _channels = new();
         readonly List<UpgradeTarget> _targets = new();
+
+        /// <summary>外部传入的已打开 CAN 口；为 null 时窗体自行枚举并管理通道</summary>
+        readonly ICanPort _externalPort;
+
         CancellationTokenSource _cts;
         Boolean _busy;
         Boolean _flashActive;
@@ -52,8 +56,16 @@ namespace UdsUpgrade
         System.Windows.Forms.Timer _validateTimer;
         String _validatedPath;
 
-        public FrmUdsUpgrade()
+        public FrmUdsUpgrade() : this(null) { }
+
+        /// <summary>
+        /// 构造函数。<paramref name="externalPort"/> 非空时表示使用宿主已打开的 CAN 口：
+        /// 不再枚举/选择通道，也不负责其 Open/Close/Dispose（生命周期由宿主管理）。
+        /// </summary>
+        /// <param name="externalPort">宿主已打开的 CAN 口，null 则使用窗体自管通道</param>
+        public FrmUdsUpgrade(ICanPort externalPort)
         {
+            _externalPort = externalPort;
             InitializeComponent();
 
             // 构造期 rtbLog 句柄尚未创建，TextControlLog 的 Control.BeginInvoke 会抛异常；
@@ -88,7 +100,20 @@ namespace UdsUpgrade
             };
             SyncIntervalFromTarget();
 
-            Shown += (_, _) => ScanChannels();
+            if (_externalPort != null)
+            {
+                // 外部已传入 CAN 口：隐藏通道选择区，直接使用该端口，不枚举/不关闭
+                lblChannel.Visible = false;
+                cmbChannel.Visible = false;
+                btnScan.Visible = false;
+                UpdateHint();
+                ResetConnection();
+            }
+            else
+            {
+                Shown += (_, _) => ScanChannels();
+            }
+
             FormClosing += (_, _) =>
             {
                 _cts?.Cancel();
@@ -110,10 +135,20 @@ namespace UdsUpgrade
                 ? _targets[cmbTarget.SelectedIndex]
                 : null;
 
+        /// <summary>是否有可用 CAN 口（外部传入或自枚举到）</summary>
+        Boolean HasChannel => _externalPort != null || cmbChannel.Items.Count > 0;
+
+        /// <summary>当前作业使用的 CAN 口：外部端口优先，否则取下拉框选中项</summary>
+        ICanPort ActivePort => _externalPort ??
+            (cmbChannel.SelectedItem is String name && _channels.TryGetValue(name, out var p) ? p : null);
+
         #region 通道枚举
 
         void ScanChannels()
         {
+            // 外部端口由宿主管理，不枚举也不替换
+            if (_externalPort != null) return;
+
             SetStatus("正在查找 CAN 通道");
             RunJob(() =>
             {
@@ -151,12 +186,13 @@ namespace UdsUpgrade
         void UpdateHint()
         {
             var target = CurrentTarget;
+            var prefix = _externalPort != null ? $"CAN 口：{_externalPort.Name} · " : "";
             if (target == null)
             {
-                lblHint.Text = "请在配置文件（Config 目录）中添加升级目标";
+                lblHint.Text = prefix + "请在配置文件（Config 目录）中添加升级目标";
                 return;
             }
-            lblHint.Text = (target.Bitrate / 1000) + " kbps" + (String.IsNullOrEmpty(target.Hint) ? "" : " · " + target.Hint);
+            lblHint.Text = prefix + (target.Bitrate / 1000) + " kbps" + (String.IsNullOrEmpty(target.Hint) ? "" : " · " + target.Hint);
         }
 
         void ResetConnection()
@@ -298,11 +334,15 @@ namespace UdsUpgrade
                 SetStatus("请先在配置文件中添加升级目标。");
                 return;
             }
-            if (!_channels.TryGetValue((String)cmbChannel.SelectedItem, out var port))
+            var port = ActivePort;
+            if (port == null)
             {
                 SetStatus("未发现 CAN 通道，请检查 USB 连接和驱动。");
                 return;
             }
+
+            // 外部端口由宿主打开并设定波特率，升级窗体不改动；自管端口按目标配置下发
+            var external = ReferenceEquals(port, _externalPort);
 
             // 下拉框当前值即本次会话最终使用的帧间隔，不回写配置
             var interval = cmbInterval.SelectedItem is Int32 value ? value : 5;
@@ -322,13 +362,12 @@ namespace UdsUpgrade
                 {
                     WriteLog("channel={0} bitrate={1} target={2} req=0x{3:X8} resp=0x{4:X8} interval={5}ms", port.Name, target.Bitrate, target.Name, target.RequestId, target.ResponseId, interval);
 
-                    // 波特率按升级目标配置下发，打开前确保生效
-                    port.Baudrate = target.ToBaudrate();
+                    if (!external) port.Baudrate = target.ToBaudrate();
                     var flasher = new UdsFlasher(port, target, line => WriteLog("{0}", line)) { FrameIntervalMs = interval };
                     try
                     {
-                        // 各端口实现的 Open() 幂等（已打开直接返回 true）
-                        if (!port.Open())
+                        // 外部端口已由宿主打开；自管端口 Open() 幂等（已打开直接返回 true）
+                        if (!external && !port.Open())
                             throw new IOException("CAN 通道打开失败，请检查适配器占用与驱动。");
 
                         message = body(flasher, token) ?? "";
@@ -337,7 +376,8 @@ namespace UdsUpgrade
                     {
                         // 注销本次 UDS 客户端与 ISO-TP 通道，切换目标后不会沿用上一次的 CANID
                         try { flasher.Close(); } catch { }
-                        try { port.Close(); } catch { }
+                        // 外部端口的关闭由宿主负责，此处不可关闭
+                        if (!external) { try { port.Close(); } catch { } }
                     }
                 }
                 catch (OperationCanceledException)
@@ -420,14 +460,15 @@ namespace UdsUpgrade
         {
             var busy = _busy;
             var hasTarget = CurrentTarget != null;
+            var hasChannel = HasChannel;
             cmbTarget.Enabled = !busy;
-            cmbChannel.Enabled = !busy;
+            cmbChannel.Enabled = !busy && _externalPort == null;
             cmbInterval.Enabled = !busy;
-            btnScan.Enabled = !busy;
+            btnScan.Enabled = !busy && _externalPort == null;
             txtImage.Enabled = !busy;
             btnBrowse.Enabled = !busy;
-            btnCheck.Enabled = !busy && hasTarget && cmbChannel.Items.Count > 0;
-            btnFlash.Enabled = !busy && hasTarget && _imageValid && cmbChannel.Items.Count > 0;
+            btnCheck.Enabled = !busy && hasTarget && hasChannel;
+            btnFlash.Enabled = !busy && hasTarget && _imageValid && hasChannel;
             btnCancel.Enabled = _flashActive && (_cts == null || !_cts.IsCancellationRequested);
         }
 

@@ -405,7 +405,7 @@ public class SerialTransport : DisposeBase, ITransport
                                 var FriendlyName = sub.GetValue("FriendlyName") + "";
                                 if (FriendlyName.Contains($"({name})"))
                                 {
-                                    des = FriendlyName.TrimEnd($"({name})").Trim();
+                                    des = FriendlyName.TrimSuffix($"({name})").Trim();
                                     break;
                                 }
                             }

@@ -102,7 +102,6 @@ namespace ALib.CAN.UdsUpgrade
 
         Thread _keepAlive;
         volatile Boolean _keepStop;
-        volatile Boolean _inFlight;
 
         /// <summary>请求与保活互斥：保活必须排在请求之间，不能穿插多帧发送</summary>
         readonly Object _callLock = new Object();
@@ -324,7 +323,6 @@ namespace ALib.CAN.UdsUpgrade
             {
                 if (cancel.IsCancellationRequested) throw new CancelledException();
 
-                _inFlight = true;
                 try
                 {
                     _log?.Invoke("TX " + ToHex(request));
@@ -348,7 +346,6 @@ namespace ALib.CAN.UdsUpgrade
                 }
                 finally
                 {
-                    _inFlight = false;
                 }
             }
         }
