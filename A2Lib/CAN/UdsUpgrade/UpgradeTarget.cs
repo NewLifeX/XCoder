@@ -12,11 +12,10 @@ namespace ALib.CAN.UdsUpgrade
         /// <summary>连接提示（界面显示，可空）</summary>
         public String Hint { get; set; }
 
-        /// <summary>CAN 波特率（bps），如 250000、500000</summary>
-        public Int32 Bitrate { get; set; } = 250000;
+        /// <summary>CAN 波特率</summary>
+        public ICanPort.Baudrate_e Bitrate { get; set; } = ICanPort.Baudrate_e.B250K;
 
-        /// <summary>诊断地址（NormalFixed 29 位寻址）</summary>
-        public Byte DiagAddr { get; set; }
+
 
         /// <summary>物理请求 CAN ID（工装 → 设备）</summary>
         public UInt32 RequestId { get; set; }
@@ -39,18 +38,18 @@ namespace ALib.CAN.UdsUpgrade
         /// </summary>
         public Int32 MinSendIntervalMs { get; set; } = 5;
 
-        /// <summary>映射为 CAN 端口波特率枚举；不支持的取值回退 250K</summary>
-        public ICanPort.Baudrate_e ToBaudrate()
+        /// <summary>波特率枚举对应的 bps 数值（界面显示与日志用）；未知取值回退 250K</summary>
+        public Int32 ToBps()
         {
             switch (Bitrate)
             {
-                case 1000000: return ICanPort.Baudrate_e.B1000K;
-                case 500000: return ICanPort.Baudrate_e.B500K;
-                case 250000: return ICanPort.Baudrate_e.B250K;
-                case 200000: return ICanPort.Baudrate_e.B200K;
-                case 125000: return ICanPort.Baudrate_e.B125K;
-                case 100000: return ICanPort.Baudrate_e.B100K;
-                default: return ICanPort.Baudrate_e.B250K;
+                case ICanPort.Baudrate_e.B1000K: return 1000000;
+                case ICanPort.Baudrate_e.B500K: return 500000;
+                case ICanPort.Baudrate_e.B250K: return 250000;
+                case ICanPort.Baudrate_e.B200K: return 200000;
+                case ICanPort.Baudrate_e.B125K: return 125000;
+                case ICanPort.Baudrate_e.B100K: return 100000;
+                default: return 250000;
             }
         }
 

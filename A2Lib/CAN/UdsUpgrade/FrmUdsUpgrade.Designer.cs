@@ -47,6 +47,7 @@
             rtbLog = new RichTextBox();
             lblInterval = new Label();
             cmbInterval = new ComboBox();
+            btnConfig = new Button();
             cms_rtLog = new ContextMenuStrip(components);
             tsmiClearLog = new ToolStripMenuItem();
             cms_rtLog.SuspendLayout();
@@ -213,6 +214,16 @@
             cmbInterval.Size = new Size(107, 25);
             cmbInterval.TabIndex = 16;
             // 
+            // btnConfig
+            // 
+            btnConfig.Location = new Point(540, 15);
+            btnConfig.Name = "btnConfig";
+            btnConfig.Size = new Size(80, 27);
+            btnConfig.TabIndex = 18;
+            btnConfig.Text = "配置目标";
+            btnConfig.UseVisualStyleBackColor = true;
+            btnConfig.Click += BtnConfig_Click;
+            // 
             // cms_rtLog
             // 
             cms_rtLog.Items.AddRange(new ToolStripItem[] { tsmiClearLog });
@@ -249,6 +260,7 @@
             Controls.Add(lblStatus);
             Controls.Add(lblInterval);
             Controls.Add(cmbInterval);
+            Controls.Add(btnConfig);
             Name = "FrmUdsUpgrade";
             Text = "UDS 升级上位机";
             cms_rtLog.ResumeLayout(false);
@@ -276,6 +288,7 @@
         private RichTextBox rtbLog;
         private Label lblInterval;
         private ComboBox cmbInterval;
+        private Button btnConfig;
         private ContextMenuStrip cms_rtLog;
         private ToolStripMenuItem tsmiClearLog;
     }

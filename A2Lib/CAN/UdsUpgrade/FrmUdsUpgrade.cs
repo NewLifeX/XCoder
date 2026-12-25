@@ -154,7 +154,7 @@ namespace UdsUpgrade
             {
                 DisposeChannels();
                 var found = ICanPort.EnumDevices();
-                var baud = CurrentTarget?.ToBaudrate() ?? ICanPort.Baudrate_e.B250K;
+                var baud = CurrentTarget?.Bitrate ?? ICanPort.Baudrate_e.B250K;
                 foreach (var kv in found) kv.Value.Baudrate = baud;
                 return (Object)found;
             }, result =>
@@ -192,7 +192,7 @@ namespace UdsUpgrade
                 lblHint.Text = prefix + "请在配置文件（Config 目录）中添加升级目标";
                 return;
             }
-            lblHint.Text = prefix + (target.Bitrate / 1000) + " kbps" + (String.IsNullOrEmpty(target.Hint) ? "" : " · " + target.Hint);
+            lblHint.Text = prefix + (target.ToBps() / 1000) + " kbps" + (String.IsNullOrEmpty(target.Hint) ? "" : " · " + target.Hint);
         }
 
         void ResetConnection()
@@ -274,6 +274,24 @@ namespace UdsUpgrade
         #region 操作
 
         void BtnScan_Click(Object sender, EventArgs e) => ScanChannels();
+
+        /// <summary>打开升级目标配置窗体，完成增删改后重新加载目标列表</summary>
+        void BtnConfig_Click(Object sender, EventArgs e)
+        {
+            if (FrmUdsConfig.ShowEdit(this) != DialogResult.OK) return;
+
+            var selectedName = cmbTarget.SelectedItem as String;
+            _targets.Clear();
+            cmbTarget.Items.Clear();
+            foreach (var item in LoadTargets())
+            {
+                _targets.Add(item);
+                cmbTarget.Items.Add(item.Name);
+            }
+            var index = selectedName != null ? cmbTarget.Items.IndexOf(selectedName) : -1;
+            cmbTarget.SelectedIndex = index >= 0 ? index : (cmbTarget.Items.Count > 0 ? 0 : -1);
+            UpdateControls();
+        }
 
         void BtnCheck_Click(Object sender, EventArgs e)
         {
@@ -362,7 +380,7 @@ namespace UdsUpgrade
                 {
                     WriteLog("channel={0} bitrate={1} target={2} req=0x{3:X8} resp=0x{4:X8} interval={5}ms", port.Name, target.Bitrate, target.Name, target.RequestId, target.ResponseId, interval);
 
-                    if (!external) port.Baudrate = target.ToBaudrate();
+                    if (!external) port.Baudrate = target.Bitrate;
                     var flasher = new UdsFlasher(port, target, line => WriteLog("{0}", line)) { FrameIntervalMs = interval };
                     try
                     {
@@ -462,6 +480,7 @@ namespace UdsUpgrade
             var hasTarget = CurrentTarget != null;
             var hasChannel = HasChannel;
             cmbTarget.Enabled = !busy;
+            btnConfig.Enabled = !busy;
             cmbChannel.Enabled = !busy && _externalPort == null;
             cmbInterval.Enabled = !busy;
             btnScan.Enabled = !busy && _externalPort == null;
