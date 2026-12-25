@@ -152,6 +152,8 @@ namespace ALib.CAN
 
         private void canSelect_Received(object sender, CanMsg e)
         {
+            RxCnt++;
+
             if (cbStop.Checked) return;
             AddMsg(e);
         }
@@ -228,6 +230,9 @@ namespace ALib.CAN
 
         private void lvtime1_Tick(object sender, EventArgs e)
         {
+            // Received 在后台接收线程触发，计数统一在定时器里（UI 线程）刷新显示
+            lbRxCnt.Text = "RX:" + RxCnt;
+
             lvMessage.BeginUpdate();
             try
             {
@@ -516,5 +521,25 @@ namespace ALib.CAN
         public void WriteLog(String format, params Object[] args) => Log?.Info(format, args);
 
         #endregion
+
+
+
+        /// <summary>发送计数</summary>
+        private int TxCnt;
+
+        /// <summary>接收计数</summary>
+        private int RxCnt;
+
+        private void btSend_Click_1(object sender, EventArgs e)
+        {
+            if (Port == null) return;        
+
+            var msg = canMsg_Uc1.ToMsg();
+            lbLastSend.Text = "最后发送: " + msg.ToString();
+            TxCnt++;
+            lbTxCnt.Text = "TX:" + TxCnt;
+
+            Port.Send(msg);
+        }
     }
 }
