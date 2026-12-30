@@ -22,5 +22,10 @@ namespace ALib
         [DisplayName("启用 PEAK CAN")]
         [Description("是否启用 PCAN 硬件。")]
         public Boolean EnablePcan { get; set; } = true;
+
+        /// <summary>是否启用广成（GC_CAN）USBCAN 硬件</summary>
+        [DisplayName("启用 GC CAN")]
+        [Description("是否启用广成科技 USBCAN 硬件（ECanVci64.dll，仅 64 位）。")]
+        public Boolean EnableGcCan { get; set; } = true;
     }
 }

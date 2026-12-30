@@ -37,6 +37,8 @@ $items = @(
     @{ Path = 'CAN\ZLG_CAN\kerneldlls';  Kind = 'dir'  }
     @{ Path = 'CAN\CX_CAN\ControlCAN.dll'; Kind = 'file' }
     @{ Path = 'CAN\PCAN\PCANBasic.dll';  Kind = 'file' }
+    @{ Path = 'CAN\GC_CAN\ECanVci64.dll'; Kind = 'file' }
+    @{ Path = 'CAN\GC_CAN\CHUSBDLL64.dll'; Kind = 'file' }
 )
 
 function Get-ZipPath([string]$relPath, [string]$kind) {

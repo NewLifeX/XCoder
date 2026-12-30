@@ -84,6 +84,8 @@ namespace ALib.CAN
                 _Collect(dict, () => ALib.CX_CAN.CxCanPort.EnumDevices());
             if (cfg.EnablePcan)
                 _Collect(dict, () => ALib.PEAK_CAN.PeakCanPort.EnumDevices());
+            if (cfg.EnableGcCan)
+                _Collect(dict, () => ALib.GC_CAN.GcCanPort.EnumDevices());
 
             return dict;
         }
