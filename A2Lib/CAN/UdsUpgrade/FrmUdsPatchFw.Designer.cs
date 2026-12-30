@@ -53,9 +53,9 @@
             // txtBin
             // 
             txtBin.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtBin.Location = new Point(100, 21);
+            txtBin.Location = new Point(103, 21);
             txtBin.Name = "txtBin";
-            txtBin.Size = new Size(305, 23);
+            txtBin.Size = new Size(302, 23);
             txtBin.TabIndex = 1;
             txtBin.TextChanged += TxtBin_TextChanged;
             // 
@@ -92,10 +92,10 @@
             // 
             txtOut.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtOut.BackColor = SystemColors.Control;
-            txtOut.Location = new Point(100, 91);
+            txtOut.Location = new Point(103, 91);
             txtOut.Name = "txtOut";
             txtOut.ReadOnly = true;
-            txtOut.Size = new Size(386, 23);
+            txtOut.Size = new Size(383, 23);
             txtOut.TabIndex = 7;
             // 
             // btnPatch
@@ -131,7 +131,7 @@
             // 
             // btLoadByConfig
             // 
-            btLoadByConfig.Location = new Point(100, 55);
+            btLoadByConfig.Location = new Point(103, 55);
             btLoadByConfig.Name = "btLoadByConfig";
             btLoadByConfig.Size = new Size(115, 30);
             btLoadByConfig.TabIndex = 11;
@@ -141,7 +141,7 @@
             // 
             // btLoadFromJson
             // 
-            btLoadFromJson.Location = new Point(221, 55);
+            btLoadFromJson.Location = new Point(224, 55);
             btLoadFromJson.Name = "btLoadFromJson";
             btLoadFromJson.Size = new Size(115, 30);
             btLoadFromJson.TabIndex = 12;
