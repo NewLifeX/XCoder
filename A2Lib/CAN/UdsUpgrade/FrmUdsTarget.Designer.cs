@@ -51,6 +51,7 @@
             btnSave = new Button();
             btnCancel = new Button();
             btSaveJson = new Button();
+            btImportJson = new Button();
             grpEdit.SuspendLayout();
             SuspendLayout();
             // 
@@ -268,6 +269,16 @@
             btSaveJson.UseVisualStyleBackColor = true;
             btSaveJson.Click += BtSaveJson_Click;
             // 
+            // btImportJson
+            // 
+            btImportJson.Location = new Point(63, 381);
+            btImportJson.Name = "btImportJson";
+            btImportJson.Size = new Size(97, 30);
+            btImportJson.TabIndex = 5;
+            btImportJson.Text = "从 JSON 导入";
+            btImportJson.UseVisualStyleBackColor = true;
+            btImportJson.Click += BtImportJson_Click;
+            // 
             // FrmUdsTarget
             // 
             AcceptButton = btnSave;
@@ -275,6 +286,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             CancelButton = btnCancel;
             ClientSize = new Size(540, 423);
+            Controls.Add(btImportJson);
             Controls.Add(btSaveJson);
             Controls.Add(btnSave);
             Controls.Add(btnCancel);
@@ -314,5 +326,6 @@
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnCancel;
         private Button btSaveJson;
+        private Button btImportJson;
     }
 }

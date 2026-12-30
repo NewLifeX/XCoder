@@ -237,7 +237,18 @@ namespace ALib.CAN.UdsUpgrade
                     WriteIndented = true,
                     Converters = { new JsonStringEnumConverter() },
                 };
-                var json = JsonSerializer.Serialize(Target, options);
+                // 导出不含设备名称与连接提示，仅保留 CAN 寻址与 APP 分区参数
+                var data = new
+                {
+                    Target.Bitrate,
+                    Target.RequestId,
+                    Target.ResponseId,
+                    Target.AppAddr,
+                    Target.AppMax,
+                    Target.EraseUnit,
+                    Target.MinSendIntervalMs,
+                };
+                var json = JsonSerializer.Serialize(data, options);
                 File.WriteAllText(path, json, new UTF8Encoding(false));
                 WriteLog("已导出 JSON：{0}", path);
             }
@@ -245,6 +256,44 @@ namespace ALib.CAN.UdsUpgrade
             {
                 WriteLog("{0}", ex);
                 MessageBox.Show(this, "保存 JSON 失败：" + ex.Message, "另存为 JSON", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>从 JSON 文件导入升级目标参数并填充到编辑区；设备名称附加时间尾缀</summary>
+        void BtImportJson_Click(Object sender, EventArgs e)
+        {
+            using var dialog = new OpenFileDialog
+            {
+                Title = "从 JSON 导入升级目标",
+                Filter = "JSON 文件 (*.json)|*.json|所有文件 (*.*)|*.*",
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                var json = File.ReadAllText(dialog.FileName);
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    Converters = { new JsonStringEnumConverter() },
+                };
+                var imported = JsonSerializer.Deserialize<UpgradeTarget>(json, options)
+                    ?? throw new InvalidOperationException("JSON 内容为空");
+
+                var prefix = Path.GetFileNameWithoutExtension(dialog.FileName);
+                if (String.IsNullOrWhiteSpace(prefix)) prefix = "导入";
+                imported.Name = $"{prefix}_{DateTime.Now:yyyyMMdd_HHmmss}";
+                imported.Hint = "";
+
+                Target = imported;
+                LoadToUI(Target);
+                WriteLog("已导入 JSON：{0}，设备名称：{1}", dialog.FileName, Target.Name);
+            }
+            catch (Exception ex)
+            {
+                WriteLog("{0}", ex);
+                MessageBox.Show(this, "导入 JSON 失败：" + ex.Message, "从 JSON 导入",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

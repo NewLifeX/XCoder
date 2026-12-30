@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using ALib.CAN;
 using ALib.CAN.UdsUpgrade;
+using ALib.Firmware;
 using NewLife.Log;
 
 namespace UdsUpgrade
@@ -55,6 +58,9 @@ namespace UdsUpgrade
         Boolean _imageValid;
         System.Windows.Forms.Timer _validateTimer;
         String _validatedPath;
+
+        /// <summary>从 .nbin 尾部 other 解析出的内嵌升级目标；非空时覆盖下拉选择并锁定目标选择</summary>
+        UpgradeTarget _embeddedTarget;
 
         public FrmUdsUpgrade() : this(null) { }
 
@@ -130,10 +136,13 @@ namespace UdsUpgrade
         /// <summary>加载升级目标列表。基类读 Config/UpgradeConfig.config，派生类可换配置来源</summary>
         protected virtual List<UpgradeTarget> LoadTargets() => UpgradeConfig.Current.Targets ?? new List<UpgradeTarget>();
 
-        UpgradeTarget CurrentTarget =>
-            cmbTarget.SelectedIndex >= 0 && cmbTarget.SelectedIndex < _targets.Count
+        UpgradeTarget CurrentTarget => _embeddedTarget ??
+            (cmbTarget.SelectedIndex >= 0 && cmbTarget.SelectedIndex < _targets.Count
                 ? _targets[cmbTarget.SelectedIndex]
-                : null;
+                : null);
+
+        /// <summary>是否处于 nbin 内嵌配置模式（此时不允许手动选择升级目标）</summary>
+        Boolean EmbeddedMode => _embeddedTarget != null;
 
         /// <summary>是否有可用 CAN 口（外部传入或自枚举到）</summary>
         Boolean HasChannel => _externalPort != null || cmbChannel.Items.Count > 0;
@@ -262,11 +271,70 @@ namespace UdsUpgrade
             using var dialog = new OpenFileDialog
             {
                 Title = "选择部署镜像",
-                Filter = "固件镜像 (*.bin)|*.bin",
+                Filter = "固件镜像 (*.bin;*.nbin)|*.bin;*.nbin",
             };
             var current = txtImage.Text.Trim().Trim('"');
             if (File.Exists(current)) dialog.InitialDirectory = Path.GetDirectoryName(current);
-            if (dialog.ShowDialog(this) == DialogResult.OK) txtImage.Text = dialog.FileName;
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            var path = dialog.FileName;
+            if (path.EndsWith(".nbin", StringComparison.OrdinalIgnoreCase))
+            {
+                // 从尾部 other 解析内嵌 UDS 配置，失败则拒绝该镜像并清空
+                var target = TryParseEmbeddedTarget(path);
+                if (target == null)
+                {
+                    _embeddedTarget = null;
+                    txtImage.Text = "";
+                    UpdateControls();
+                    return;
+                }
+                _embeddedTarget = target;
+                WriteLog("nbin 内嵌配置：{0} req=0x{1:X8} resp=0x{2:X8} bitrate={3}",
+                    target.Name, target.RequestId, target.ResponseId, target.Bitrate);
+                UpdateHint();
+                SyncIntervalFromTarget();
+            }
+            else
+            {
+                _embeddedTarget = null;
+            }
+            txtImage.Text = path;
+            UpdateControls();
+        }
+
+        /// <summary>从 .nbin 尾部 other 解析内嵌 UDS 配置（与 FrmUdsTarget 从 JSON 导入逻辑一致）</summary>
+        /// <param name="path">.nbin 文件路径</param>
+        /// <returns>解析成功返回 UpgradeTarget，否则返回 null</returns>
+        UpgradeTarget TryParseEmbeddedTarget(String path)
+        {
+            var other = FirmwareHelper.GetOther(new FileInfo(path));
+            if (String.IsNullOrWhiteSpace(other))
+            {
+                MessageBox.Show(this, "nbin 未包含内嵌 UDS 配置。", "选择固件", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return null;
+            }
+            try
+            {
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    Converters = { new JsonStringEnumConverter() },
+                };
+                var target = JsonSerializer.Deserialize<UpgradeTarget>(other, options);
+                if (target == null) throw new InvalidOperationException("配置为空");
+
+                var prefix = Path.GetFileNameWithoutExtension(path);
+                target.Name = String.IsNullOrWhiteSpace(prefix) ? "nbin目标" : prefix + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                target.Hint = "来自 nbin 内嵌配置";
+                return target;
+            }
+            catch (Exception ex)
+            {
+                WriteLog("{0}", ex);
+                MessageBox.Show(this, "解析 nbin 内嵌 UDS 配置失败：" + ex.Message, "选择固件", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
         }
 
         #endregion
@@ -479,8 +547,8 @@ namespace UdsUpgrade
             var busy = _busy;
             var hasTarget = CurrentTarget != null;
             var hasChannel = HasChannel;
-            cmbTarget.Enabled = !busy;
-            btnConfig.Enabled = !busy;
+            cmbTarget.Enabled = !busy && !EmbeddedMode;
+            btnConfig.Enabled = !busy && !EmbeddedMode;
             cmbChannel.Enabled = !busy && _externalPort == null;
             cmbInterval.Enabled = !busy;
             btnScan.Enabled = !busy && _externalPort == null;
