@@ -26,6 +26,6 @@ namespace ALib
         /// <summary>是否启用广成（GC_CAN）USBCAN 硬件</summary>
         [DisplayName("启用 GC CAN")]
         [Description("是否启用广成科技 USBCAN 硬件（ECanVci64.dll，仅 64 位）。")]
-        public Boolean EnableGcCan { get; set; } = true;
+        public Boolean EnableGcCan { get; set; } = false;
     }
 }
