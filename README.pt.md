@@ -21,6 +21,8 @@ NewLife.XCoder reúne geração de código, depuração de rede/API/serial, rege
 
 Os clientes de desktop estão disponíveis em [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest).
 
+Versão atual: **v8.2.2027.0102** (2027-01-02).
+
 ## Início rápido
 
 ```bash

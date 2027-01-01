@@ -1,10 +1,10 @@
 # XCoder 版本更新记录
 
-## v8.2.2027.0101 (2027-01-01)
+## v8.2.2027.0102 (2027-01-02)
 
 ### 发布与分发
 - **GitHub Release 渠道**：桌面客户端停止发布 NuGet 包，改由 GitHub Releases 统一发布；本版本提供 XCoder.App 六个 RID（win-x64、win-arm64、linux-x64、linux-arm64、osx-x64、osx-arm64）与 CrazyCoder win-x64，共 7 个自包含客户端资产，并附 SHA256SUMS.txt 校验文件
-- **统一版本注入**：两个客户端共享 8.2.2027.0101 版本，发布标签 v8.2.2027.0101 驱动 CI 解析版本，资产名与程序集信息保持一致
+- **统一版本注入**：两个客户端共享 8.2.2027.0102 版本，发布标签 v8.2.2027.0102 驱动 CI 解析版本，资产名与程序集信息保持一致
 - **打包与发布自动化**：Windows/Linux/macOS 打包脚本支持按标签版本注入产物名与程序信息；CI 在标签触发后构建 6+1 客户端、汇总产物并创建或更新 GitHub Release
 - **文档入口**：README 的 NuGet 徽章切换为 GitHub Release 下载入口，安装说明同步指向 Releases
 
@@ -34,6 +34,7 @@
 ### 兼容性修复
 - 适配 NewLife.Core 12.2 本地化生成器：`L` 快捷入口改由程序集自身命名空间生成，对命名空间不一致的工程改为显式限定或直接调用 `Localization.Translate`
 - 清理已失效的 `Unsupported tool type: {0}` 词条（源码引用已在旧提交中移除），多语言词表校验恢复通过
+- **macOS 打包脚本**：修复 `tools/pack-macos.sh` 中 `$ARCHIVE（` 紧邻全角标点导致 macOS 自带 bash 3.2 将后续字节并入变量名的问题，统一改用 `${ARCHIVE}`；同时审计并修正打包与诊断脚本中的同类变量写法
 
 ### 测试与质量
 - 解决方案 Release 构建与 XCoder-CLI 四个目标框架（net6.0/net8.0/net9.0/net10.0）构建通过
@@ -42,4 +43,4 @@
 
 ---
 
-> 本文件自 v8.2.2027.0101 起建立；更早的 WinForm 版本记录保留在 [XCoder/UpdateInfo.txt](XCoder/UpdateInfo.txt) 与历史提交中，未作改动。
+> 本文件自 v8.2.2027.0102 起建立；更早的 WinForm 版本记录保留在 [XCoder/UpdateInfo.txt](XCoder/UpdateInfo.txt) 与历史提交中，未作改动。

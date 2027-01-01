@@ -21,6 +21,8 @@ Documentation: https://newlifex.com/core/coder
 
 Desktop clients are distributed through [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest), not NuGet. `XCoder.App` ships self-contained packages for Windows, Linux, and macOS (x64/arm64); `CrazyCoder` ships a self-contained Windows x64 package.
 
+Current release: **v8.2.2027.0102** (2027-01-02).
+
 ## Ecosystem Map
 
 The NewLife ecosystem is layered by dependency, and each project is versioned and released independently. The map below is identical, word for word, in every NewLife repository; each project links to its code repository and its corresponding NuGet package.

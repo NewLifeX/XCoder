@@ -21,6 +21,8 @@
 
 Desktop clients are available from [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest).
 
+الإصدار الحالي: **v8.2.2027.0102** (2027-01-02).
+
 ## البدء السريع
 
 ```bash

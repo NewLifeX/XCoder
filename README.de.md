@@ -21,6 +21,8 @@ NewLife.XCoder bündelt Codegenerierung, Netzwerk-/API-/Seriell-Debugging, Regex
 
 Desktop-Clients stehen unter [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest) bereit.
 
+Aktuelle Version: **v8.2.2027.0102** (2027-01-02).
+
 ## Schnellstart
 
 ```bash

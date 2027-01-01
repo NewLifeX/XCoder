@@ -21,6 +21,8 @@ NewLife.XCoder объединяет генерацию кода, отладку 
 
 Настольные клиенты доступны на странице [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest).
 
+Текущая версия: **v8.2.2027.0102** (2027-01-02).
+
 ## Быстрый старт
 
 ```bash

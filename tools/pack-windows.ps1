@@ -4,7 +4,7 @@
 #   pwsh -File tools/pack-windows.ps1                    # 默认 win-x64
 #   pwsh -File tools/pack-windows.ps1 -Runtime win-arm64
 #   pwsh -File tools/pack-windows.ps1 -SkipPublish       # 复用已有产物，只打包
-#   $env:VERSION="8.2.2027.0101"; pwsh -File tools/pack-windows.ps1  # 指定版本（CI 发布标签）
+#   $env:VERSION="8.2.2027.0102"; pwsh -File tools/pack-windows.ps1  # 指定版本（CI 发布标签）
 #
 # 产物：Bin/Release/XCoder-{版本}-{RID}.zip
 

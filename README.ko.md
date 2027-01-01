@@ -21,6 +21,8 @@ NewLife.XCoder는 코드 생성, 네트워크/API/시리얼 디버깅, 정규식
 
 데스크톱 클라이언트는 [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest)에서 내려받을 수 있습니다.
 
+현재 버전: **v8.2.2027.0102** (2027-01-02).
+
 ## 빠른 시작
 
 ```bash

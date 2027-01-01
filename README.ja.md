@@ -21,6 +21,8 @@ NewLife.XCoder はコード生成、ネットワーク／API／シリアルデ�
 
 デスクトップクライアントは [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest) からダウンロードできます。
 
+現在のバージョン：**v8.2.2027.0102**（2027-01-02）。
+
 ## クイックスタート
 
 ```bash

@@ -23,6 +23,8 @@
 
 桌面客户端通过 [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest) 发布，不再通过 NuGet 分发。`XCoder.App` 提供 Windows、Linux、macOS 的 x64/arm64 自包含包，`CrazyCoder` 提供 Windows x64 自包含包。
 
+当前版本：**v8.2.2027.0102**（2027-01-02）。
+
 ## 生态版图
 
 NewLife 生态按依赖分层，各项目独立版本、独立发版。下面的版图在所有 NewLife 仓库中逐字一致；每个项目链接到代码仓库与对应的 NuGet 包。

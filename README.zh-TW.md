@@ -21,6 +21,8 @@ NewLife.XCoder（碼神）整合程式碼產生、網路偵錯、API 測試、�
 
 桌面用戶端可從 [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest) 下載。
 
+目前版本：**v8.2.2027.0102**（2027-01-02）。
+
 ## 快速開始
 
 ```bash
