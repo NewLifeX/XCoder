@@ -39,17 +39,17 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
-    <PackageReference Include="NewLife.Stardust" Version="3.11.2026.1201" />
-    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1201" />
-    <PackageReference Include="NewLife.Net" Version="4.4.2026.305-beta0011" />
-    <PackageReference Include="NewLife.Remoting" Version="4.1.2026.1201" />
+    <PackageReference Include="NewLife.Core" Version="12.2.2027.101" />
+    <PackageReference Include="NewLife.Stardust" Version="3.12.2027.101" />
+    <PackageReference Include="NewLife.XCode" Version="12.5.2027.101" />
+    <PackageReference Include="NewLife.Net" Version="4.5.2027.101" />
+    <PackageReference Include="NewLife.Remoting" Version="4.2.2027.101" />
     <PackageReference Include="NewLife.Security" Version="11.19.2026.926" />
-    <PackageReference Include="NewLife.MQTT" Version="4.1.2026.1201" />
-    <PackageReference Include="NewLife.Redis" Version="7.0.2026.1201" />
+    <PackageReference Include="NewLife.MQTT" Version="4.2.2027.101" />
+    <PackageReference Include="NewLife.Redis" Version="7.0.2027.101" />
     <PackageReference Include="NewLife.Map" Version="2.8.2026.1024" />
     <PackageReference Include="NewLife.ModbusRTU" Version="2.1.2026.1024" />
-    <PackageReference Include="NewLife.Audio" Version="1.4.2026.1201" />
+    <PackageReference Include="NewLife.Audio" Version="1.5.2027.101" />
     <PackageReference Include="SSH.NET" Version="2026.0.0" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
     <PackageReference Include="System.IO.Ports" Version="11.0.0" />

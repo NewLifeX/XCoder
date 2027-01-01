@@ -17,10 +17,10 @@
     <PackageReference Include="AForgeCore.Video" Version="1.0.0" />
     <PackageReference Include="HidSharp" Version="2.6.4" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
-    <PackageReference Include="NewLife.Audio" Version="1.4.2026.1201" />
-    <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
+    <PackageReference Include="NewLife.Audio" Version="1.5.2027.101" />
+    <PackageReference Include="NewLife.Core" Version="12.2.2027.101" />
     <PackageReference Include="System.IO.Ports" Version="10.0.15" />
-    <PackageReference Include="System.Management" Version="10.0.15" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
     <PackageReference Include="NewLife.ModbusRTU" Version="2.1.2026.1024" />
   </ItemGroup>
   <!-- 原生库嵌入方式：zip 压缩优先，裸文件兜底。

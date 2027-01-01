@@ -49,8 +49,8 @@
 
   <ItemGroup>
     <PackageReference Include="GtkSharp" Version="3.24.24.95" />
-    <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
-    <PackageReference Include="NewLife.Stardust" Version="3.11.2026.1201" />
+    <PackageReference Include="NewLife.Core" Version="12.2.2027.101" />
+    <PackageReference Include="NewLife.Stardust" Version="3.12.2027.101" />
     <PackageReference Include="System.IO.Ports" Version="10.0.15" />
     <PackageReference Include="System.Management" Version="10.0.15" />
   </ItemGroup>
