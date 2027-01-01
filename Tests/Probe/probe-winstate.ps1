@@ -48,7 +48,7 @@ if ($Launch) {
     Start-Sleep -Milliseconds 600
     $p = Start-Process -FilePath $Exe -PassThru
     $procId = $p.Id
-    Write-Host "[diag] 已启动 PID=$procId，等待 12s 初始化"
+Write-Host "[diag] 已启动 PID=${procId}，等待 12s 初始化"
     Start-Sleep -Seconds 12
 }
 

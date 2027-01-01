@@ -57,7 +57,7 @@ if (-not (Test-Path $exe)) {
 # 附带说明文件，方便解压即用
 $readme = Join-Path $publishDir "使用说明.txt"
 @(
-    "码神工具 $version（$Runtime）",
+    "码神工具 ${version}（${Runtime}）",
     "",
     "1. 双击 XCoder.exe 启动，无需安装 .NET 运行时。",
     "2. 配置与日志目录：%AppData%\NewLife\XCoder（可在设置中心打开）。",
@@ -92,7 +92,7 @@ if ($Installer) {
         Write-Host "生成安装包…"
         & $iscc $iss "/DAppVersion=$version"
 
-        if ($LASTEXITCODE -ne 0) { Write-Host "安装包生成失败，退出码 $LASTEXITCODE（压缩包已就绪）" }
+        if ($LASTEXITCODE -ne 0) { Write-Host "安装包生成失败，退出码 ${LASTEXITCODE}（压缩包已就绪）" }
         else { Write-Host "安装包完成：$releaseDir\XCoder-Setup-$version-$Runtime.exe" }
     }
 }

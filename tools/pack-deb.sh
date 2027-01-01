@@ -85,7 +85,7 @@ DEB="$RELEASE_DIR/xcoder_${VERSION}_${DEB_ARCH}.deb"
 rm -f "$DEB"
 dpkg-deb --build --root-owner-group "$STAGE" "$DEB" >/dev/null
 
-echo "打包完成：$DEB（$(du -h "$DEB" | cut -f1)）"
+echo "打包完成：${DEB}（$(du -h "$DEB" | cut -f1)）"
 echo ""
 echo "=== 结构校验 ==="
 dpkg-deb --info "$DEB" | sed -n '1,12p'

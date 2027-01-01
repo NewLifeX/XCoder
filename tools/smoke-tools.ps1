@@ -35,7 +35,7 @@ if ([string]::IsNullOrWhiteSpace($Exe)) {
 }
 
 if (-not (Test-Path $Exe)) {
-    Write-Error "找不到可执行文件：$Exe（请先 dotnet build）"
+    Write-Error "找不到可执行文件：${Exe}（请先 dotnet build）"
     exit 1
 }
 

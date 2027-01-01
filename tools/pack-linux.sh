@@ -50,7 +50,7 @@ cat > "$PUBLISH_DIR/README.txt" <<'EOF'
    安装：sudo apt-get install -y libice6 libsm6 libx11-6 libfontconfig1
    （银河麒麟/统信等信创系统同样需要；缺失时启动会报 libICE.so.6 找不到）
 1. 运行 ./XCoder 启动，无需安装 .NET 运行时。
-2. 串口需将用户加入 dialout 组：sudo usermod -aG dialout $USER（重新登录生效）。
+2. 串口需将用户加入 dialout 组：sudo usermod -aG dialout ${USER}（重新登录生效）。
 3. 网卡配置依赖 NetworkManager（nmcli）；无 NetworkManager 时该功能只读。
 4. CAN 需先启用 SocketCAN：sudo ip link set can0 type can bitrate 500000 up
 5. 配置与日志：~/.config/XCoder（可在设置中心打开）。
@@ -60,7 +60,7 @@ mkdir -p "$RELEASE_DIR"
 ARCHIVE="$RELEASE_DIR/XCoder-$VERSION-$RID.tar.gz"
 rm -f "$ARCHIVE"
 tar -czf "$ARCHIVE" -C "$PUBLISH_DIR" .
-echo "打包完成：$ARCHIVE（$(du -h "$ARCHIVE" | cut -f1)）"
+echo "打包完成：${ARCHIVE}（$(du -h "$ARCHIVE" | cut -f1)）"
 
 # 启动自检：有 xvfb-run 时验证产物能否真正拉起（无图形环境也能跑）
 if [ -z "${SKIP_RUN_CHECK:-}" ] && [ -f "$ROOT/tools/run-linux-preview.sh" ]; then
@@ -103,4 +103,3 @@ if [ -n "${MAKE_PACKAGES:-}" ]; then
     echo "提示：未找到 fpm，跳过 deb/rpm。安装：gem install fpm"
   fi
 fi
-
