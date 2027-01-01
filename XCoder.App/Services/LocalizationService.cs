@@ -191,13 +191,13 @@ public static class LocalizationService
     /// <summary>取译文</summary>
     /// <param name="source">英文原文（词表键）</param>
     /// <returns>当前语言译文；缺少译文时返回英文原文</returns>
-    public static String T(String source) => source.IsNullOrEmpty() ? "" : L.T(source);
+    public static String T(String source) => source.IsNullOrEmpty() ? "" : global::XCoder.L.T(source);
 
     /// <summary>取译文并格式化</summary>
     /// <param name="source">英文原文（词表键）</param>
     /// <param name="args">格式化参数</param>
     /// <returns>当前语言译文；缺少译文时返回英文原文</returns>
-    public static String Format(String source, params Object[] args) => source.IsNullOrEmpty() ? "" : L.T(source, args);
+    public static String Format(String source, params Object[] args) => source.IsNullOrEmpty() ? "" : global::XCoder.L.T(source, args);
 
     private static readonly String[] _dynamicPrefixes =
     [
@@ -292,7 +292,7 @@ public static class LocalizationService
     {
         if (text.IsNullOrEmpty()) return "";
 
-        var translated = L.T(text);
+        var translated = global::XCoder.L.T(text);
         if (translated != text) return translated;
 
         foreach (var (pattern, template) in _dynamicPatterns)
@@ -310,7 +310,7 @@ public static class LocalizationService
         {
             if (text.Length > prefix.Length && text.StartsWith(prefix, StringComparison.Ordinal))
             {
-                var head = L.T(prefix);
+                var head = global::XCoder.L.T(prefix);
                 if (head != prefix) return head + text[prefix.Length..];
             }
         }

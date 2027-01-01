@@ -64,12 +64,12 @@ namespace ALib.Audio
         public AudioRecord(AudioDevice dev)
         {
             if (dev == null) throw new ArgumentNullException(nameof(dev));
-            if (dev.RecordingDevice == null) throw new ArgumentException(L.T("The recording device's RecordingDevice cannot be null."), nameof(dev));
+            if (dev.RecordingDevice == null) throw new ArgumentException(global::A1Lib.L.T("The recording device's RecordingDevice cannot be null."), nameof(dev));
 
             // 设备混音格式的声道数决定采集声道数，缺省按立体声
             var channels = dev.RecordingDevice.MixFormat?.Channels ?? 2;
             if (channels < 1)
-                throw new ArgumentException(L.T("The recording device has an invalid channel count."), nameof(dev));
+                throw new ArgumentException(global::A1Lib.L.T("The recording device has an invalid channel count."), nameof(dev));
 
             // 使用 WASAPI 共享模式录音，统一请求 48kHz/16bit，设备格式差异由库内部转换
             _waveIn = new WasapiDriver().CreateRecorder();

@@ -102,7 +102,7 @@ namespace ALib.Audio
                 // 开始录音（-1 表示一直录，直到手动停止）
                 if (!_recorder.Start(-1))
                 {
-                    throw new Exception(L.T("Failed to start recording."));
+                    throw new Exception(global::A2Lib.L.T("Failed to start recording."));
                 }
 
                 // 更新UI

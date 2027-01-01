@@ -30,8 +30,8 @@ namespace ALib.PEAK_CAN
             bool success = DllResourceManager.EnsureDllAvailable("ALib.PCAN", DllFileName);
             if (!success)
             {
-                XTrace.WriteLine(L.T("Failed to load PCANBasic.dll."));
-                throw new InvalidOperationException(L.T("Failed to load PCANBasic.dll."));
+                XTrace.WriteLine(global::A1Lib.L.T("Failed to load PCANBasic.dll."));
+                throw new InvalidOperationException(global::A1Lib.L.T("Failed to load PCANBasic.dll."));
             }
         }
 

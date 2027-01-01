@@ -1,4 +1,4 @@
-﻿using ALib.UsbHub;
+using ALib.UsbHub;
 using AForge.Video;
 using AForge.Video.DirectShow;
 using NewLife;
@@ -46,7 +46,7 @@ namespace ALib.Camera
             if (_Devices == null)
                 _Devices = new FilterInfoCollection(FilterCategory.VideoInputDevice);
             if (_Devices.Count == 0)
-                throw new Exception(L.T("No camera device was found."));
+                throw new Exception(global::A1Lib.L.T("No camera device was found."));
 
             // 优先按 PnPId 精确匹配 DirectShow 设备，避免 PnP 枚举序与 DSHOW 枚举序不一致选错相机
             _Source = null;

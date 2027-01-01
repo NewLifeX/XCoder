@@ -1,4 +1,4 @@
-﻿using ALib;
+using ALib;
 using NewLife.Collections;
 using NewLife.Log;
 using System;
@@ -35,8 +35,8 @@ namespace ALib.CX_CAN
             bool success = DllResourceManager.EnsureDllAvailable("ALib.CX_CAN", DllFileName);
             if (!success)
             {
-                XTrace.WriteLine(L.T("Failed to load ControlCAN.dll."));
-                throw new InvalidOperationException(L.T("Failed to load ControlCAN.dll."));
+                XTrace.WriteLine(global::A1Lib.L.T("Failed to load ControlCAN.dll."));
+                throw new InvalidOperationException(global::A1Lib.L.T("Failed to load ControlCAN.dll."));
             }
         }
 
