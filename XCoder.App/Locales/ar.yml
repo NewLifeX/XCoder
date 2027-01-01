@@ -585,7 +585,6 @@
 "Type breakdown": "التوزيع حسب النوع"
 "Unicode 转义": "ت هريب Unicode"
 "Unicode 还原": "استعادة Unicode"
-"Unsupported tool type: {0}": "نوع أداة غير مدعوم: {0}"
 "Update check failed (network unavailable or manifest unreachable); the app remains usable": "فشل التحقق من التحديثات (الشبكة غير متاحة أو تعذر الوصول إلى البيان)؛ يبقى التطبيق قابلًا للاستخدام"
 "URL decode": "فك ترميز URL"
 "URL encode": "ترميز URL"

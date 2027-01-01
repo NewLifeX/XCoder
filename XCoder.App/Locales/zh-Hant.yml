@@ -586,7 +586,6 @@
 "Type breakdown": "型別構成"
 "Unicode 转义": "Unicode 轉義"
 "Unicode 还原": "Unicode 還原"
-"Unsupported tool type: {0}": "工具型別不支援：{0}"
 "Update check failed (network unavailable or manifest unreachable); the app remains usable": "檢查失敗（網路不可用或清單不可達），不影響繼續使用"
 "URL decode": "Url解碼"
 "URL encode": "Url編碼"

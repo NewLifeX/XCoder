@@ -585,7 +585,6 @@
 "Type breakdown": "Распределение по типам"
 "Unicode 转义": "Экранировать Unicode"
 "Unicode 还原": "Восстановить Unicode"
-"Unsupported tool type: {0}": "Неподдерживаемый тип инструмента: {0}"
 "Update check failed (network unavailable or manifest unreachable); the app remains usable": "Не удалось проверить обновления (сеть недоступна или манифест недостижим); приложение остаётся работоспособным"
 "URL decode": "Декодировать URL"
 "URL encode": "Кодировать URL"

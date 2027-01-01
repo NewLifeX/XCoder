@@ -586,7 +586,6 @@
 "Type breakdown": "유형 구성"
 "Unicode 转义": "유니코드 이스케이프"
 "Unicode 还原": "유니코드 복원"
-"Unsupported tool type: {0}": "지원되지 않는 도구 유형: {0}"
 "Update check failed (network unavailable or manifest unreachable); the app remains usable": "업데이트 확인 실패 (네트워크를 사용할 수 없거나 매니페스트에 연결할 수 없음). 앱은 계속 사용할 수 있습니다"
 "URL decode": "URL 디코딩"
 "URL encode": "URL 인코딩"

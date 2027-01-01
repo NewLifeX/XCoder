@@ -585,7 +585,6 @@
 "Type breakdown": "Typverteilung"
 "Unicode 转义": "Unicode maskieren"
 "Unicode 还原": "Unicode wiederherstellen"
-"Unsupported tool type: {0}": "Nicht unterstützter Tooltyp: {0}"
 "Update check failed (network unavailable or manifest unreachable); the app remains usable": "Updateprüfung fehlgeschlagen (Netzwerk nicht verfügbar oder Manifest nicht erreichbar); die App bleibt nutzbar"
 "URL decode": "URL dekodieren"
 "URL encode": "URL kodieren"
