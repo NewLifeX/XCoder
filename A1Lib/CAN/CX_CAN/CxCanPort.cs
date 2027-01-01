@@ -1,4 +1,4 @@
-using ALib;
+﻿using ALib;
 using NewLife.Collections;
 using NewLife.Log;
 using System;
@@ -257,7 +257,7 @@ namespace ALib.CX_CAN
             catch (Exception ex)
             {
                 // 输出完整异常（含 DllNotFoundException / EntryPointNotFoundException 等类型），便于定位
-                XTrace.WriteLine("枚举CX设备失败: " + ex.ToString());
+                WriteStaticLog("枚举CX设备失败: {0}", ex.ToString());
             }
             return dict;
         }

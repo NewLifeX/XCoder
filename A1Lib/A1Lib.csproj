@@ -54,6 +54,20 @@
     <EmbeddedResource Include="CAN\PCAN\PCANBasic.dll" LogicalName="ALib.PCAN.PCANBasic.dll" />
   </ItemGroup>
 
+  <!-- 广成 USBCAN（GC_CAN）：主库 ECanVci64.dll + USB 通信依赖 CHUSBDLL64.dll，zip 优先 -->
+  <ItemGroup Condition="Exists('CAN\GC_CAN\ECanVci64.zip')">
+    <EmbeddedResource Include="CAN\GC_CAN\ECanVci64.zip" LogicalName="ALib.GC_CAN.ECanVci64.zip" />
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('CAN\GC_CAN\ECanVci64.zip')">
+    <EmbeddedResource Include="CAN\GC_CAN\ECanVci64.dll" LogicalName="ALib.GC_CAN.ECanVci64.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('CAN\GC_CAN\CHUSBDLL64.zip')">
+    <EmbeddedResource Include="CAN\GC_CAN\CHUSBDLL64.zip" LogicalName="ALib.GC_CAN.CHUSBDLL64.zip" />
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('CAN\GC_CAN\CHUSBDLL64.zip')">
+    <EmbeddedResource Include="CAN\GC_CAN\CHUSBDLL64.dll" LogicalName="ALib.GC_CAN.CHUSBDLL64.dll" />
+  </ItemGroup>
+
   <!-- 2) kerneldlls 目录：zip 优先
        zlgcan.dll 运行时按「自身同级目录\kerneldlls\」加载各设备内核驱动（USBCAN.dll 等）
        并读取 kerneldlls\dll_cfg.ini 决定设备类型到驱动的映射；

@@ -55,7 +55,8 @@ namespace ALib.CAN
         {
             var sb = new StringBuilder();
 
-            sb.Append(TimeStamp.ToString("hh\\:mm\\:ss\\.fff"));
+            if (TimeStamp != default(TimeSpan))
+                sb.Append(TimeStamp.ToString("hh\\:mm\\:ss\\.fff"));
 
             // CANID，扩展帧 8 位十六进制，标准帧低 2 字节十六进制
             if (ExternFlag)

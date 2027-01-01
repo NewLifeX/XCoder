@@ -30,7 +30,6 @@ namespace ALib.ComPort
 
         private TimerX _time;
 
-        private int lockValue;
 
         private void GrblTool_Load(object sender, EventArgs e)
         {

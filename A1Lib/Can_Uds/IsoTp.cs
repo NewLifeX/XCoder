@@ -2,7 +2,9 @@ using ALib.CAN;
 using NewLife;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -197,11 +199,27 @@ namespace ALib.Can_Uds
         /// <summary>是否使用扩展帧（29bit ID），默认 false 使用标准帧</summary>
         public bool ExternId = false;
 
+        /// <summary>发送帧的填充字节（未使用的数据字节），默认 0xCC，与工装/固件线格式一致</summary>
+        public byte Pad = 0xCC;
+
+        /// <summary>
+        /// 流控帧发送 CAN ID。0 表示使用 <see cref="RequestId"/>（标准 NormalFixed 行为）。
+        /// 本项目固件的流控帧走请求 ID（见 02_ISO-TP传输规范.md），由 <see cref="UdsServer"/> 显式设置。
+        /// </summary>
+        public UInt32 FlowControlId = 0;
+
         /// <summary>发送连续帧时使用的块大小 BS（0 表示不限）</summary>
         public byte BlockSize = 0;
 
         /// <summary>发送连续帧时使用的最小间隔 STmin（毫秒）</summary>
         public int SendSTmin = 0;
+
+        /// <summary>
+        /// 连续帧间隔下限（毫秒）。对方流控 STmin 小于该值时以该值为准，
+        /// 用于接收端处理慢导致丢帧的场合；0 表示完全遵循流控。
+        /// </summary>
+        public int MinSendIntervalMs = 0;
+
 
         /// <summary>接收方发给发送方的流控参数：块大小 BS</summary>
         public byte RxBlockSize = 0;
@@ -232,6 +250,7 @@ namespace ALib.Can_Uds
             public int TotalLength;
             public int TotalPackets;
             public int NextPacket;
+            public int FirstLen;
             public DateTime LastTick;
         }
 
@@ -284,6 +303,14 @@ namespace ALib.Can_Uds
             if (len > 0) Array.Copy(data, bs, len);
 
             Port.Send(id, bs, false, ExternId);
+        }
+
+        /// <summary>创建按 <see cref="Pad"/> 填充的满长 CAN 数据区（8 字节），PCI 覆盖前缀后尾部即填充</summary>
+        byte[] NewPadFrame()
+        {
+            var bs = new byte[CanFrameDataSize];
+            for (var i = 0; i < bs.Length; i++) bs[i] = Pad;
+            return bs;
         }
 
         /// <summary>协议异常</summary>
@@ -398,6 +425,9 @@ namespace ALib.Can_Uds
         /// <summary>多帧每包数据长度（扣除地址字节与序号字节）</summary>
         int PacketPayloadLength => CanFrameDataSize - PayloadIndex - 1;
 
+        /// <summary>首帧 FF 数据长度（扣除地址字节与 2 字节长度域），普通寻址下为 6</summary>
+        int FfPayloadLength => CanFrameDataSize - PayloadIndex - 2;
+
         bool OnSingleFrame(CanMsg msg, byte pci, byte addr, byte[] d)
         {
             var len = pci & 0x0F;
@@ -439,7 +469,7 @@ namespace ALib.Can_Uds
                 return false;
             }
 
-            var firstLen = PacketPayloadLength;
+            var firstLen = FfPayloadLength;
             var buf = new byte[total];
             var copy = Math.Min(firstLen, total);
             Array.Copy(d, off + 2, buf, 0, copy);
@@ -456,6 +486,7 @@ namespace ALib.Can_Uds
                     TotalLength = total,
                     TotalPackets = (total - firstLen + PacketPayloadLength - 1) / PacketPayloadLength + 1,
                     NextPacket = 1,
+                    FirstLen = firstLen,
                     LastTick = DateTime.Now,
                 };
             }
@@ -490,7 +521,8 @@ namespace ALib.Can_Uds
                     return true;
                 }
 
-                var offset = PacketPayloadLength * s.NextPacket;
+                // CF 第 n 个包（NextPacket 从 1 起）落在 FF 首段之后：firstLen + (n-1)*每包长度
+                var offset = s.FirstLen + PacketPayloadLength * (s.NextPacket - 1);
                 var copy = Math.Min(PacketPayloadLength, s.Buffer.Length - offset);
                 if (copy > 0) Array.Copy(d, off + 1, s.Buffer, offset, copy);
 
@@ -522,7 +554,7 @@ namespace ALib.Can_Uds
         /// <summary>发送流控帧</summary>
         void SendFlowControl(byte addr, IsoTpFlowStatus_e fs, byte blockSize, int stmin)
         {
-            var bs = new byte[CanFrameDataSize];
+            var bs = NewPadFrame();
             var off = PayloadIndex;
 
             if (Addressing == IsoTpAddressing_e.Extended) bs[0] = addr;
@@ -531,7 +563,8 @@ namespace ALib.Can_Uds
             bs[off + 1] = blockSize;
             bs[off + 2] = EncodeSTmin(stmin);
 
-            SendFrame(ResponseId, bs);
+            // 流控帧与数据同向，用本机发送 ID（默认 RequestId）；固件 FC 走请求 ID 的约定由 FlowControlId 指定
+            SendFrame(FlowControlId != 0 ? FlowControlId : RequestId, bs);
         }
 
         /// <summary>把毫秒转换为 STmin 编码值</summary>
@@ -616,7 +649,7 @@ namespace ALib.Can_Uds
             // 单帧：省去流控交互
             if (data.Length <= sfMax)
             {
-                var bs = new byte[CanFrameDataSize];
+                var bs = NewPadFrame();
                 if (_sendExtended) bs[0] = address;
                 bs[off] = (byte)(((byte)IsoTpFrameType_e.SingleFrame << 4) | data.Length);
                 Array.Copy(data, 0, bs, off + 1, data.Length);
@@ -635,8 +668,22 @@ namespace ALib.Can_Uds
             return SendMultiFrame(id, data);
         }
 
+        /// <summary>
+        /// 短间隔等待：先睡大部分，再用自旋补足 1ms。
+        /// Windows 默认时钟粒度下 Thread.Sleep(1) 可能被放大到十几毫秒，
+        /// 对端 N_Cr 超时反而会被判丢帧；这里保证下限精确且不早于设定值。
+        /// </summary>
+        static void DelayMs(int ms)
+        {
+            if (ms <= 0) return;
+            if (ms > 1) Thread.Sleep(ms - 1);
+            var sw = Stopwatch.StartNew();
+            while (sw.Elapsed.TotalMilliseconds < 1.0) Thread.SpinWait(30);
+        }
+
         /// <summary>发送多帧数据，按 ISO-TP 规范等待流控。</summary>
         bool SendMultiFrame(UInt32 id, byte[] data)
+
         {
             _fcBlockSize = 0;
             _fcSTmin = 0;
@@ -648,30 +695,36 @@ namespace ALib.Can_Uds
             var per = PacketPayloadLength;
 
             // 1. 发送首帧（FF），携带 12bit 总长度 + 首段数据
-            var ff = new byte[CanFrameDataSize];
+            var ff = NewPadFrame();
             if (_sendExtended) ff[0] = _sendAddress;
             ff[off] = (byte)(((byte)IsoTpFrameType_e.FirstFrame << 4) | ((data.Length >> 8) & 0x0F));
             ff[off + 1] = (byte)(data.Length & 0xFF);
-            Array.Copy(data, 0, ff, off + 2, per);
+            var firstLen = Math.Min(FfPayloadLength, data.Length);
+            Array.Copy(data, 0, ff, off + 2, firstLen);
 
             // 先置位再发送，避免对方流控帧先到而被丢弃
             _sending = true;
             SendFrame(id, ff);
 
             // 已发送的数据偏移与待发序号（首帧带走了第 0 段，序号从 1 开始）
-            var offset = per;
+            var offset = firstLen;
             _sendNextPacket = 1;
 
             try
             {
-                // 2. 等待流控帧
+                // 2. 等待流控帧（消费后再复位信号，复位不得放在等待之前，否则会吞掉已到达的流控帧）
                 if (!_fcEvent.Wait(Timing.N_Bs))
                 {
                     RaiseError($"等待流控帧超时（N_Bs={Timing.N_Bs}ms）");
                     return false;
                 }
+                _fcEvent.Reset();
+
+                // 对端刚发完流控，留一个间隔让其切回接收态再发第一批 CF
+                if (MinSendIntervalMs > 0) DelayMs(MinSendIntervalMs);
 
                 // 3. 按流控参数循环发送连续帧，直到数据发完
+
                 while (offset < data.Length)
                 {
                     if (_abortSend) return false;
@@ -685,12 +738,12 @@ namespace ALib.Can_Uds
 
                     if (_fcStatus == IsoTpFlowStatus_e.Wait)
                     {
-                        _fcEvent.Reset();
                         if (!_fcEvent.Wait(Timing.N_Bs))
                         {
                             RaiseError("等待流控帧超时（FS=Wait）");
                             return false;
                         }
+                        _fcEvent.Reset();
                         continue;
                     }
 
@@ -703,7 +756,7 @@ namespace ALib.Can_Uds
                     {
                         if (_abortSend) return false;
 
-                        var cf = new byte[CanFrameDataSize];
+                        var cf = NewPadFrame();
                         if (_sendExtended) cf[0] = _sendAddress;
                         cf[off] = (byte)(((byte)IsoTpFrameType_e.ConsecutiveFrame << 4) | (_sendNextPacket & 0x0F));
 
@@ -715,21 +768,25 @@ namespace ALib.Can_Uds
                         offset += copy;
                         _sendNextPacket = (_sendNextPacket + 1) & 0x0F;
 
-                        var st = _fcSTmin > 0 ? _fcSTmin : SendSTmin;
-                        if (st > 0 && offset < data.Length) Thread.Sleep(st);
+                        var st = Math.Max(_fcSTmin > 0 ? _fcSTmin : SendSTmin, MinSendIntervalMs);
+                        if (st > 0 && offset < data.Length) DelayMs(st);
+
+
                     }
 
                     // 数据尚未发完（BS 到期），继续等下一帧流控
                     if (offset < data.Length && _fcBlockSize != 0)
                     {
-                        _fcEvent.Reset();
                         if (!_fcEvent.Wait(Timing.N_Bs))
                         {
                             RaiseError("等待流控帧超时（续帧）");
                             return false;
                         }
+                        _fcEvent.Reset();
+                        if (MinSendIntervalMs > 0) DelayMs(MinSendIntervalMs);
                     }
                 }
+
 
                 Log?.Info($"[ISO-TP] 多帧发送完成 总长={data.Length}");
                 return true;

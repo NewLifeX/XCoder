@@ -267,7 +267,7 @@ namespace ALib.ZLG_CAN
                     catch (Exception ex)
                     {
                         // 输出完整异常（含 DllNotFoundException / EntryPointNotFoundException 等类型），便于定位
-                        XTrace.WriteLine($"枚举ZLG设备失败(type={devtype}, index={index}): {ex}");
+                        WriteStaticLog("枚举ZLG设备失败(type={0}, index={1}): {2}", devtype, index, ex);
                         break;
                     }
                     finally

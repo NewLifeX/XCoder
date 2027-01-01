@@ -30,7 +30,7 @@ namespace ALib.Audio
         private MelStreamImage _melRight;
 
         /// <summary>选中的声卡设备</summary>
-        public AudioDevice? SelectedDevice { get; set; }
+        public AudioDevice SelectedDevice { get; set; }
 
         private void AudioRecordForm_Load(object sender, EventArgs e)
         {

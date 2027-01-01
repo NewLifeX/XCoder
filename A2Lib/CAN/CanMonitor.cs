@@ -152,6 +152,8 @@ namespace ALib.CAN
 
         private void canSelect_Received(object sender, CanMsg e)
         {
+            RxCnt++;
+
             if (cbStop.Checked) return;
             AddMsg(e);
         }
@@ -228,6 +230,9 @@ namespace ALib.CAN
 
         private void lvtime1_Tick(object sender, EventArgs e)
         {
+            // Received 在后台接收线程触发，计数统一在定时器里（UI 线程）刷新显示
+            lbRxCnt.Text = "RX:" + RxCnt;
+
             lvMessage.BeginUpdate();
             try
             {
@@ -303,6 +308,9 @@ namespace ALib.CAN
             // 多余的行一次删除（从尾部删）
             while (lvMessage.Items.Count > msgs.Length)
                 lvMessage.Items.RemoveAt(lvMessage.Items.Count - 1);
+
+            // 仅在用户点过 CAN ID 列头后才排序，默认保持接收顺序
+            ApplyCanIdSort();
         }
 
         /// <summary>就地填充一行，保留 ListViewItem 对象</summary>
@@ -342,6 +350,68 @@ namespace ALib.CAN
             var it = new ListViewItem();
             FillRow(it, mi);
             return it;
+        }
+
+        #endregion
+
+        #region CAN ID 列头排序
+
+        /// <summary>当前 CAN ID 列排序方向：0=不排序（保持接收顺序），1=升序，-1=降序</summary>
+        private int _canIdSortOrder = 0;
+
+        /// <summary>按 CAN ID 数值排序的比较器；同一 ID 内保持时间先后</summary>
+        private class CanIdComparer : System.Collections.IComparer
+        {
+            /// <summary>排序方向：1=升序，-1=降序</summary>
+            public Int32 Direction = 1;
+
+            public Int32 Compare(Object x, Object y)
+            {
+                var a = (x as ListViewItem)?.Tag as CanMsgInfo;
+                var b = (y as ListViewItem)?.Tag as CanMsgInfo;
+                if (a == null || b == null || ReferenceEquals(a, b)) return 0;
+
+                var ret = a.Msg.ID.CompareTo(b.Msg.ID);
+                if (ret != 0) return Direction * ret;
+
+                // 同一 ID 的多帧保持接收顺序（时间早的在前）
+                return a.Msg.TimeStamp.CompareTo(b.Msg.TimeStamp);
+            }
+        }
+
+        private readonly CanIdComparer _canIdComparer = new CanIdComparer();
+
+        /// <summary>点击 CAN ID 列头：首次升序，再点降序，之后循环切换</summary>
+        private void lvMessage_ColumnClick(object sender, ColumnClickEventArgs e)
+        {
+            // 仅 CAN ID 列参与排序，默认不排序
+            if (e.Column != 0) return;
+
+            _canIdSortOrder = _canIdSortOrder == 0 ? 1 : -_canIdSortOrder;
+            _canIdComparer.Direction = _canIdSortOrder;
+            lvCanId.Text = _canIdSortOrder > 0 ? "CAN ID ▲" : "CAN ID ▼";
+
+            ApplyCanIdSort();
+        }
+
+        /// <summary>
+        /// 应用排序。比较器临时挂上、排完立即摘掉：
+        /// 避免 UpdateLatest 中 Items.Add 时被 ListView 按比较器自动插入，
+        /// 破坏「按 msgs 下标就地更新行」的假设。
+        /// </summary>
+        private void ApplyCanIdSort()
+        {
+            if (_canIdSortOrder == 0) return;
+
+            lvMessage.ListViewItemSorter = _canIdComparer;
+            try
+            {
+                lvMessage.Sort();
+            }
+            finally
+            {
+                lvMessage.ListViewItemSorter = null;
+            }
         }
 
         #endregion
@@ -451,5 +521,25 @@ namespace ALib.CAN
         public void WriteLog(String format, params Object[] args) => Log?.Info(format, args);
 
         #endregion
+
+
+
+        /// <summary>发送计数</summary>
+        private int TxCnt;
+
+        /// <summary>接收计数</summary>
+        private int RxCnt;
+
+        private void btSend_Click_1(object sender, EventArgs e)
+        {
+            if (Port == null) return;        
+
+            var msg = canMsg_Uc1.ToMsg();
+            lbLastSend.Text = "最后发送: " + msg.ToString();
+            TxCnt++;
+            lbTxCnt.Text = "TX:" + TxCnt;
+
+            Port.Send(msg);
+        }
     }
 }

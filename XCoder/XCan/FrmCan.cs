@@ -10,7 +10,7 @@ using XCoder;
 namespace CrazyCoder.XCan
 {
     [Category("工业电子")]
-    [DisplayName("CAN调试工具")]
+    [DisplayName("CAN 调试工具")]
     public class FrmCan : CanMonitor, IXForm
     {
     }

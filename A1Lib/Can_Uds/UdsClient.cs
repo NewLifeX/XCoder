@@ -284,7 +284,8 @@ namespace ALib.Can_Uds
             return res;
         }
 
-        /// <summary>链路保活 0x3E（抑制肯定响应，固定发 3E 80）</summary>
+        /// <summary>链路保活 0x3E。suppress=true 发 3E 80（抑制肯定响应，发完即算成功）；false 发 3E 00 并等待 7E 00。</summary>
+        /// <param name="suppress">是否抑制肯定响应。注意与寻址无关，一律走物理请求 ID</param>
         public Boolean TesterPresent(Boolean suppress = true)
         {
             var req = new UdsRequest(UdsService_e.TesterPresent)
@@ -292,8 +293,16 @@ namespace ALib.Can_Uds
                 SubFunction = 0x00,
                 SuppressResponse = suppress,
             };
+            var raw = req.ToArray();
 
-            var res = Request(req.ToArray(), UdsService_e.TesterPresent, suppress);
+            // 抑制肯定响应时 ECU 不回包，发送即成功（勿走功能寻址，本项目 ECU 只认物理 ID）
+            if (suppress)
+            {
+                Log?.Info($"[UDS] >>> {raw.ToHex(" ")}");
+                return Transport.Send(raw);
+            }
+
+            var res = Request(raw, UdsService_e.TesterPresent);
             return res != null;
         }
 
@@ -346,8 +355,9 @@ namespace ALib.Can_Uds
             var req = new UdsRequest(UdsService_e.SecurityAccess) { SubFunction = (Byte)level };
             var res = RequestThrow(req.ToArray(), UdsService_e.SecurityAccess);
 
-            // 响应格式：67 <子功能> <种子...>
-            return res.Data ?? Array.Empty<Byte>();
+            // 响应格式：67 <子功能> <种子...>；Data 含子功能回显，剥掉后才是种子（长度 4，与工装基线一致）
+            var d = res.Data ?? Array.Empty<Byte>();
+            return d.Length <= 1 ? Array.Empty<Byte>() : d.ReadBytes(1, d.Length - 1);
         }
 
         /// <summary>发送密钥 0x27（偶数子功能）</summary>
@@ -686,8 +696,8 @@ namespace ALib.Can_Uds
                 TransferData(seq, chunk);
 
                 offset += len;
+                // BSC 从 0x01 起递增，0xFF 后按 ISO 14229-1 回绕到 0x00（对应向量 B-31）
                 seq++;
-                if (seq == 0) seq = 1;  // 序号 0 保留给首块之外的循环，从 1 起
 
                 progress?.Invoke(offset, data.Length);
             }

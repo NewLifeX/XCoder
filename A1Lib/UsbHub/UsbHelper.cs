@@ -100,8 +100,8 @@ namespace ALib.UsbHub
                     var hhead = "Hub_#";
                     if (location.IndexOf(phead) < 0) continue;
                     var strs = location.Split('.');
-                    var port = strs[0].TrimStart(phead).ToInt();
-                    var hub = strs[1].TrimStart(hhead).ToInt();
+                    var port = strs[0].TrimPrefix(phead).ToInt();
+                    var hub = strs[1].TrimPrefix(hhead).ToInt();
                     var cid = GetContainerId(pnpId);
                     var (vid, pid) = GetVidPid(pnpId);
 
@@ -134,7 +134,7 @@ namespace ALib.UsbHub
 
                     var mi = -1;
                     var miStr = pnpId.Split('&', '\\').FirstOrDefault(s => s.StartsWith("MI_"));
-                    mi = miStr != null ? miStr.TrimStart("MI_").ToInt() : -1;
+                    mi = miStr != null ? miStr.TrimPrefix("MI_").ToInt() : -1;
 
                     // 容器ID
                     var cid = GetContainerId(pnpId);
