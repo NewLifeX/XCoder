@@ -1,14 +1,13 @@
 # NewLife.XCoder - Boîte à outils XCoder
 
-[![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.XCoder?logo=github)](LICENSE)
-![NuGet Downloads](https://img.shields.io/nuget/dt/NewLife.XCoder?logo=nuget)
-![NuGet](https://img.shields.io/nuget/v/NewLife.XCoder?logo=nuget)
-![NuGet prerelease](https://img.shields.io/nuget/vpre/NewLife.XCoder?label=dev%20nuget&logo=nuget)
-[![test](https://github.com/NewLifeX/NewLife.XCoder/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/NewLifeX/NewLife.XCoder/actions/workflows/test.yml)
+[![GitHub License](https://img.shields.io/github/license/NewLifeX/XCoder?logo=github)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/NewLifeX/XCoder?logo=github&label=release)](https://github.com/NewLifeX/XCoder/releases/latest)
+[![GitHub Downloads](https://img.shields.io/github/downloads/NewLifeX/XCoder/total?logo=github&label=downloads)](https://github.com/NewLifeX/XCoder/releases)
+[![test](https://github.com/NewLifeX/XCoder/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/NewLifeX/XCoder/actions/workflows/test.yml)
 [![locales](https://img.shields.io/badge/locales-11-2ea44f?logo=dotnet)](Doc/多语言本地化.md)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 ![arch](https://img.shields.io/badge/arch-x64%20%7C%20arm64-orange)
-[![contributors](https://img.shields.io/github/contributors/NewLifeX/NewLife.XCoder?logo=github)](https://github.com/NewLifeX/NewLife.XCoder/graphs/contributors)
+[![contributors](https://img.shields.io/github/contributors/NewLifeX/XCoder?logo=github)](https://github.com/NewLifeX/XCoder/graphs/contributors)
 
 <!-- lang:start -->
 🌐 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
@@ -20,9 +19,7 @@ NewLife.XCoder regroupe génération de code, débogage réseau/API/série, rege
 
 ## Installation
 
-```bash
-dotnet add package NewLife.XCoder
-```
+Les clients de bureau sont disponibles sur [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest).
 
 ## Démarrage rapide
 
@@ -126,6 +123,6 @@ Site web : https://newlifex.com · Organisation open source : https://github.com
 
 ## Licence
 
-MIT License © 2002-2026 Équipe NewLife
+MIT License © 2002-2027 Équipe NewLife
 
-[GitHub](https://github.com/NewLifeX/NewLife.XCoder) | [Website](https://newlifex.com)
+[GitHub](https://github.com/NewLifeX/XCoder) | [Website](https://newlifex.com)

@@ -1,14 +1,13 @@
 # NewLife.XCoder - 新生命码神工具
 
-[![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.XCoder?logo=github)](LICENSE)
-![NuGet Downloads](https://img.shields.io/nuget/dt/NewLife.XCoder?logo=nuget)
-![NuGet](https://img.shields.io/nuget/v/NewLife.XCoder?logo=nuget)
-![NuGet prerelease](https://img.shields.io/nuget/vpre/NewLife.XCoder?label=dev%20nuget&logo=nuget)
-[![test](https://github.com/NewLifeX/NewLife.XCoder/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/NewLifeX/NewLife.XCoder/actions/workflows/test.yml)
+[![GitHub License](https://img.shields.io/github/license/NewLifeX/XCoder?logo=github)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/NewLifeX/XCoder?logo=github&label=release)](https://github.com/NewLifeX/XCoder/releases/latest)
+[![GitHub Downloads](https://img.shields.io/github/downloads/NewLifeX/XCoder/total?logo=github&label=downloads)](https://github.com/NewLifeX/XCoder/releases)
+[![test](https://github.com/NewLifeX/XCoder/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/NewLifeX/XCoder/actions/workflows/test.yml)
 [![locales](https://img.shields.io/badge/locales-11-2ea44f?logo=dotnet)](Doc/多语言本地化.md)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 ![arch](https://img.shields.io/badge/arch-x64%20%7C%20arm64-orange)
-[![contributors](https://img.shields.io/github/contributors/NewLifeX/NewLife.XCoder?logo=github)](https://github.com/NewLifeX/NewLife.XCoder/graphs/contributors)
+[![contributors](https://img.shields.io/github/contributors/NewLifeX/XCoder?logo=github)](https://github.com/NewLifeX/XCoder/graphs/contributors)
 
 <!-- lang:start -->
 🌐 [English](README.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
@@ -19,6 +18,10 @@
 文档：https://newlifex.com/core/coder
 
 > ℹ️ 本中文版与 [English README](README.md) 同批维护；若两者内容不一致，以英文版为对外口径。
+
+## 下载
+
+桌面客户端通过 [GitHub Releases](https://github.com/NewLifeX/XCoder/releases/latest) 发布，不再通过 NuGet 分发。`XCoder.App` 提供 Windows、Linux、macOS 的 x64/arm64 自包含包，`CrazyCoder` 提供 Windows x64 自包含包。
 
 ## 生态版图
 
@@ -106,6 +109,6 @@ NewLife 生态按依赖分层，各项目独立版本、独立发版。下面的
 
 ## 许可证
 
-MIT License © 2002-2026 新生命开发团队
+MIT License © 2002-2027 新生命开发团队
 
-[GitHub](https://github.com/NewLifeX/NewLife.XCoder) | [Website](https://newlifex.com)
+[GitHub](https://github.com/NewLifeX/XCoder) | [Website](https://newlifex.com)
