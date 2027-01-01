@@ -20,7 +20,7 @@ if [ ! -f "$PROJECT" ]; then
   exit 1
 fi
 
-# 版本号：优先环境变量 VERSION，其次工程的 Version 属性（无 dotnet 时回退占位）
+# 版本号：优先环境变量 VERSION（CI 发布标签），其次工程的 Version 属性（无 dotnet 时回退占位）
 if [ -z "${VERSION:-}" ] && command -v dotnet >/dev/null 2>&1; then
   VERSION="$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')"
 fi
@@ -30,7 +30,7 @@ echo "版本：$VERSION  RID：$RID"
 if [ -z "${SKIP_PUBLISH:-}" ]; then
   rm -rf "$PUBLISH_DIR"
   dotnet publish "$PROJECT" -c Release -r "$RID" --self-contained true \
-    -p:DebugType=none -o "$PUBLISH_DIR"
+    -p:DebugType=none -p:Version="$VERSION" -o "$PUBLISH_DIR"
 else
   # SKIP_PUBLISH=1：复用已有产物（例如在 Windows 上交叉发布后，只在 Linux 上打包/自检）
   echo "已跳过发布，复用：$PUBLISH_DIR"

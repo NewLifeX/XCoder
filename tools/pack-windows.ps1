@@ -4,6 +4,7 @@
 #   pwsh -File tools/pack-windows.ps1                    # 默认 win-x64
 #   pwsh -File tools/pack-windows.ps1 -Runtime win-arm64
 #   pwsh -File tools/pack-windows.ps1 -SkipPublish       # 复用已有产物，只打包
+#   $env:VERSION="8.2.2027.0101"; pwsh -File tools/pack-windows.ps1  # 指定版本（CI 发布标签）
 #
 # 产物：Bin/Release/XCoder-{版本}-{RID}.zip
 
@@ -25,8 +26,12 @@ if (-not (Test-Path $project)) {
     exit 1
 }
 
-# 版本号取自工程属性，保证与 exe 一致
-$version = (& dotnet msbuild $project -getProperty:Version).Trim()
+# 版本号优先取环境变量 VERSION（CI 发布标签），否则取工程属性，保证包名与 exe 一致
+if (-not [string]::IsNullOrWhiteSpace($env:VERSION)) {
+    $version = $env:VERSION.Trim()
+} else {
+    $version = (& dotnet msbuild $project -getProperty:Version).Trim()
+}
 if ([string]::IsNullOrWhiteSpace($version)) { $version = "0.0.0.0" }
 Write-Host "版本：$version  RID：$Runtime"
 
@@ -35,7 +40,7 @@ if (-not $SkipPublish) {
 
     Write-Host "开始发布（自包含）…"
     & dotnet publish $project -c Release -r $Runtime --self-contained true `
-        -p:PublishSingleFile=false -p:DebugType=none -o $publishDir
+        -p:PublishSingleFile=false -p:DebugType=none -p:Version=$version -o $publishDir
 
     if ($LASTEXITCODE -ne 0) {
         Write-Error "发布失败，退出码 $LASTEXITCODE"

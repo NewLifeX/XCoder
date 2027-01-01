@@ -22,13 +22,15 @@ if [ ! -f "$PROJECT" ]; then
   exit 1
 fi
 
-VERSION="$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')"
-[ -z "$VERSION" ] && VERSION="0.0.0.0"
+if [ -z "${VERSION:-}" ] && command -v dotnet >/dev/null 2>&1; then
+  VERSION="$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')"
+fi
+[ -z "${VERSION:-}" ] && VERSION="0.0.0.0"
 echo "版本：$VERSION  RID：$RID"
 
 rm -rf "$PUBLISH_DIR"
 dotnet publish "$PROJECT" -c Release -r "$RID" --self-contained true \
-  -p:DebugType=none -o "$APP_DIR/Contents/MacOS"
+  -p:DebugType=none -p:Version="$VERSION" -o "$APP_DIR/Contents/MacOS"
 
 if [ ! -f "$APP_DIR/Contents/MacOS/XCoder" ]; then
   echo "发布产物缺少可执行文件：$APP_DIR/Contents/MacOS" >&2

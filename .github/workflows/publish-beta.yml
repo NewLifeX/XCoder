@@ -3,40 +3,62 @@ name: publish-beta
 on:
   push:
     branches: [ master ]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write
 
 jobs:
-  build-publish:
-
+  build-beta:
     runs-on: windows-latest
+    timeout-minutes: 45
 
     steps:
-    - uses: actions/checkout@v7
+    - name: Checkout
+      uses: actions/checkout@v7
+
     - name: Setup dotNET
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: |
-          6.x
-          7.x
-          8.x
-          9.x
-          10.x
-    - name: Restore
+        dotnet-version: 10.x
+
+    - name: Resolve beta version
+      shell: pwsh
       run: |
-        dotnet restore XCoder/CrazyCoder.csproj
-    - name: Build
+        $base = (& dotnet msbuild XCoder.App/XCoder.App.csproj -getProperty:Version).Trim()
+        if ([string]::IsNullOrWhiteSpace($base)) { throw "无法解析版本号" }
+        "VERSION=$base-beta" >> $env:GITHUB_ENV
+        Write-Host "测试版版本：$base-beta"
+
+    - name: Pack XCoder.App (win-x64)
+      shell: pwsh
+      run: pwsh -File tools/pack-windows.ps1 -Runtime win-x64
+
+    - name: Publish and package CrazyCoder (win-x64)
+      shell: pwsh
       run: |
-        dotnet pack --no-restore --version-suffix $(date "+%Y.%m%d-beta%H%M") -c Release -o out XCoder/CrazyCoder.csproj
-    - name: NuGet login (OIDC)
-      id: nuget-login
-      uses: NuGet/login@v1
+        $out = "Bin/Release/CrazyCoder-win-x64"
+        if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+        dotnet publish XCoder/CrazyCoder.csproj -c Release -r win-x64 --self-contained true `
+          -p:Version=$env:VERSION -p:DebugType=none -p:DebugSymbols=false -o $out
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $exe = Join-Path $out "CrazyCoder.exe"
+        if (-not (Test-Path $exe)) { throw "发布产物缺少 CrazyCoder.exe：$out" }
+        $zip = "Bin/Release/CrazyCoder-$env:VERSION-win-x64.zip"
+        if (Test-Path $zip) { Remove-Item $zip -Force }
+        Compress-Archive -Path (Join-Path $out "*") -DestinationPath $zip -CompressionLevel Optimal
+        Write-Host "打包完成：$zip"
+
+    - name: Upload XCoder.App beta artifact
+      uses: actions/upload-artifact@v7
       with:
-        user: BigStone
-    - name: Publish
-      run: |
-        dotnet nuget push ./out/*.nupkg --skip-duplicate --source https://nuget.pkg.github.com/NewLifeX/index.json --api-key ${{ github.token }}
-        dotnet nuget push ./out/*.nupkg --skip-duplicate --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        name: xcoder-beta-win-x64
+        path: Bin/Release/XCoder-*-win-x64.zip
+        if-no-files-found: error
+
+    - name: Upload CrazyCoder beta artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: crazycoder-beta-win-x64
+        path: Bin/Release/CrazyCoder-*-win-x64.zip
+        if-no-files-found: error

@@ -4,28 +4,186 @@ on:
   push:
     tags: [ v* ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '已存在的发布标签（如 v8.2.2027.0101）；留空仅构建当前分支'
+        required: false
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  build-publish:
-
-    runs-on: windows-latest
-
+  xcoder-app:
+    name: XCoder.App (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: windows-latest
+            rid: win-arm64
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: ubuntu-latest
+            rid: linux-arm64
+          - os: macos-latest
+            rid: osx-x64
+          - os: macos-latest
+            rid: osx-arm64
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
     steps:
-    - uses: actions/checkout@v7
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.release_tag || github.ref }}
+
     - name: Setup dotNET
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: |
-          6.x
-          7.x
-          8.x
-          9.x
-          10.x
-    - name: Build
+        dotnet-version: 10.x
+
+    - name: Resolve version (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
       run: |
-        dotnet build --version-suffix $(date "+%Y.%m%d") -c Release -o out XCoder/CrazyCoder.csproj
-    - name: Upload build artifacts
+        if ($env:RELEASE_TAG) {
+          $version = $env:RELEASE_TAG -replace '^v', ''
+        } else {
+          $version = (& dotnet msbuild XCoder.App/XCoder.App.csproj -getProperty:Version).Trim()
+        }
+        if ([string]::IsNullOrWhiteSpace($version)) { throw "无法解析版本号" }
+        "VERSION=$version" >> $env:GITHUB_ENV
+        Write-Host "版本：$version"
+
+    - name: Resolve version (Unix)
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        if [ -n "${RELEASE_TAG:-}" ]; then
+          VERSION="${RELEASE_TAG#v}"
+        else
+          VERSION="$(dotnet msbuild XCoder.App/XCoder.App.csproj -getProperty:Version | tr -d '[:space:]')"
+        fi
+        test -n "$VERSION"
+        echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        echo "版本：$VERSION"
+
+    - name: Pack XCoder.App (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: pwsh -File tools/pack-windows.ps1 -Runtime ${{ matrix.rid }}
+
+    - name: Pack XCoder.App (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      env:
+        SKIP_RUN_CHECK: '1'
+      run: bash tools/pack-linux.sh ${{ matrix.rid }}
+
+    - name: Pack XCoder.App (macOS)
+      if: runner.os == 'macOS'
+      shell: bash
+      run: bash tools/pack-macos.sh ${{ matrix.rid }}
+
+    - name: Upload XCoder.App artifact
       uses: actions/upload-artifact@v7
       with:
-        name: Upload
-        path: .\out
+        name: xcoder-app-${{ matrix.rid }}
+        path: Bin/Release/XCoder-*-${{ matrix.rid }}*
+        if-no-files-found: error
+
+  crazycoder:
+    name: CrazyCoder (win-x64)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.release_tag || github.ref }}
+
+    - name: Setup dotNET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.x
+
+    - name: Resolve version
+      shell: pwsh
+      run: |
+        if ($env:RELEASE_TAG) {
+          $version = $env:RELEASE_TAG -replace '^v', ''
+        } else {
+          $version = (& dotnet msbuild XCoder/CrazyCoder.csproj -getProperty:Version).Trim()
+        }
+        if ([string]::IsNullOrWhiteSpace($version)) { throw "无法解析版本号" }
+        "VERSION=$version" >> $env:GITHUB_ENV
+        Write-Host "版本：$version"
+
+    - name: Publish and package CrazyCoder
+      shell: pwsh
+      run: |
+        $out = "Bin/Release/CrazyCoder-win-x64"
+        if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+        dotnet publish XCoder/CrazyCoder.csproj -c Release -r win-x64 --self-contained true `
+          -p:Version=$env:VERSION -p:DebugType=none -p:DebugSymbols=false -o $out
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $exe = Join-Path $out "CrazyCoder.exe"
+        if (-not (Test-Path $exe)) { throw "发布产物缺少 CrazyCoder.exe：$out" }
+        @(
+          "码神工具 CrazyCoder $env:VERSION（win-x64）",
+          "",
+          "1. 解压后双击 CrazyCoder.exe 启动，无需安装 .NET 运行时。"
+        ) | Set-Content -Path (Join-Path $out "使用说明.txt") -Encoding UTF8
+        $zip = "Bin/Release/CrazyCoder-$env:VERSION-win-x64.zip"
+        if (Test-Path $zip) { Remove-Item $zip -Force }
+        Compress-Archive -Path (Join-Path $out "*") -DestinationPath $zip -CompressionLevel Optimal
+        Write-Host "打包完成：$zip"
+
+    - name: Upload CrazyCoder artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: crazycoder-win-x64
+        path: Bin/Release/CrazyCoder-*-win-x64.zip
+        if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    if: github.event_name == 'push' || inputs.release_tag != ''
+    needs: [xcoder-app, crazycoder]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v7
+      with:
+        path: dist
+        merge-multiple: true
+
+    - name: Generate checksums
+      shell: bash
+      run: |
+        cd dist
+        sha256sum * > SHA256SUMS.txt
+        cat SHA256SUMS.txt
+
+    - name: Create or update GitHub Release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+      run: |
+        if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+          gh release upload "$RELEASE_TAG" dist/* --clobber
+        else
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --title "XCoder $RELEASE_TAG" --generate-notes
+        fi
