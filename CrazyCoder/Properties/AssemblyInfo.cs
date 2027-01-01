@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Resources;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -12,7 +12,7 @@ using System.Windows;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("CrazyCoder")]
-[assembly: AssemblyCopyright("Copyright © 新生命开发团队 2020")]
+[assembly: AssemblyCopyright("Copyright © 新生命开发团队 2027")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

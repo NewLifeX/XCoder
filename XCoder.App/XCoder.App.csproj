@@ -7,7 +7,7 @@
     <AssemblyTitle>码神工具</AssemblyTitle>
     <Description>码神工具。数据建模、网络调试、工业设备、加解密、正则与效率小工具，统一工作台与标签窗口。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 新生命开发团队</Copyright>
+    <Copyright>©2002-2027 新生命开发团队</Copyright>
     <VersionPrefix>8.2</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
